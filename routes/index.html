@@ -329,7 +329,7 @@ dialog ol .btns{margin-top:6px}
   <div id="sapi-main" hidden>
     <h3>Uit mijn Strava</h3>
     <p id="sapi-who"></p>
-    <div class="seg" role="tablist"><button type="button" data-tab="routes" role="tab">Routes</button><button type="button" data-tab="acts" role="tab">Ritten</button></div>
+    <div class="seg" role="tablist"><button type="button" data-tab="acts" role="tab">Ritten</button><button type="button" data-tab="routes" role="tab">Opgeslagen routes</button></div>
     <ul class="list" id="sapi-list"></ul>
     <div class="status" id="sapi-mstatus"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
@@ -948,7 +948,7 @@ async function sReturn(){
 const SPORT={MountainBikeRide:"mtb",EMountainBikeRide:"mtb",GravelRide:"gravel",Ride:"race",EBikeRide:"race",Run:"run",TrailRun:"run",Walk:"walk",Hike:"walk"};
 function routeKind(r){if(r.type===2)return"run";if(r.sub_type===2)return"mtb";if(r.sub_type===3||r.sub_type===5)return"gravel";if(r.sub_type===1)return"race";return""}
 function dec2(s){const out=[];let i=0,a=0,o=0;const rd=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20&&i<s.length);return r&1?~(r>>1):r>>1};while(i<s.length){a+=rd();o+=rd();out.push([a/1e5,o/1e5])}return out}
-let sTab="routes",sPage=1,sBusy=false;
+let sTab="acts",sPage=1,sBusy=false;
 function sOpen(){
   $("add").close();$("menu").close();const linked=sLinked();
   $("sapi-setup").hidden=linked;$("sapi-main").hidden=!linked;
@@ -964,7 +964,7 @@ async function sLoad(reset){
     const c=sGet();let items;
     if(sTab==="routes")items=await sFetch(`/athlete/routes?per_page=30&page=${sPage}`);
     else items=await sFetch(`/athlete/activities?per_page=30&page=${sPage}`);
-    st.textContent=!items.length&&sPage===1?(sTab==="routes"?"Geen routes gevonden in je Strava.":"Geen ritten gevonden."):"";
+    st.textContent=!items.length&&sPage===1?(sTab==="routes"?"Je hebt geen opgeslagen routes in Strava. Je gereden ritten staan bij Ritten.":"Geen ritten met GPS gevonden. Opgeslagen routes staan bij Opgeslagen routes."):"";
     const ul=$("sapi-list");
     for(const it of items){
       const isRoute=sTab==="routes",id=String(it.id_str||it.id);
