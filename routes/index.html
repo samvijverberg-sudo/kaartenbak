@@ -42,6 +42,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;min-height:100vh}
 button{font-family:inherit}
 [hidden]{display:none!important}
+.wrap .wrap{width:100%}
 .wrap{max-width:720px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 header .r{display:flex;gap:8px}
@@ -50,13 +51,18 @@ h1{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;m
 .iconbtn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
 .iconbtn.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .iconbtn svg{width:20px;height:20px}
-.hero{position:relative;overflow:hidden;border-radius:18px;min-height:230px;padding:18px 16px 16px;align-items:flex-end;background:#0b0f14 url(hero.jpg) center 45%/cover;color:#fff;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(5,8,12,.82) 0%,rgba(5,8,12,.35) 55%,rgba(5,8,12,.05) 100%)}
+.hero{position:relative;overflow:hidden;min-height:300px;margin:calc(-20px - env(safe-area-inset-top,0px)) -16px 0;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 84px;align-items:flex-end;background:#0b0f14 url(hero.jpg) center 42%/cover;color:#fff;isolation:isolate;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.6) 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.6) 80%,transparent 100%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(5,8,12,.35) 0%,rgba(5,8,12,.15) 30%,rgba(5,8,12,.55) 62%,rgba(5,8,12,.55) 100%)}
+@media (min-width:721px){.hero{
+  -webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%),linear-gradient(to right,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,#000 62%,transparent 100%),linear-gradient(to right,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}}
 .hero h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .hero .sub{color:rgba(255,255,255,.88)}
 .hero .iconbtn:not(.primary){background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hero .iconbtn.primary{background:#fff;color:#1F5C8A;border-color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero+.chips{margin-top:-56px;position:relative}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
 .chip span{color:var(--muted);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums}
