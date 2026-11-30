@@ -250,6 +250,7 @@ dialog ol .btns{margin-top:6px}
   <p>Een bestand van je telefoon of computer, of een link uit Strava.</p>
   <div class="menu">
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
+    <button type="button" id="a-paste"><b>Route plakken</b><span>Gekopieerd in WhatsApp of Bestanden (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
     <button type="button" id="a-strava"><b>Strava-link plakken</b><span>Van een rit of een opgeslagen route</span></button>
     <button type="button" id="a-close"><b>Sluiten</b></button>
@@ -367,6 +368,14 @@ dialog ol .btns{margin-top:6px}
     <details><summary>Gebruik op eigen risico</summary><div>De Routebak is een gratis hobbyproject en wordt aangeboden zoals hij is, zonder garantie. Er kunnen foutjes in zitten. De maker is niet verantwoordelijk voor fouten in routes, afstanden of hoogtes, voor verloren gegevens, of voor wat er gebeurt als je een route rijdt.<br>Controleer een route altijd zelf, let op verkeer en terrein, en houd je aan de regels: niet elk weiland of bospad is vrij toegankelijk.<br>De Routebak is niet verbonden aan Strava, Garmin of Wahoo.</div></details>
   </div>
   <div class="btns" style="margin-top:16px"><button class="btn" type="button" id="faq-close">Sluiten</button></div>
+</dialog>
+
+<dialog id="pastedlg">
+  <h3>Route plakken</h3>
+  <p>Kopieer het bestand eerst (in WhatsApp: Deel → <b>Kopieer</b>). Houd daarna je vinger in het vak hieronder en kies <b>Plak</b>.</p>
+  <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text">Houd hier je vinger op en kies Plak</div>
+  <div class="status" id="paste-status" style="margin-top:8px"></div>
+  <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" id="paste-close">Sluiten</button><button class="btn" type="button" id="paste-try">Plakken</button></div>
 </dialog>
 
 <dialog id="menu">
@@ -611,6 +620,48 @@ async function importFiles(files){
       await shareOrDownload(gpxFile(r),r.name,"GPX opgeslagen in Downloads.");
   }else toast(added.length===1?(converted?"Omgezet naar GPX en opgeslagen":"Route opgeslagen"):`${added.length} routes opgeslagen${converted?" (omgezet naar GPX)":""}`);
 }
+/* ---------- Plakken (bestand of tekst van het klembord) ---------- */
+async function handlePastedText(t){
+  t=String(t||"").trim();if(!t)return false;
+  const rl=t.match(/#r=([A-Za-z0-9_-]+)/);if(rl){$("pastedlg").close();go("#r="+rl[1]);return true}
+  if(/^RBSTRAVA:/i.test(t)){$("pastedlg").close();sPasteOpen();$("sapi-paste").value=t;return true}
+  if(/<gpx[\s>]|<TrainingCenterDatabase|<kml[\s>]/i.test(t)){$("pastedlg").close();await importFiles([new File([t],"geplakte route.gpx",{type:"text/xml"})]);return true}
+  if(/strava\.(com|app\.link)/i.test(t)){$("pastedlg").close();openStrava((t.match(/https?:\/\/\S+/)||[t])[0]);return true}
+  return false;
+}
+async function handlePastedFiles(list){const fs=[...list].filter(f=>f&&f.size);if(!fs.length)return false;$("pastedlg").close();await importFiles(fs.map((f,i)=>f.name?f:new File([f],"geplakte route "+(i+1),{type:f.type})));return true}
+async function tryClipboard(){
+  const st=$("paste-status");st.classList.remove("err");st.textContent="";
+  try{
+    if(navigator.clipboard&&navigator.clipboard.read){
+      const items=await navigator.clipboard.read();
+      for(const it of items){
+        const other=it.types.filter(t=>!/^text\/(plain|html|uri-list)$/.test(t)&&!/^image\//.test(t));
+        for(const ty of other){const bl=await it.getType(ty);if(await handlePastedFiles([new File([bl],"geplakte route",{type:ty})]))return true}
+        if(it.types.includes("text/plain")){const tx=await (await it.getType("text/plain")).text();if(await handlePastedText(tx))return true}
+        if(it.types.includes("text/uri-list")){const tx=await (await it.getType("text/uri-list")).text();if(await handlePastedText(tx))return true}
+      }
+    }else if(navigator.clipboard&&navigator.clipboard.readText){if(await handlePastedText(await navigator.clipboard.readText()))return true}
+  }catch(e){}
+  return false;
+}
+async function openPaste(){
+  $("add").close();const z=$("pastezone");z.textContent="Houd hier je vinger op en kies Plak";$("paste-status").textContent="";
+  $("pastedlg").showModal();
+}
+$("a-paste").onclick=openPaste;
+$("paste-close").onclick=()=>$("pastedlg").close();
+$("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.textContent="Op het klembord staat geen route. Kopieer het bestand eerst, of houd je vinger in het vak en kies Plak."}};
+$("pastezone").addEventListener("focus",()=>{const z=$("pastezone");if(/^Houd hier/.test(z.textContent))z.textContent=""});
+$("pastezone").addEventListener("paste",async e=>{
+  e.preventDefault();const d=e.clipboardData;const st=$("paste-status");st.classList.remove("err");
+  if(d&&d.files&&d.files.length&&await handlePastedFiles(d.files))return;
+  if(d&&d.items){for(const it of d.items){if(it.kind==="file"){const f=it.getAsFile();if(f&&await handlePastedFiles([f]))return}}}
+  const t=d?d.getData("text/plain")||d.getData("text/uri-list"):"";if(await handlePastedText(t))return;
+  if(await tryClipboard())return;
+  st.classList.add("err");st.textContent="Dit kan ik niet als route lezen. Werkt het niet, bewaar het bestand dan in Bestanden en kies + → Bestand kiezen.";
+});
+
 $("file").onchange=e=>{const fs=[...e.target.files];e.target.value="";$("add").close();$("strava").close();if(fs.length)importFiles(fs)};
 
 /* ---------- Lijst ---------- */
