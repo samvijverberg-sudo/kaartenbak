@@ -152,6 +152,12 @@ dialog ol .btns{margin-top:6px}
 .faq details div b{color:var(--fg)}
 .faq a{color:var(--accent)}
 #pastezone:empty::before{content:"Houd hier je vinger op en kies Plak";color:var(--muted)}
+.menu button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.menu button.primary span{color:var(--on);opacity:.85}
+details.more{margin-top:12px;font-size:.85rem;color:var(--muted)}
+details.more summary{cursor:pointer;text-align:center;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more .btns{justify-content:center;margin-top:6px}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -248,10 +254,10 @@ dialog ol .btns{margin-top:6px}
 <!-- ===== Dialogen ===== -->
 <dialog id="add">
   <h3>Route toevoegen</h3>
-  <p>Een bestand van je telefoon of computer, of een link uit Strava.</p>
+  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Kopieer</b>, en kies hier <b>Route plakken</b>.</p>
   <div class="menu">
+    <button type="button" id="a-paste" class="primary"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
-    <button type="button" id="a-paste"><b>Route plakken</b><span>Gekopieerd in WhatsApp of Bestanden (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
     <button type="button" id="a-strava"><b>Link plakken (Strava of Garmin)</b><span>Van een rit, route of Garmin-koers</span></button>
     <button type="button" id="a-close"><b>Sluiten</b></button>
@@ -309,12 +315,12 @@ dialog ol .btns{margin-top:6px}
       <h3>Verbinden met Strava</h3>
       <p>Je gaat naar Strava. Log in als dat gevraagd wordt en tik op <b>Toestaan</b>. Daarna kom je vanzelf terug in de Routebak en kun je je routes en ritten kiezen.</p>
       <button class="strava-btn" type="button" id="sapi-easygo">Verbinden met Strava</button>
-      <p style="font-size:.82rem;margin:10px 0 0">Zie je bij Strava een melding over een <b>limiet van verbonden sporters</b>? Dan wacht de Routebak nog op goedkeuring van Strava. Sluit dat scherm (✕) en gebruik zolang <b>Strava-link plakken</b>.</p>
+      <p style="font-size:.82rem;margin:10px 0 0">Zie je bij Strava een melding over een <b>limiet van verbonden sporters</b>? Dan wacht de Routebak nog op goedkeuring van Strava. Sluit dat scherm (✕) en gebruik zolang <b>Link plakken</b>.</p>
       <p class="pw">Powered by Strava · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
       <div class="status" id="sapi-estatus"></div>
-      <div class="btns" style="flex-direction:column"><button class="btn ghost" type="button" id="sapi-pasteopen">Koppelcode plakken</button><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
-      <p style="font-size:.82rem;margin:8px 0 0">Kom je bij Strava steeds in het verkeerde account? Verbind dan in <b>Safari</b>, kopieer daar de koppelcode en plak hem hier.</p>
-      <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" type="button" id="sapi-showmanual">Zelf instellen (met eigen Client ID)</button></p>
+      <div class="btns"><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
+
+      <details class="more"><summary>Meer opties</summary><div class="btns"><button class="linkbtn" type="button" id="sapi-pasteopen">Koppelcode plakken</button><button class="linkbtn" type="button" id="sapi-showmanual">Zelf instellen (eigen Client ID)</button></div></details>
     </div>
     <div id="sapi-manual">
     <h3>Strava koppelen</h3>
@@ -347,7 +353,7 @@ dialog ol .btns{margin-top:6px}
     <div class="status" id="sapi-mstatus"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
-    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren (voor app op beginscherm)</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button><button class="linkbtn" type="button" id="sapi-pasteopen2">Verkeerd account? Koppelcode plakken</button></div>
+    <details class="more"><summary>Meer opties</summary><div class="btns"><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren</button><button class="linkbtn" type="button" id="sapi-pasteopen2">Koppelcode plakken</button></div></details>
   </div>
 </dialog>
 
@@ -359,8 +365,8 @@ dialog ol .btns{margin-top:6px}
     <details><summary>Hoe zet ik een Wahoo- of Garmin-bestand om naar GPX?</summary><div>Kies <b>+ → Bestand kiezen</b> en selecteer het .fit- of .tcx-bestand. De app vraagt of hij het moet omzetten; tik op <b>Ja, omzetten</b>. Daarna kun je de GPX bekijken, bewerken en doorsturen.</div></details>
     <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>Makkelijkst:</b> tik in WhatsApp op het bestand → <b>Deel</b> → <b>Kopieer</b>. Kies in de Routebak <b>+ → Route plakken</b> en tik op <b>Plakken</b> (of houd je vinger in het vak en kies Plak).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
     <details><summary>Waarom springt mijn route niet naar een fietspad?</summary><div>Met opzet. Andere apps leggen een route over bekende paden, waardoor stukken door het bos of over een weiland verdwijnen. De Routebak doet dat nooit: wat je knipt of wist, verdwijnt; de rest blijft precies zoals je hem reed.</div></details>
-    <details><summary>Hoe haal ik routes uit Strava?</summary><div><b>Verbinden met Strava</b> (+ → Uit mijn Strava): één keer toestemming geven, daarna kies je met één tik uit je routes en ritten.<br>Lukt dat niet, gebruik dan <b>+ → Strava-link plakken</b> en volg de twee stappen. Een route van een ander sla je in Strava eerst op bij je eigen routes.</div></details>
-    <details><summary>Strava zegt: limiet van verbonden sporters overschreden</summary><div>Strava laat nieuwe apps eerst maar één persoon koppelen. Zolang de Routebak nog niet is goedgekeurd door Strava, werkt Verbinden met Strava alleen voor de maker. Sluit dat scherm en gebruik <b>Strava-link plakken</b>; dat werkt voor iedereen.</div></details>
+    <details><summary>Hoe haal ik routes uit Strava?</summary><div><b>Verbinden met Strava</b> (+ → Uit mijn Strava): één keer toestemming geven, daarna kies je met één tik uit je routes en ritten.<br>Lukt dat niet, gebruik dan <b>+ → Link plakken</b> en volg de twee stappen. Een route van een ander sla je in Strava eerst op bij je eigen routes.</div></details>
+    <details><summary>Strava zegt: limiet van verbonden sporters overschreden</summary><div>Strava laat nieuwe apps eerst maar één persoon koppelen. Zolang de Routebak nog niet is goedgekeurd door Strava, werkt Verbinden met Strava alleen voor de maker. Sluit dat scherm en gebruik <b>Link plakken</b>; dat werkt voor iedereen.</div></details>
     <details><summary>Strava koppelen met een eigen sleutel (niet wachten)</summary><div>Wil je nu al Strava koppelen? Maak dan je eigen Strava-sleutel (±5 minuten, eenmalig):<br>
     1. Ga in Safari naar <b>strava.com/settings/api</b> en maak een toepassing: naam <b>Routebak</b>, categorie <b>Visualizer</b>, website <b>https://samvijverberg-sudo.github.io/kaartenbak/routes/</b>, callbackdomein <b>samvijverberg-sudo.github.io</b>. Vink de overeenkomst aan en tik op <b>Creëren</b>.<br>
     2. Je ziet een <b>Client ID</b> en (via Tonen) een <b>Client Secret</b>.<br>
@@ -415,7 +421,7 @@ dialog ol .btns{margin-top:6px}
   <h3>Zo haal je routes binnen</h3>
   <div class="help">
     <h4>Strava</h4>
-    <p>Kies <b>+ → Strava-link plakken</b> en volg de twee stappen. Werkt voor je eigen ritten en voor routes. Een rit of route van een ander sla je eerst op als eigen route in Strava.</p>
+    <p>Kies <b>+ → Link plakken</b> en volg de twee stappen. Werkt voor je eigen ritten en voor routes. Een rit of route van een ander sla je eerst op als eigen route in Strava.</p>
     <h4>Wahoo</h4>
     <p>Open de rit in de Wahoo-app en exporteer of deel het <b>.fit</b>-bestand. Kies het hier met <b>+ → Bestand kiezen</b>; de Routebak zet het om naar GPX.</p>
     <h4>Garmin</h4>
@@ -668,7 +674,7 @@ async function openPaste(){
   $("add").close();const z=$("pastezone");z.textContent="";$("paste-status").textContent="";
   $("pastedlg").showModal();
 }
-$("a-paste").onclick=openPaste;
+$("a-paste").onclick=async()=>{$("add").close();if(await tryClipboard())return;openPaste()};
 $("paste-close").onclick=()=>$("pastedlg").close();
 $("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.textContent="Op het klembord staat geen route. Kopieer het bestand eerst, of houd je vinger in het vak en kies Plak."}};
 $("pastezone").addEventListener("paste",async e=>{
@@ -980,7 +986,7 @@ async function sExchange(c,kind,value){
   else r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
     body:new URLSearchParams({client_id:c.id,client_secret:c.secret,grant_type:kind==="code"?"authorization_code":"refresh_token",[kind==="code"?"code":"refresh_token"]:value})});
   if(!r.ok){let m="";try{const j=await r.json();m=j.message||j.error||""}catch{}
-    if(/limit|capacity|exceeded/i.test(m))throw new Error("Strava laat nog niet meer mensen koppelen: de Routebak wacht nog op goedkeuring van Strava. Gebruik zolang Strava-link plakken.");
+    if(/limit|capacity|exceeded/i.test(m))throw new Error("Strava laat nog niet meer mensen koppelen: de Routebak wacht nog op goedkeuring van Strava. Gebruik zolang Link plakken.");
     if(r.status===429)throw new Error("Even te veel verzoeken aan Strava. Probeer het over een kwartier opnieuw.");
     throw new Error(kind==="code"?"Koppelen met Strava lukte niet ("+r.status+"). Probeer het opnieuw.":"Strava weigert de koppeling ("+r.status+"). Koppel opnieuw.")}
   return r.json();
