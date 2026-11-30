@@ -320,10 +320,11 @@ dialog ol .btns{margin-top:6px}
     <p style="font-size:.85rem;margin:0 0 12px">Bij <b>Authorisatie van callbackdomein</b> moet in Strava <b id="sapi-domain"></b> staan.</p>
     <div class="status" id="sapi-status"></div>
     <div class="btns"><button class="btn ghost" type="button" id="sapi-cancel">Annuleren</button><button class="btn" type="button" id="sapi-go">Koppelen</button></div>
-    <details style="margin-top:12px;font-size:.88rem;color:var(--muted)"><summary>Koppeling plakken</summary>
-      <p style="margin:8px 0">Gekoppeld in Safari maar gebruik je de Routebak vanaf je beginscherm? Plak hier de koppelcode.</p>
-      <textarea id="sapi-paste" rows="3" style="margin-bottom:8px"></textarea><button class="btn ghost small" type="button" id="sapi-pastego">Koppeling gebruiken</button></details>
+
     </div>
+    <details style="margin-top:12px;font-size:.88rem;color:var(--muted)"><summary>Gekoppeld in Safari? Koppeling plakken</summary>
+      <p style="margin:8px 0">Lukt koppelen niet in de app op je beginscherm? Open de Routebak in <b>Safari</b>, verbind daar met Strava, kies <b>Koppelcode kopiëren</b> en plak hem hier.</p>
+      <textarea id="sapi-paste" rows="3" style="margin-bottom:8px"></textarea><button class="btn ghost small" type="button" id="sapi-pastego">Koppeling gebruiken</button></details>
   </div>
   <div id="sapi-main" hidden>
     <h3>Uit mijn Strava</h3>
@@ -333,7 +334,7 @@ dialog ol .btns{margin-top:6px}
     <div class="status" id="sapi-mstatus"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
-    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button></div>
+    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren (voor app op beginscherm)</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button></div>
   </div>
 </dialog>
 
