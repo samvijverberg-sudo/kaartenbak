@@ -21,7 +21,7 @@ Je wensenlijstjes (Sam, Sandra, Jeff, Raf, Lois) als losse app. Werkt offline, z
 
 # Routebak
 
-Je fietsroutes (MTB, racefiets, gravel) op je telefoon. Werkt zonder account; je routes blijven op je eigen toestel.
+Je routes (MTB, racefiets, gravel, hardlopen, wandelen of een eigen soort) op je telefoon, gegroepeerd per soort. Werkt zonder account; je routes blijven op je eigen toestel.
 
 **Open de app:** https://samvijverberg-sudo.github.io/kaartenbak/routes/
 
