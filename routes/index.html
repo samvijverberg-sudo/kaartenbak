@@ -668,7 +668,7 @@ async function handlePastedText(t){
   if(/^RBSTRAVA:/i.test(t)){$("pastedlg").close();sPasteOpen();$("sapi-paste").value=t;return true}
   if(/<gpx[\s>]|<TrainingCenterDatabase|<kml[\s>]/i.test(t)){$("pastedlg").close();await importFiles([new File([t],"geplakte route.gpx",{type:"text/xml"})]);return true}
   // Bestand als base64-tekst (bijv. via de iPhone-opdracht "Naar Routebak")
-  const b64=t.replace(/^RBFILE:[^:]*:/i,"").replace(/\s+/g,"");
+  const b64=t.replace(/^RBFILE:[^:]*:/i,"").replace(/^data:[^,]*,/i,"").replace(/\s+/g,"");
   if(b64.length>200&&/^[A-Za-z0-9+/_-]+=*$/.test(b64)){
     try{const bin=atob(b64.replace(/-/g,"+").replace(/_/g,"/"));const u8=Uint8Array.from(bin,c=>c.charCodeAt(0));
       $("pastedlg").close();await importFiles([new File([u8],"geplakte route",{type:"application/octet-stream"})]);return true}catch(e){}
@@ -677,19 +677,22 @@ async function handlePastedText(t){
   return false;
 }
 async function handlePastedFiles(list){const fs=[...list].filter(f=>f&&f.size);if(!fs.length)return false;$("pastedlg").close();await importFiles(fs.map((f,i)=>f.name?f:new File([f],"geplakte route "+(i+1),{type:f.type})));return true}
+let clipInfo="";
+function describeClip(kind,val){if(kind==="text"){const t=String(val||"");clipInfo=t?`tekst van ${t.length} tekens, begint met “${t.slice(0,24).replace(/\s+/g," ")}…”`:"lege tekst"}else clipInfo=kind}
 async function tryClipboard(){
-  const st=$("paste-status");st.classList.remove("err");st.textContent="";
+  const st=$("paste-status");st.classList.remove("err");st.textContent="";clipInfo="niets (de iPhone gaf geen toegang, of het klembord is leeg)";
   try{
     if(navigator.clipboard&&navigator.clipboard.read){
       const items=await navigator.clipboard.read();
       for(const it of items){
         const other=it.types.filter(t=>!/^text\/(plain|html|uri-list)$/.test(t)&&!/^image\//.test(t));
+        clipInfo="soorten: "+it.types.join(", ");
         for(const ty of other){const bl=await it.getType(ty);if(await handlePastedFiles([new File([bl],"geplakte route",{type:ty})]))return true}
-        if(it.types.includes("text/plain")){const tx=await (await it.getType("text/plain")).text();if(await handlePastedText(tx))return true}
+        if(it.types.includes("text/plain")){const tx=await (await it.getType("text/plain")).text();describeClip("text",tx);if(await handlePastedText(tx))return true}
         if(it.types.includes("text/uri-list")){const tx=await (await it.getType("text/uri-list")).text();if(await handlePastedText(tx))return true}
       }
-    }else if(navigator.clipboard&&navigator.clipboard.readText){if(await handlePastedText(await navigator.clipboard.readText()))return true}
-  }catch(e){}
+    }else if(navigator.clipboard&&navigator.clipboard.readText){const tx=await navigator.clipboard.readText();describeClip("text",tx);if(await handlePastedText(tx))return true}
+  }catch(e){clipInfo="niets: de iPhone gaf geen toegang ("+(e.name||"fout")+"). Tik op Plakken en daarna op het knopje Plak dat verschijnt."}
   return false;
 }
 async function openPaste(){
@@ -698,14 +701,14 @@ async function openPaste(){
 }
 $("a-paste").onclick=async()=>{$("add").close();if(await tryClipboard())return;openPaste()};
 $("paste-close").onclick=()=>$("pastedlg").close();
-$("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.textContent="Op het klembord staat geen route. Kopieer het bestand eerst, of houd je vinger in het vak en kies Plak."}};
+$("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.textContent="Geen route herkend. Gevonden: "+clipInfo+". Houd anders je vinger in het vak en kies Plak."}};
 $("pastezone").addEventListener("paste",async e=>{
   e.preventDefault();const d=e.clipboardData;const st=$("paste-status");st.classList.remove("err");
   if(d&&d.files&&d.files.length&&await handlePastedFiles(d.files))return;
   if(d&&d.items){for(const it of d.items){if(it.kind==="file"){const f=it.getAsFile();if(f&&await handlePastedFiles([f]))return}}}
-  const t=d?d.getData("text/plain")||d.getData("text/uri-list"):"";if(await handlePastedText(t))return;
+  const t=d?d.getData("text/plain")||d.getData("text/uri-list"):"";describeClip("text",t);const types=d?[...d.types].join(", "):"";if(await handlePastedText(t))return;
   if(await tryClipboard())return;
-  st.classList.add("err");st.textContent="Dit kan ik niet als route lezen. Werkt het niet, bewaar het bestand dan in Bestanden en kies + → Bestand kiezen.";
+  st.classList.add("err");st.textContent="Dit kan ik niet als route lezen. Geplakt: "+(t?clipInfo:"geen tekst")+(types?" (soorten: "+types+")":"")+".";
 });
 
 $("file").onchange=e=>{const fs=[...e.target.files];e.target.value="";$("add").close();$("strava").close();if(fs.length)importFiles(fs)};
