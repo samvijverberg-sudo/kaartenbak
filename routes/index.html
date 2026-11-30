@@ -135,6 +135,9 @@ dialog ol .btns{margin-top:6px}
 .seg button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #dev-steps{font-size:.95rem}
 #sapi{width:min(480px,calc(100vw - 24px))}
+.strava-btn{appearance:none;border:0;width:100%;background:#FC5200;color:#fff;font:inherit;font-weight:700;font-size:1.05rem;padding:14px 16px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.strava-btn::before{content:"";width:18px;height:22px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M15.39 17.94l-2.09-4.12h-3.07L15.39 24l5.15-10.18h-3.07zM10.2 2.94l4.1 8.1h3.04L10.2 0 3.06 14.11h3.04z'/%3E%3C/svg%3E")}
+.pw{text-align:center;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 12px}
 #sapi-list .item{grid-template-columns:48px 1fr auto;padding:8px 10px 8px 8px}
 #sapi-list .thumb{width:48px;height:48px}
 #sapi-list .got{font-size:.75rem;color:var(--accent);font-weight:700}
@@ -290,6 +293,16 @@ dialog ol .btns{margin-top:6px}
 
 <dialog id="sapi">
   <div id="sapi-setup">
+    <div id="sapi-easy" hidden>
+      <h3>Verbinden met Strava</h3>
+      <p>Je gaat naar Strava. Log in als dat gevraagd wordt en tik op <b>Toestaan</b>. Daarna kom je vanzelf terug in de Routebak en kun je je routes en ritten kiezen.</p>
+      <button class="strava-btn" type="button" id="sapi-easygo">Verbinden met Strava</button>
+      <p class="pw">Powered by Strava · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
+      <div class="status" id="sapi-estatus"></div>
+      <div class="btns"><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
+      <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" type="button" id="sapi-showmanual">Zelf instellen (met eigen Client ID)</button></p>
+    </div>
+    <div id="sapi-manual">
     <h3>Strava koppelen</h3>
     <p>Eenmalig: vul de gegevens van je eigen Strava API-toepassing in (strava.com → Instellingen → Mijn API-toepassing). Ze blijven alleen op dit toestel.</p>
     <input id="sapi-id" inputmode="numeric" placeholder="Client ID" autocomplete="off" style="margin-bottom:8px">
@@ -300,6 +313,7 @@ dialog ol .btns{margin-top:6px}
     <details style="margin-top:12px;font-size:.88rem;color:var(--muted)"><summary>Koppeling plakken</summary>
       <p style="margin:8px 0">Gekoppeld in Safari maar gebruik je de Routebak vanaf je beginscherm? Plak hier de koppelcode.</p>
       <textarea id="sapi-paste" rows="3" style="margin-bottom:8px"></textarea><button class="btn ghost small" type="button" id="sapi-pastego">Koppeling gebruiken</button></details>
+    </div>
   </div>
   <div id="sapi-main" hidden>
     <h3>Uit mijn Strava</h3>
@@ -338,6 +352,7 @@ dialog ol .btns{margin-top:6px}
     <p><b>Android:</b> zet de Routebak eerst via Chrome op je beginscherm (menu → App installeren). Houd daarna het bestand in WhatsApp ingedrukt, tik op Delen en kies <b>Routebak</b>. Is het een FIT- of TCX-bestand, dan vraagt de app of hij het moet omzetten naar GPX.</p>
     <p style="margin-top:6px"><b>iPhone:</b> Apple laat apps van het beginscherm niet in het deelmenu staan. Tik in WhatsApp op het bestand → Deel → <b>Bewaar in Bestanden</b>. Kies het daarna in de Routebak met + → Bestand kiezen.</p>
   </div>
+  <p style="margin:14px 0 0;font-size:.85rem"><a href="privacy.html" target="_blank" style="color:var(--accent)">Privacyverklaring</a></p>
   <div class="btns" style="margin-top:16px"><button class="btn" type="button" id="h-close">Begrepen</button></div>
 </dialog>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
@@ -842,6 +857,20 @@ $("dev-send").onclick=()=>shareOrDownload(gpxFile(current),current.name,brand===
 
 /* ---------- Strava API (eigen koppeling, alles blijft op dit toestel) ---------- */
 const SKEY="routebak-strava",SAPI="https://www.strava.com/api/v3";
+// Koppeling met één knop: de Client ID van de Routebak en het adres van de Strava-server (Cloudflare Worker, zie strava-server/).
+const STRAVA_ID="302167",STRAVA_PROXY="";
+const SCOPE="read,read_all,activity:read_all";
+async function sExchange(c,kind,value){
+  let r;
+  if(c.mode==="proxy")r=await fetch(STRAVA_PROXY.replace(/\/$/,"")+(kind==="code"?"/token":"/refresh"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(kind==="code"?{code:value}:{refresh_token:value})});
+  else r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({client_id:c.id,client_secret:c.secret,grant_type:kind==="code"?"authorization_code":"refresh_token",[kind==="code"?"code":"refresh_token"]:value})});
+  if(!r.ok){let m="";try{const j=await r.json();m=j.message||j.error||""}catch{}
+    if(/limit|capacity|exceeded/i.test(m))throw new Error("Strava laat nog niet meer mensen koppelen: de Routebak wacht nog op goedkeuring van Strava. Gebruik zolang Strava-link plakken.");
+    if(r.status===429)throw new Error("Even te veel verzoeken aan Strava. Probeer het over een kwartier opnieuw.");
+    throw new Error(kind==="code"?"Koppelen met Strava lukte niet ("+r.status+"). Probeer het opnieuw.":"Strava weigert de koppeling ("+r.status+"). Koppel opnieuw.")}
+  return r.json();
+}
 const REDIRECT=location.origin+location.pathname;
 function sGet(){try{return JSON.parse(localStorage.getItem(SKEY)||"null")}catch{return null}}
 function sSet(v){try{v?localStorage.setItem(SKEY,JSON.stringify(v)):localStorage.removeItem(SKEY)}catch{}}
@@ -849,10 +878,7 @@ const sLinked=()=>{const c=sGet();return!!(c&&c.refresh)};
 async function sToken(){
   const c=sGet();if(!c||!c.refresh)throw new Error("niet gekoppeld");
   if(c.access&&c.expires*1000>Date.now()+60000)return c.access;
-  const r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-    body:new URLSearchParams({client_id:c.id,client_secret:c.secret,grant_type:"refresh_token",refresh_token:c.refresh})});
-  if(!r.ok)throw new Error("Strava weigert de koppeling ("+r.status+"). Koppel opnieuw.");
-  const j=await r.json();Object.assign(c,{access:j.access_token,refresh:j.refresh_token||c.refresh,expires:j.expires_at});sSet(c);return c.access;
+  const j=await sExchange(c,"refresh",c.refresh);Object.assign(c,{access:j.access_token,refresh:j.refresh_token||c.refresh,expires:j.expires_at});sSet(c);return c.access;
 }
 async function sFetch(path,asText){
   const t=await sToken();const r=await fetch(SAPI+path,{headers:{Authorization:"Bearer "+t}});
@@ -867,17 +893,18 @@ function sStart(){
   if(!/^\d+$/.test(id)){st.textContent="Het Client ID is een getal.";return}
   if(secret.length<20){st.textContent="Het Client Secret is een lange code; kopieer hem helemaal.";return}
   const state=Math.random().toString(36).slice(2);sSet({id,secret,state});
-  location.href="https://www.strava.com/oauth/authorize?"+new URLSearchParams({client_id:id,redirect_uri:REDIRECT,response_type:"code",approval_prompt:"auto",scope:"read,read_all,activity:read_all",state});
+  location.href="https://www.strava.com/oauth/authorize?"+new URLSearchParams({client_id:id,redirect_uri:REDIRECT,response_type:"code",approval_prompt:"auto",scope:SCOPE,state});
+}
+function sStartEasy(){
+  const state=Math.random().toString(36).slice(2);sSet({mode:"proxy",state});
+  location.href="https://www.strava.com/oauth/authorize?"+new URLSearchParams({client_id:STRAVA_ID,redirect_uri:REDIRECT,response_type:"code",approval_prompt:"auto",scope:SCOPE,state});
 }
 async function sReturn(){
   const q=new URLSearchParams(location.search);if(!q.has("code")&&!(q.has("error")&&q.has("state")))return false;
   history.replaceState(null,"",location.pathname+location.hash);
   const c=sGet();
   if(q.get("error")||!c||q.get("state")!==c.state){toast(q.get("error")==="access_denied"?"Koppelen geannuleerd":"Koppelen niet gelukt. Probeer het opnieuw.",4000);return true}
-  try{const r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-      body:new URLSearchParams({client_id:c.id,client_secret:c.secret,code:q.get("code"),grant_type:"authorization_code"})});
-    if(!r.ok)throw new Error("Strava weigert de koppeling ("+r.status+"). Klopt het Client Secret?");
-    const j=await r.json();delete c.state;
+  try{const j=await sExchange(c,"code",q.get("code"));delete c.state;
     Object.assign(c,{access:j.access_token,refresh:j.refresh_token,expires:j.expires_at,scope:q.get("scope")||"",who:j.athlete?[j.athlete.firstname,j.athlete.lastname].filter(Boolean).join(" "):""});sSet(c);
     toast("Strava gekoppeld");sOpen();
   }catch(e){toast(corsHelp(e),7000)}
@@ -890,7 +917,7 @@ let sTab="routes",sPage=1,sBusy=false;
 function sOpen(){
   $("add").close();$("menu").close();const linked=sLinked();
   $("sapi-setup").hidden=linked;$("sapi-main").hidden=!linked;
-  if(!linked){const c=sGet()||{};$("sapi-id").value=c.id||"302167";$("sapi-secret").value=c.secret||"";$("sapi-status").textContent="";$("sapi-domain").textContent=location.hostname}
+  if(!linked){$("sapi-easy").hidden=!STRAVA_PROXY;$("sapi-manual").hidden=!!STRAVA_PROXY;$("sapi-estatus").textContent="";const c=sGet()||{};$("sapi-id").value=c.id||"302167";$("sapi-secret").value=c.secret||"";$("sapi-status").textContent="";$("sapi-domain").textContent=location.hostname}
   else{const c=sGet();$("sapi-who").textContent=(c.who?c.who+" · ":"")+"Tik op een route of rit om hem in je Routebak te zetten.";sLoad(true)}
   $("sapi").showModal();
 }
@@ -942,14 +969,16 @@ async function sImport(it,isRoute,id,src,kind,badge){
 document.querySelectorAll("#sapi .seg button").forEach(b=>b.onclick=()=>{sTab=b.dataset.tab;sLoad(true)});
 $("sapi-more").onclick=()=>{sPage++;sLoad(false)};
 $("sapi-go").onclick=sStart;
+$("sapi-easygo").onclick=sStartEasy;$("sapi-ecancel").onclick=()=>$("sapi").close();
+$("sapi-showmanual").onclick=()=>{$("sapi-easy").hidden=true;$("sapi-manual").hidden=false};
 $("sapi-cancel").onclick=$("sapi-close").onclick=()=>$("sapi").close();
 $("sapi-off").onclick=async()=>{if(!await ask("Strava ontkoppelen?","De Routebak kan dan niet meer bij je Strava. Je opgeslagen routes blijven staan.","Ontkoppelen"))return;
   const c=sGet();if(c&&c.access)fetch("https://www.strava.com/oauth/deauthorize",{method:"POST",headers:{Authorization:"Bearer "+c.access}}).catch(()=>{});
   sSet(null);$("sapi").close();updateSapiLabels();toast("Strava ontkoppeld")};
-$("sapi-copy").onclick=async()=>{const c=sGet();const code="RBSTRAVA:"+b64u(new TextEncoder().encode(JSON.stringify({id:c.id,secret:c.secret,refresh:c.refresh,who:c.who})));
+$("sapi-copy").onclick=async()=>{const c=sGet();const code="RBSTRAVA:"+b64u(new TextEncoder().encode(JSON.stringify(c.mode==="proxy"?{mode:"proxy",refresh:c.refresh,who:c.who}:{id:c.id,secret:c.secret,refresh:c.refresh,who:c.who})));
   try{await navigator.clipboard.writeText(code);toast("Koppelcode gekopieerd. Deel hem met niemand.",4000)}catch{prompt("Kopieer deze koppelcode (deel hem met niemand):",code)}};
 $("sapi-pastego").onclick=()=>{try{const t=$("sapi-paste").value.trim().replace(/^RBSTRAVA:/,"");const d=JSON.parse(new TextDecoder().decode(unb64u(t)));
-  if(!d.id||!d.secret||!d.refresh)throw 0;sSet({id:d.id,secret:d.secret,refresh:d.refresh,who:d.who||""});$("sapi-paste").value="";updateSapiLabels();sOpen();toast("Strava gekoppeld")}catch{toast("Die koppelcode kan ik niet lezen")}};
+  if(!d.refresh||(d.mode!=="proxy"&&(!d.id||!d.secret)))throw 0;sSet(d.mode==="proxy"?{mode:"proxy",refresh:d.refresh,who:d.who||""}:{id:d.id,secret:d.secret,refresh:d.refresh,who:d.who||""});$("sapi-paste").value="";updateSapiLabels();sOpen();toast("Strava gekoppeld")}catch{toast("Die koppelcode kan ik niet lezen")}};
 function updateSapiLabels(){const l=sLinked();$("m-sapi").querySelector("b").textContent=l?"Strava (gekoppeld)":"Strava koppelen";
   $("m-sapi-sub").textContent=l?"Routes en ritten ophalen, of ontkoppelen":"Haal je routes en ritten direct uit Strava";
   $("a-sapi-sub").textContent=l?"Kies uit je Strava-routes en ritten":"Eerst eenmalig koppelen"}
