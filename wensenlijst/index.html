@@ -124,10 +124,18 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
   <p>Alles staat alleen op dit toestel. Maak af en toe een back-up.</p>
   <div class="menu">
     <button type="button" id="m-export"><b>Back-up maken</b><span>Bewaar of deel een bestand met al je wensen</span></button>
+    <button type="button" id="m-paste"><b>Wensen plakken</b><span>Plak een wensen-link of -code die je gekregen hebt</span></button>
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg wensen toe uit een back-upbestand</span></button>
     <button type="button" id="m-close"><b>Sluiten</b></button>
   </div>
   <input type="file" id="importfile" accept="application/json,.json" hidden>
+</dialog>
+
+<dialog id="paste">
+  <h3>Wensen plakken</h3>
+  <p>Kopieer de lange link (of code) en plak hem hieronder.</p>
+  <textarea id="pastebox" rows="5" placeholder="https://…#import=…" style="width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;resize:vertical"></textarea>
+  <div class="btns"><button class="btn ghost" type="button" id="p-no">Annuleren</button><button class="btn" type="button" id="p-yes">Toevoegen</button></div>
 </dialog>
 
 <dialog id="confirm">
@@ -272,12 +280,24 @@ async function importWishes(list){
   wishes.push(...fresh);save();render();toast(`${fresh.length} toegevoegd`);
 }
 // Wensen meegeven via een link: #import=<base64url JSON>
+function decodeCode(code){const b=atob(code.replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))}
 async function importFromHash(){
   const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)/);if(!m)return;
   try{history.replaceState(null,"",location.pathname+location.search)}catch{}
-  try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const json=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));await importWishes(JSON.parse(json))}
-  catch{toast("Die link kan ik niet lezen")}
+  try{await importWishes(decodeCode(m[1]))}catch{toast("Die link kan ik niet lezen")}
 }
+$("m-paste").onclick=async()=>{$("menu").close();$("pastebox").value="";
+  try{const t=await navigator.clipboard.readText();if(/import=|^\s*[\[{]/.test(t))$("pastebox").value=t}catch{}
+  $("paste").showModal()};
+$("p-no").onclick=()=>$("paste").close();
+$("p-yes").onclick=async()=>{
+  const t=$("pastebox").value.replace(/\s+/g,"");if(!t)return;
+  let list;
+  try{if(/^[\[{]/.test(t)){const d=JSON.parse($("pastebox").value);list=Array.isArray(d)?d:d.wishes}
+      else{const m=t.match(/import=([A-Za-z0-9_-]+)/);list=decodeCode(m?m[1]:t)}}
+  catch{toast("Dat kan ik niet lezen. Is de hele link gekopieerd?");return}
+  $("paste").close();try{await importWishes(list)}catch{toast("Dat kan ik niet lezen")}
+};
 
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(PEOPLE.some(p=>p.id===h)){cur=h;render()}else importFromHash()});
 addEventListener("storage",e=>{if(e.key===KEY){wishes=load();render()}});
