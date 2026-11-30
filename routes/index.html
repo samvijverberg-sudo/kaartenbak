@@ -253,19 +253,19 @@ dialog ol .btns{margin-top:6px}
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
     <button type="button" id="a-paste"><b>Route plakken</b><span>Gekopieerd in WhatsApp of Bestanden (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
-    <button type="button" id="a-strava"><b>Strava-link plakken</b><span>Van een rit of een opgeslagen route</span></button>
+    <button type="button" id="a-strava"><b>Link plakken (Strava of Garmin)</b><span>Van een rit, route of Garmin-koers</span></button>
     <button type="button" id="a-close"><b>Sluiten</b></button>
   </div>
 </dialog>
 <input type="file" id="file" multiple hidden>
 
 <dialog id="strava">
-  <h3>Route uit Strava</h3>
-  <p>Plak de link van je rit of van een route. Route van iemand anders? Sla hem in Strava eerst op bij je eigen routes en deel dan die route.</p>
-  <input id="sv-url" type="url" inputmode="url" placeholder="https://www.strava.com/routes/…" autocomplete="off" style="margin-bottom:10px">
+  <h3>Route uit een link</h3>
+  <p>Plak de link van een rit of route uit <b>Strava</b>, of van een koers of rit uit <b>Garmin Connect</b>. Strava-route van iemand anders? Sla hem in Strava eerst op bij je eigen routes en deel dan die route.</p>
+  <input id="sv-url" type="url" inputmode="url" placeholder="https://www.strava.com/… of https://connect.garmin.com/…" autocomplete="off" style="margin-bottom:10px">
   <div class="status" id="sv-status"></div>
   <ol id="sv-steps" hidden>
-    <li>Download de GPX bij Strava. Je moet in je browser bij Strava ingelogd zijn.
+    <li>Download de GPX bij <span id="sv-svc">Strava</span>. Je moet in je browser bij <span id="sv-svc2">Strava</span> ingelogd zijn.
       <div class="btns"><button class="btn small" type="button" id="sv-open">Download GPX</button><button class="btn ghost small" type="button" id="sv-copy">Kopieer downloadlink</button></div>
     </li>
     <li>Zet het gedownloade bestand in de Routebak.
@@ -273,6 +273,7 @@ dialog ol .btns{margin-top:6px}
     </li>
   </ol>
   <p id="sv-tip" hidden style="font-size:.85rem">Opent de Strava-app in plaats van de download? Tik op <b>Kopieer downloadlink</b> en plak hem in de adresbalk van Safari of Chrome.</p>
+  <p id="sv-gtip" hidden style="font-size:.85rem">Werkt de download niet? Tik op <button class="linkbtn" type="button" id="sv-gopen" style="font-size:inherit">Open bij Garmin</button>, log in, tik op het <b>tandwiel ⚙</b> en kies <b>Exporteren naar GPX</b> (bij een koers) of <b>Exporteren naar GPX</b> in het menu ••• (bij een rit).</p>
   <div class="btns" id="sv-shortbtns" hidden style="margin-bottom:12px"><button class="btn small" type="button" id="sv-follow">Open link</button></div>
   <div class="btns"><button class="btn ghost" type="button" id="sv-close">Sluiten</button></div>
 </dialog>
@@ -644,7 +645,7 @@ async function handlePastedText(t){
   const rl=t.match(/#r=([A-Za-z0-9_-]+)/);if(rl){$("pastedlg").close();go("#r="+rl[1]);return true}
   if(/^RBSTRAVA:/i.test(t)){$("pastedlg").close();sPasteOpen();$("sapi-paste").value=t;return true}
   if(/<gpx[\s>]|<TrainingCenterDatabase|<kml[\s>]/i.test(t)){$("pastedlg").close();await importFiles([new File([t],"geplakte route.gpx",{type:"text/xml"})]);return true}
-  if(/strava\.(com|app\.link)/i.test(t)){$("pastedlg").close();openStrava((t.match(/https?:\/\/\S+/)||[t])[0]);return true}
+  if(/strava\.(com|app\.link)|connect\.garmin\.com/i.test(t)){$("pastedlg").close();openStrava((t.match(/https?:\/\/\S+/)||[t])[0]);return true}
   return false;
 }
 async function handlePastedFiles(list){const fs=[...list].filter(f=>f&&f.size);if(!fs.length)return false;$("pastedlg").close();await importFiles(fs.map((f,i)=>f.name?f:new File([f],"geplakte route "+(i+1),{type:f.type})));return true}
@@ -801,7 +802,7 @@ function showDetail(r,isShared){
   $("d-actions").hidden=!!isShared;$("d-sharedactions").hidden=!isShared;$("d-share").hidden=!!isShared;
   const note=$("d-note");note.textContent="";
   if(r.note)note.append(r.note);
-  if(r.source&&/^https:\/\/(www\.)?strava\.com\//.test(r.source)){if(r.note)note.append(" · ");const a=document.createElement("a");a.href=r.source;a.target="_blank";a.rel="noopener";a.textContent="Bekijk op Strava ↗";note.append(a)}
+  if(r.source&&/^https:\/\/((www\.)?strava\.com|connect\.garmin\.com)\//.test(r.source)){if(r.note)note.append(" · ");const a=document.createElement("a");a.href=r.source;a.target="_blank";a.rel="noopener";a.textContent=/garmin/.test(r.source)?"Bekijk op Garmin Connect ↗":"Bekijk op Strava ↗";note.append(a)}
   if(!isShared&&r.format&&r.format!=="GPX"){if(note.childNodes.length)note.append(" · ");note.append(`Omgezet van ${r.format}`)}
   note.hidden=!note.childNodes.length;
   showStats(r);window.scrollTo(0,0);
@@ -1111,18 +1112,25 @@ $("a-sapi").onclick=sOpen;$("m-sapi").onclick=sOpen;
 let stravaExport=null;
 function stravaParse(){
   const v=$("sv-url").value.trim(),st=$("sv-status");st.classList.remove("err");stravaExport=null;
-  $("sv-steps").hidden=$("sv-tip").hidden=$("sv-shortbtns").hidden=true;st.textContent="";
+  $("sv-steps").hidden=$("sv-tip").hidden=$("sv-gtip").hidden=$("sv-shortbtns").hidden=true;st.textContent="";
   if(!v)return;
+  const svc=n=>{$("sv-svc").textContent=$("sv-svc2").textContent=n};
   const m=v.match(/strava\.com\/(activities|routes)\/(\d+)/i);
-  if(m){stravaExport=`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}/export_gpx`;pendingStrava={url:`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}`,t:Date.now()};
-    st.textContent=m[1].toLowerCase()==="routes"?`Route ${m[2]} gevonden.`:`Rit ${m[2]} gevonden.`;$("sv-steps").hidden=$("sv-tip").hidden=false;return}
-  const sh=v.match(/https?:\/\/(strava\.app\.link|[a-z.]*strava\.com)\/\S+/i);
+  if(m){svc("Strava");stravaExport=`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}/export_gpx`;pendingStrava={url:`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}`,t:Date.now()};
+    st.textContent=m[1].toLowerCase()==="routes"?`Strava-route ${m[2]} gevonden.`:`Strava-rit ${m[2]} gevonden.`;$("sv-steps").hidden=$("sv-tip").hidden=false;return}
+  const g=v.match(/connect\.garmin\.com\/(?:modern\/|app\/)?(course|activity)\/(\d+)/i);
+  if(g){svc("Garmin");const id=g[2],course=g[1].toLowerCase()==="course";
+    stravaExport=course?`https://connect.garmin.com/modern/proxy/course-service/course/gpx/${id}`:`https://connect.garmin.com/modern/proxy/download-service/export/gpx/activity/${id}`;
+    const page=`https://connect.garmin.com/modern/${course?"course":"activity"}/${id}`;pendingStrava={url:page,t:Date.now()};
+    $("sv-gopen").onclick=()=>window.open(page,"_blank","noopener");
+    st.textContent=course?`Garmin-koers ${id} gevonden.`:`Garmin-rit ${id} gevonden.`;$("sv-steps").hidden=$("sv-gtip").hidden=false;return}
+  const sh=v.match(/https?:\/\/(strava\.app\.link|[a-z.]*strava\.com|[a-z.]*garmin\.com)\/\S+/i);
   if(sh){st.textContent="Dit is een korte link. Open hem in je browser, kopieer daarna het adres van de pagina en plak dat hier.";$("sv-shortbtns").hidden=false;$("sv-follow").onclick=()=>window.open(sh[0],"_blank","noopener");return}
-  st.textContent="Dit lijkt geen Strava-link. Hij begint met https://www.strava.com/…";st.classList.add("err");
+  st.textContent="Dit lijkt geen Strava- of Garmin-link. Hij begint met https://www.strava.com/… of https://connect.garmin.com/…";st.classList.add("err");
 }
 $("sv-url").oninput=stravaParse;
 function openStrava(prefill){$("add").close();$("sv-url").value=prefill||"";stravaParse();$("strava").showModal();
-  if(!prefill)navigator.clipboard&&navigator.clipboard.readText&&navigator.clipboard.readText().then(t=>{if(/strava/i.test(t)&&!$("sv-url").value){$("sv-url").value=t.trim();stravaParse()}}).catch(()=>{})}
+  if(!prefill)navigator.clipboard&&navigator.clipboard.readText&&navigator.clipboard.readText().then(t=>{if(/strava|garmin/i.test(t)&&!$("sv-url").value){$("sv-url").value=t.trim();stravaParse()}}).catch(()=>{})}
 $("a-strava").onclick=()=>openStrava();
 $("sv-open").onclick=()=>{if(stravaExport)window.open(stravaExport,"_blank","noopener")};
 $("sv-copy").onclick=async()=>{try{await navigator.clipboard.writeText(stravaExport);toast("Downloadlink gekopieerd. Plak hem in de adresbalk.",4000)}catch{prompt("Kopieer deze link:",stravaExport)}};
