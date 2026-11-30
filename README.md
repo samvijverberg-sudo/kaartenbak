@@ -30,4 +30,5 @@ Je fietsroutes (MTB, racefiets, gravel) op je telefoon. Werkt zonder account; je
 - Bekijken: route op de kaart (gewone kaart, fietskaart met paden of hoogtelijnen), afstand, hoogtemeters en hoogteprofiel.
 - Bewerken zonder dat de route naar een pad springt: begin of eind afknippen, een stuk wissen, GPS-uitschieters weghalen, richting omdraaien.
 - Delen via WhatsApp: als link (je vriend ziet de route meteen op de kaart en kan hem als GPX opslaan), als GPX-bestand of als kaartplaatje.
+- Bestand gekregen in WhatsApp (Android, app op beginscherm): houd het bestand ingedrukt → Delen → Routebak. Is het FIT of TCX, dan vraagt de app of hij het moet omzetten naar GPX. Op iPhone: Bewaar in Bestanden en kies het in de app.
 - Menu (•••): back-up maken en terugzetten.
