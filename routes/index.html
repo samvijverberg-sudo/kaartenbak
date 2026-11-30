@@ -77,6 +77,14 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .item .m{font-size:.85rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
 .kind{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--kc,var(--muted));margin-right:6px}
 .chev{color:var(--muted)}
+.swipe{position:relative;border-radius:14px;overflow:hidden}
+.swipe .acts{position:absolute;top:0;right:0;bottom:0;display:flex;width:152px}
+.swipe .acts button{flex:1;border:0;color:#fff;font:inherit;font-size:.8rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.swipe .acts svg{width:22px;height:22px}
+.act-share{background:#1F5C8A}
+.act-del{background:#D6453D}
+.swipe .item{position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.swipe.dragging .item{transition:none}
 .grouphd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 2px 0;padding-left:10px;border-left:4px solid var(--kc)}
 .grouphd:first-child{margin-top:0}
 .grouphd b{font-family:var(--display);font-weight:800;font-size:1.1rem}
@@ -381,6 +389,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     4. Gebruik je de app op je beginscherm? Tik in Safari op <b>Koppelcode kopiëren</b> en plak hem in de app via <b>Koppelcode plakken</b>.<br>
     Deel je Client Secret en koppelcode met niemand.</div></details>
     <details><summary>Ik kom bij Strava steeds in het verkeerde account</summary><div>De app op je beginscherm heeft een eigen Strava-inlog, los van Safari. Verbind daarom in <b>Safari</b> (controleer op strava.com dat je je eigen ritten ziet), tik op <b>Koppelcode kopiëren</b> en plak hem in de app op je beginscherm via <b>Verkeerd account? Koppelcode plakken</b>.</div></details>
+    <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>Naar Wahoo of Garmin</b>. Kies je merk en volg de drie stappen: de app stuurt het GPX-bestand naar de ELEMNT- of Garmin Connect-app.</div></details>
     <details><summary>Moet mijn vriend de app hebben om een gedeelde route te zien?</summary><div>Nee. Deel als <b>Link met kaart</b>: je vriend ziet de route direct in de browser en kan hem opslaan, als GPX downloaden of naar Wahoo of Garmin sturen.</div></details>
@@ -712,7 +721,8 @@ function thumb(pts){
 }
 function routeItem(r){
   if(!r._s)r._s=stats(r.pts);
-  const li=document.createElement("li");const a=document.createElement("a");a.className="item";a.href="#route="+r.id;a.onclick=()=>{cameFromList=true};
+  const li=document.createElement("li");li.className="swipe";const a=document.createElement("a");a.className="item";a.href="#route="+r.id;
+  a.onclick=e=>{if(li.dataset.moved==="1"){e.preventDefault();li.dataset.moved="";return}if(li.classList.contains("open")){e.preventDefault();closeSwipe();return}cameFromList=true};
   const tx=document.createElement("div");tx.style.minWidth="0";
   const t=document.createElement("div");t.className="t";t.textContent=r.name;
   const m=document.createElement("div");m.className="m";
@@ -720,8 +730,29 @@ function routeItem(r){
   m.append([km(r._s.dist),r._s.gain!=null?hm(r._s.gain):null,fdate(r._s.start||r.createdAt)].filter(Boolean).join(" · "));
   tx.append(t,m);
   const cv=document.createElement("span");cv.className="chev";cv.textContent="›";
-  a.append(thumb(r.pts),tx,cv);li.append(a);return li;
+  a.append(thumb(r.pts),tx,cv);
+  const acts=document.createElement("div");acts.className="acts";
+  const sh=document.createElement("button");sh.type="button";sh.className="act-share";sh.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Delen</span>';
+  sh.onclick=()=>{closeSwipe();current=r;shared=null;$("share").showModal()};
+  const del=document.createElement("button");del.type="button";del.className="act-del";del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Wissen</span>';
+  del.onclick=async()=>{closeSwipe();if(!await ask("Route wissen?",`"${r.name}" wordt van dit toestel gewist.`,"Wissen"))return;try{await dbDel(r.id)}catch{toast("Wissen lukte niet");return}routes=routes.filter(x=>x!==r);renderList();toast("Gewist")};
+  acts.append(sh,del);li.append(acts,a);attachSwipe(li,a);return li;
 }
+// Vegen naar links: Delen en Wissen tonen
+const SW_OPEN=152;let swOpen=null;
+function closeSwipe(){if(swOpen){swOpen.classList.remove("open");swOpen.querySelector(".item").style.transform="";swOpen=null}}
+function attachSwipe(li,a){
+  let x0=0,y0=0,dx=0,mode=null,base=0,id=null;
+  a.draggable=false;a.addEventListener("dragstart",e=>e.preventDefault());
+  a.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;x0=e.clientX;y0=e.clientY;dx=0;mode=null;id=e.pointerId;base=li.classList.contains("open")?-SW_OPEN:0;li.dataset.moved="";if(swOpen&&swOpen!==li)closeSwipe()});
+  a.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;mode=Math.abs(mx)>Math.abs(my)?"h":"v";if(mode==="h"){li.classList.add("dragging");try{a.setPointerCapture(id)}catch{}}}
+    if(mode!=="h")return;dx=mx;const t=Math.max(-SW_OPEN-40,Math.min(0,base+dx));a.style.transform=`translateX(${t}px)`;li.dataset.moved="1"});
+  const end=e=>{if(e.pointerId!==id)return;id=null;li.classList.remove("dragging");if(mode!=="h")return;
+    const t=base+dx;if(t<-SW_OPEN/2){li.classList.add("open");a.style.transform=`translateX(${-SW_OPEN}px)`;swOpen=li}else{li.classList.remove("open");a.style.transform="";if(swOpen===li)swOpen=null}};
+  a.addEventListener("pointerup",end);a.addEventListener("pointercancel",end);
+}
+document.addEventListener("pointerdown",e=>{if(swOpen&&!swOpen.contains(e.target))closeSwipe()},true);
 function renderList(){
   const counts={all:routes.length,none:0};routes.forEach(r=>{const k=r.kind||"none";counts[k]=(counts[k]||0)+1});
   if(filter!=="all"&&!counts[filter])filter="all";
