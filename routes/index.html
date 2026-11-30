@@ -151,6 +151,7 @@ dialog ol .btns{margin-top:6px}
 .faq details div{padding:0 0 12px;color:var(--muted);font-size:.92rem}
 .faq details div b{color:var(--fg)}
 .faq a{color:var(--accent)}
+#pastezone:empty::before{content:"Houd hier je vinger op en kies Plak";color:var(--muted)}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -373,7 +374,7 @@ dialog ol .btns{margin-top:6px}
 <dialog id="pastedlg">
   <h3>Route plakken</h3>
   <p>Kopieer het bestand eerst (in WhatsApp: Deel → <b>Kopieer</b>). Houd daarna je vinger in het vak hieronder en kies <b>Plak</b>.</p>
-  <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text">Houd hier je vinger op en kies Plak</div>
+  <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text"></div>
   <div class="status" id="paste-status" style="margin-top:8px"></div>
   <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" id="paste-close">Sluiten</button><button class="btn" type="button" id="paste-try">Plakken</button></div>
 </dialog>
@@ -646,13 +647,12 @@ async function tryClipboard(){
   return false;
 }
 async function openPaste(){
-  $("add").close();const z=$("pastezone");z.textContent="Houd hier je vinger op en kies Plak";$("paste-status").textContent="";
+  $("add").close();const z=$("pastezone");z.textContent="";$("paste-status").textContent="";
   $("pastedlg").showModal();
 }
 $("a-paste").onclick=openPaste;
 $("paste-close").onclick=()=>$("pastedlg").close();
 $("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.textContent="Op het klembord staat geen route. Kopieer het bestand eerst, of houd je vinger in het vak en kies Plak."}};
-$("pastezone").addEventListener("focus",()=>{const z=$("pastezone");if(/^Houd hier/.test(z.textContent))z.textContent=""});
 $("pastezone").addEventListener("paste",async e=>{
   e.preventDefault();const d=e.clipboardData;const st=$("paste-status");st.classList.remove("err");
   if(d&&d.files&&d.files.length&&await handlePastedFiles(d.files))return;
