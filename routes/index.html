@@ -162,7 +162,7 @@ dialog ol .btns{margin-top:6px}
     <h2 id="d-name"></h2>
     <button class="iconbtn primary" id="d-share" type="button" aria-label="Delen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
   </div>
-  <div class="banner" id="d-sharedbanner" hidden>Deze route is met je gedeeld. Bekijk hem en sla hem op in je eigen Routebak.</div>
+  <div class="banner" id="d-sharedbanner" hidden>Deze route is met je gedeeld. Bekijk hem, zet hem op je Wahoo of Garmin, of sla hem op in je eigen Routebak.</div>
   <div class="mapbox"><div id="map"></div></div>
   <div class="stats">
     <div class="stat"><b id="s-dist">–</b><span>afstand</span></div>
@@ -185,6 +185,7 @@ dialog ol .btns{margin-top:6px}
   </div>
   <div class="btns" id="d-sharedactions" hidden>
     <button class="btn" type="button" id="d-keep">Opslaan in mijn Routebak</button>
+    <button class="btn ghost" type="button" id="d-device2">Naar Wahoo of Garmin</button>
     <button class="btn ghost" type="button" id="d-gpx2">GPX downloaden</button>
   </div>
 
@@ -699,7 +700,7 @@ function shareText(r){const s=r._s||stats(r.pts);return`${r.name} (${[km(s.dist)
 $("d-share").onclick=$("d-share2").onclick=()=>$("share").showModal();
 $("sh-close").onclick=()=>$("share").close();
 $("sh-link").onclick=async()=>{
-  const r=current,url=await makeLink(r),text=shareText(r)+"\n"+url;$("share").close();
+  const r=current,url=await makeLink(r),text=shareText(r)+"\nBekijk de route op de kaart en zet hem op je Wahoo of Garmin:\n"+url;$("share").close();
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Link gekopieerd. Plak hem in WhatsApp.")}catch{toast("Delen lukte niet")}
 };
@@ -749,7 +750,7 @@ function renderDevice(){
   const l=$("dev-link");l.hidden=brand!=="garmin";l.href="https://connect.garmin.com/modern/courses";
 }
 document.querySelectorAll("#device .seg button").forEach(b=>b.onclick=()=>{brand=b.dataset.brand;try{localStorage.setItem("routebak-brand",brand)}catch{}renderDevice()});
-$("d-device").onclick=()=>{renderDevice();$("device").showModal()};
+$("d-device").onclick=$("d-device2").onclick=()=>{renderDevice();$("device").showModal()};
 $("dev-close").onclick=()=>$("device").close();
 $("dev-send").onclick=()=>shareOrDownload(gpxFile(current),current.name,brand==="garmin"?"GPX staat in Downloads. Importeer hem nu in Garmin Connect.":"GPX staat in Downloads. Open hem daar met de ELEMNT-app.");
 
