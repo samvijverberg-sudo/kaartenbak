@@ -50,6 +50,12 @@ h1{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;m
 .iconbtn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
 .iconbtn.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .iconbtn svg{width:20px;height:20px}
+.hero{position:relative;overflow:hidden;border-radius:18px;min-height:230px;padding:18px 16px 16px;align-items:flex-end;background:#0b0f14 url(hero.jpg) center 45%/cover;color:#fff;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(5,8,12,.82) 0%,rgba(5,8,12,.35) 55%,rgba(5,8,12,.05) 100%)}
+.hero h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.hero .sub{color:rgba(255,255,255,.88)}
+.hero .iconbtn:not(.primary){background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero .iconbtn.primary{background:#fff;color:#1F5C8A;border-color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
@@ -124,7 +130,7 @@ dialog ol .btns{margin-top:6px}
 
 <!-- ===== Lijst ===== -->
 <section id="v-list" class="wrap" style="padding:0">
-  <header>
+  <header class="hero">
     <div>
       <h1>Routebak</h1>
       <p class="sub">Je routes bewaren, bekijken en delen.</p>
