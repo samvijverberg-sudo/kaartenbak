@@ -309,7 +309,8 @@ dialog ol .btns{margin-top:6px}
       <p style="font-size:.82rem;margin:10px 0 0">Zie je bij Strava een melding over een <b>limiet van verbonden sporters</b>? Dan wacht de Routebak nog op goedkeuring van Strava. Sluit dat scherm (✕) en gebruik zolang <b>Strava-link plakken</b>.</p>
       <p class="pw">Powered by Strava · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
       <div class="status" id="sapi-estatus"></div>
-      <div class="btns"><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
+      <div class="btns" style="flex-direction:column"><button class="btn ghost" type="button" id="sapi-pasteopen">Koppelcode plakken</button><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
+      <p style="font-size:.82rem;margin:8px 0 0">Kom je bij Strava steeds in het verkeerde account? Verbind dan in <b>Safari</b>, kopieer daar de koppelcode en plak hem hier.</p>
       <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" type="button" id="sapi-showmanual">Zelf instellen (met eigen Client ID)</button></p>
     </div>
     <div id="sapi-manual">
@@ -322,9 +323,18 @@ dialog ol .btns{margin-top:6px}
     <div class="btns"><button class="btn ghost" type="button" id="sapi-cancel">Annuleren</button><button class="btn" type="button" id="sapi-go">Koppelen</button></div>
 
     </div>
-    <details style="margin-top:12px;font-size:.88rem;color:var(--muted)"><summary>Gekoppeld in Safari? Koppeling plakken</summary>
-      <p style="margin:8px 0">Lukt koppelen niet in de app op je beginscherm? Open de Routebak in <b>Safari</b>, verbind daar met Strava, kies <b>Koppelcode kopiëren</b> en plak hem hier.</p>
-      <textarea id="sapi-paste" rows="3" style="margin-bottom:8px"></textarea><button class="btn ghost small" type="button" id="sapi-pastego">Koppeling gebruiken</button></details>
+
+  </div>
+  <div id="sapi-pastebox" hidden>
+    <h3>Koppelcode plakken</h3>
+    <ol style="font-size:.92rem;color:var(--muted)">
+      <li>Open de Routebak in <b>Safari</b> en kies + → Uit mijn Strava.</li>
+      <li>Controleer dat je je eigen ritten ziet en tik onderaan op <b>Koppelcode kopiëren</b>.</li>
+      <li>Kom terug naar deze app en plak de code hieronder.</li>
+    </ol>
+    <textarea id="sapi-paste" rows="4" placeholder="RBSTRAVA:…" style="margin-bottom:8px"></textarea>
+    <div class="status" id="sapi-pstatus"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="sapi-pasteback">Terug</button><button class="btn" type="button" id="sapi-pastego">Koppeling gebruiken</button></div>
   </div>
   <div id="sapi-main" hidden>
     <h3>Uit mijn Strava</h3>
@@ -334,7 +344,7 @@ dialog ol .btns{margin-top:6px}
     <div class="status" id="sapi-mstatus"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
-    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren (voor app op beginscherm)</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button></div>
+    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren (voor app op beginscherm)</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button><button class="linkbtn" type="button" id="sapi-pasteopen2">Verkeerd account? Koppelcode plakken</button></div>
   </div>
 </dialog>
 
@@ -951,7 +961,7 @@ function routeKind(r){if(r.type===2)return"run";if(r.sub_type===2)return"mtb";if
 function dec2(s){const out=[];let i=0,a=0,o=0;const rd=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20&&i<s.length);return r&1?~(r>>1):r>>1};while(i<s.length){a+=rd();o+=rd();out.push([a/1e5,o/1e5])}return out}
 let sTab="acts",sPage=1,sBusy=false;
 function sOpen(){
-  $("add").close();$("menu").close();const linked=sLinked();
+  $("add").close();$("menu").close();const linked=sLinked();$("sapi-pastebox").hidden=true;
   $("sapi-setup").hidden=linked;$("sapi-main").hidden=!linked;
   if(!linked){$("sapi-easy").hidden=!STRAVA_PROXY;$("sapi-manual").hidden=!!STRAVA_PROXY;$("sapi-estatus").textContent="";const c=sGet()||{};$("sapi-id").value=c.id||"302167";$("sapi-secret").value=c.secret||"";$("sapi-status").textContent="";$("sapi-domain").textContent=location.hostname}
   else{const c=sGet();$("sapi-who").textContent=(c.who?c.who+" · ":"")+"Tik op een route of rit om hem in je Routebak te zetten.";sLoad(true)}
@@ -1013,7 +1023,15 @@ $("sapi-off").onclick=async()=>{if(!await ask("Strava ontkoppelen?","De Routebak
   sSet(null);$("sapi").close();updateSapiLabels();toast("Strava ontkoppeld")};
 $("sapi-copy").onclick=async()=>{const c=sGet();const code="RBSTRAVA:"+b64u(new TextEncoder().encode(JSON.stringify(c.mode==="proxy"?{mode:"proxy",refresh:c.refresh,who:c.who}:{id:c.id,secret:c.secret,refresh:c.refresh,who:c.who})));
   try{await navigator.clipboard.writeText(code);toast("Koppelcode gekopieerd. Deel hem met niemand.",4000)}catch{prompt("Kopieer deze koppelcode (deel hem met niemand):",code)}};
-$("sapi-pastego").onclick=()=>{try{const t=$("sapi-paste").value.trim().replace(/^RBSTRAVA:/,"");const d=JSON.parse(new TextDecoder().decode(unb64u(t)));
+async function sPasteOpen(){
+  $("sapi-setup").hidden=$("sapi-main").hidden=true;$("sapi-pastebox").hidden=false;$("sapi-pstatus").textContent="";$("sapi-paste").value="";
+  if(!$("sapi").open)$("sapi").showModal();
+  try{const t=(await navigator.clipboard.readText()).trim();if(/^RBSTRAVA:/.test(t)){$("sapi-paste").value=t;$("sapi-pstatus").textContent="Koppelcode gevonden op je klembord. Tik op Koppeling gebruiken."}}catch{}
+}
+$("sapi-pasteopen").onclick=sPasteOpen;
+$("sapi-pasteopen2").onclick=()=>{sSet(null);updateSapiLabels();sPasteOpen()};
+$("sapi-pasteback").onclick=sOpen;
+$("sapi-pastego").onclick=()=>{try{const t=$("sapi-paste").value.replace(/\s+/g,"").replace(/^RBSTRAVA:/i,"");const d=JSON.parse(new TextDecoder().decode(unb64u(t)));
   if(!d.refresh||(d.mode!=="proxy"&&(!d.id||!d.secret)))throw 0;sSet(d.mode==="proxy"?{mode:"proxy",refresh:d.refresh,who:d.who||""}:{id:d.id,secret:d.secret,refresh:d.refresh,who:d.who||""});$("sapi-paste").value="";updateSapiLabels();sOpen();toast("Strava gekoppeld")}catch{toast("Die koppelcode kan ik niet lezen")}};
 function updateSapiLabels(){const l=sLinked();$("m-sapi").querySelector("b").textContent=l?"Strava (gekoppeld)":"Strava koppelen";
   $("m-sapi-sub").textContent=l?"Routes en ritten ophalen, of ontkoppelen":"Haal je routes en ritten direct uit Strava";
