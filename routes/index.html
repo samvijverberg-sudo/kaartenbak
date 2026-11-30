@@ -124,6 +124,10 @@ dialog ol .btns{margin-top:6px}
 .menu button{appearance:none;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
 .menu button b{display:block;font-weight:600}
 .menu button span{display:block;color:var(--muted);font-size:.85rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:8px;border-radius:9px;cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#dev-steps{font-size:.95rem}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -174,6 +178,7 @@ dialog ol .btns{margin-top:6px}
 
   <div class="btns" id="d-actions">
     <button class="btn" type="button" id="d-share2">Delen</button>
+    <button class="btn ghost" type="button" id="d-device">Naar Wahoo of Garmin</button>
     <button class="btn ghost" type="button" id="d-edit">Bewerken</button>
     <button class="btn ghost" type="button" id="d-gpx">GPX downloaden</button>
     <button class="btn danger" type="button" id="d-del">Wissen</button>
@@ -254,6 +259,14 @@ dialog ol .btns{margin-top:6px}
     <button type="button" id="sh-img"><b>Kaartplaatje</b><span>Een plaatje van de route met afstand en hoogtemeters</span></button>
     <button type="button" id="sh-close"><b>Sluiten</b></button>
   </div>
+</dialog>
+
+<dialog id="device">
+  <h3>Naar Wahoo of Garmin</h3>
+  <p>De Routebak stuurt het GPX-bestand door. Daarna zet de app van je fietscomputer de route erop.</p>
+  <div class="seg" role="tablist" aria-label="Fietscomputer"><button type="button" data-brand="wahoo" role="tab">Wahoo ELEMNT</button><button type="button" data-brand="garmin" role="tab">Garmin</button></div>
+  <ol id="dev-steps"></ol>
+  <div class="btns" style="flex-direction:column"><button class="btn" type="button" id="dev-send">GPX-bestand versturen</button><a class="btn ghost" id="dev-link" target="_blank" rel="noopener" style="text-align:center;text-decoration:none" hidden>Garmin Connect openen</a><button class="btn ghost" type="button" id="dev-close">Sluiten</button></div>
 </dialog>
 
 <dialog id="menu">
@@ -718,6 +731,27 @@ async function mapImage(r){
   g.fillText([r.kind?KINDS[r.kind]:null,km(s.dist),s.gain!=null?hm(s.gain):null].filter(Boolean).join("  ·  "),40,MAPH+130);
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(),"image/png"));
 }
+
+/* ---------- Naar Wahoo of Garmin ---------- */
+const UA=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),ANDROID=/Android/.test(UA);
+let brand="wahoo";try{brand=localStorage.getItem("routebak-brand")||brand}catch{}
+function deviceSteps(){
+  const W=IOS?["Tik hieronder op <b>GPX-bestand versturen</b>.","Kies in het deelmenu de <b>ELEMNT</b>-app. Staat hij er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.","De route staat nu in de ELEMNT-app bij <b>Routes</b> en gaat vanzelf naar je fietscomputer."]
+    :ANDROID?["Tik hieronder op <b>GPX-bestand versturen</b>. Staat <b>ELEMNT</b> in het menu, kies die dan.","Komt er geen menu? Dan staat het bestand in <b>Downloads</b>. Open de app Bestanden → Downloads, tik op het bestand en kies <b>ELEMNT</b>.","De route staat nu in de ELEMNT-app bij <b>Routes</b> en gaat vanzelf naar je fietscomputer."]
+    :["Tik hieronder op <b>GPX-bestand versturen</b>; het bestand komt in je Downloads.","Stuur het naar je telefoon (bijv. via WhatsApp of mail) en open het daar met de <b>ELEMNT</b>-app.","De route gaat daarna vanzelf naar je fietscomputer."];
+  const G=IOS||ANDROID?["Tik hieronder op <b>GPX-bestand versturen</b>. Staat <b>Connect</b> (Garmin) in het menu, kies die dan.","Lukt dat niet: tik op <b>Garmin Connect openen</b>, log in en kies <b>Koers importeren</b>. Selecteer het GPX-bestand"+(IOS?" (bewaar het eerst via het deelmenu in <b>Bestanden</b>).":" uit <b>Downloads</b>."),"Synchroniseer je Garmin; de koers staat dan onder <b>Navigatie → Koersen</b>."]
+    :["Tik hieronder op <b>GPX-bestand versturen</b>; het bestand komt in je Downloads.","Tik op <b>Garmin Connect openen</b>, log in en kies <b>Koers importeren</b>. Selecteer het bestand.","Synchroniseer je Garmin; de koers staat dan onder <b>Navigatie → Koersen</b>."];
+  return brand==="garmin"?G:W;
+}
+function renderDevice(){
+  document.querySelectorAll("#device .seg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.brand===brand));
+  const ol=$("dev-steps");ol.textContent="";deviceSteps().forEach(h=>{const li=document.createElement("li");li.innerHTML=h;ol.append(li)});
+  const l=$("dev-link");l.hidden=brand!=="garmin";l.href="https://connect.garmin.com/modern/courses";
+}
+document.querySelectorAll("#device .seg button").forEach(b=>b.onclick=()=>{brand=b.dataset.brand;try{localStorage.setItem("routebak-brand",brand)}catch{}renderDevice()});
+$("d-device").onclick=()=>{renderDevice();$("device").showModal()};
+$("dev-close").onclick=()=>$("device").close();
+$("dev-send").onclick=()=>shareOrDownload(gpxFile(current),current.name,brand==="garmin"?"GPX staat in Downloads. Importeer hem nu in Garmin Connect.":"GPX staat in Downloads. Open hem daar met de ELEMNT-app.");
 
 /* ---------- Strava ---------- */
 let stravaExport=null;
