@@ -858,7 +858,7 @@ $("dev-send").onclick=()=>shareOrDownload(gpxFile(current),current.name,brand===
 /* ---------- Strava API (eigen koppeling, alles blijft op dit toestel) ---------- */
 const SKEY="routebak-strava",SAPI="https://www.strava.com/api/v3";
 // Koppeling met één knop: de Client ID van de Routebak en het adres van de Strava-server (Cloudflare Worker, zie strava-server/).
-const STRAVA_ID="302167",STRAVA_PROXY="";
+const STRAVA_ID="302167",STRAVA_PROXY="https://nameless-meadow-3662.samvijverberg.workers.dev";
 const SCOPE="read,read_all,activity:read_all";
 async function sExchange(c,kind,value){
   let r;
@@ -878,7 +878,8 @@ const sLinked=()=>{const c=sGet();return!!(c&&c.refresh)};
 async function sToken(){
   const c=sGet();if(!c||!c.refresh)throw new Error("niet gekoppeld");
   if(c.access&&c.expires*1000>Date.now()+60000)return c.access;
-  const j=await sExchange(c,"refresh",c.refresh);Object.assign(c,{access:j.access_token,refresh:j.refresh_token||c.refresh,expires:j.expires_at});sSet(c);return c.access;
+  let j;try{j=await sExchange(c,"refresh",c.refresh)}catch(e){if(!(e instanceof TypeError)&&!/te veel/.test(e.message)){sSet(null);updateSapiLabels();throw new Error("De koppeling met Strava is verlopen. Tik op Sluiten en daarna op + → Uit mijn Strava om opnieuw te verbinden.")}throw e}
+  Object.assign(c,{access:j.access_token,refresh:j.refresh_token||c.refresh,expires:j.expires_at});sSet(c);return c.access;
 }
 async function sFetch(path,asText){
   const t=await sToken();const r=await fetch(SAPI+path,{headers:{Authorization:"Bearer "+t}});
