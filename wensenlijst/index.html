@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wensenlijst</title>
+<meta name="description" content="Je wensenlijstjes op je telefoon. Werkt offline, alles blijft op je eigen toestel.">
+<meta name="theme-color" content="#F3F5F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141917" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wensen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#F3F5F2; --card:#FFFFFF; --fg:#1D2420; --muted:#5E6A63; --line:#DCE2DD;
+  --accent:#2F5D4E; --on:#FFFFFF; --soft:#E6EEE9; --danger:#B3392F;
+  --p-sam:#2F5D4E; --p-sandra:#9B3D63; --p-jeff:#2C5A8C; --p-raf:#B5651D; --p-lois:#7A55A8;
+  --display:ui-rounded,"SF Pro Rounded","Segoe UI Variable Display",system-ui,-apple-system,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917; --card:#1C2320; --fg:#E7ECE9; --muted:#9AA8A0; --line:#2C3531;
+  --accent:#7FC2A8; --on:#0F1512; --soft:#22302A; --danger:#E7766C;
+  --p-sam:#7FC2A8; --p-sandra:#E58FB3; --p-jeff:#83B4EA; --p-raf:#E9A766; --p-lois:#BC9BE6;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --card:#1C2320; --fg:#E7ECE9; --muted:#9AA8A0; --line:#2C3531;
+  --accent:#7FC2A8; --on:#0F1512; --soft:#22302A; --danger:#E7766C;
+  --p-sam:#7FC2A8; --p-sandra:#E58FB3; --p-jeff:#83B4EA; --p-raf:#E9A766; --p-lois:#BC9BE6;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button{font-family:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.92rem}
+.iconbtn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
+.iconbtn svg{width:20px;height:20px}
+.people{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.person{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:inherit;min-width:0}
+.person .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--card);background:var(--c)}
+.person .nm{font-weight:600;font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person .ct{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.person[aria-selected="true"]{border-color:var(--c);background:var(--soft)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.head h2{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:0;color:var(--cur)}
+.head .meta{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.head .r{display:flex;align-items:center;gap:8px}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 8px 12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.item .tick{width:24px;height:24px;margin:2px 0 0;accent-color:var(--cur);cursor:pointer}
+.item .txt{min-width:0;cursor:pointer}
+.item .t{font-weight:600;overflow-wrap:anywhere}
+.item.done .t{text-decoration:line-through;color:var(--muted)}
+.item .row{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--muted);margin-top:2px}
+.item .row a{color:var(--cur);font-weight:600;text-decoration:none}
+.item .price{font-variant-numeric:tabular-nums}
+.item .note{font-size:.88rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.del{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer;padding:4px 6px;border-radius:6px}
+.del.armed{color:var(--danger);font-weight:600;background:var(--soft)}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted)}
+.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:4px 0;align-self:center}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+form .lbl{font-family:var(--display);font-weight:700;font-size:1rem}
+.grid2{display:grid;grid-template-columns:1fr 110px;gap:8px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+input::placeholder{color:var(--muted)}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;border:0;background:var(--cur,var(--accent));color:var(--on);font:inherit;font-weight:600;padding:11px 16px;border-radius:10px;cursor:pointer;flex:1}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);flex:0 0 auto}
+.status{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.status.err{color:var(--danger)}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--fg);padding:20px;width:min(420px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h3{font:800 1.2rem var(--display);margin:0 0 6px}
+dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu button{appearance:none;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
+.menu button b{display:block;font-weight:600}
+.menu button span{display:block;color:var(--muted);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px)}
+@media (max-width:380px){.person .dot{width:32px;height:32px;font-size:.95rem}.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.item{animation:in .18s ease-out}@keyframes in{from{transform:translateY(3px)}to{transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Wensenlijst</h1>
+      <p class="sub">Tik op een naam. Gekocht? Vink het af.</p>
+    </div>
+    <button class="iconbtn" id="menubtn" type="button" aria-label="Meer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </header>
+  <nav class="people" id="people" role="tablist" aria-label="Kies een persoon"></nav>
+  <div class="head"><h2 id="who"></h2><div class="r"><span class="meta" id="meta"></span><button class="iconbtn" id="sharebtn" type="button" aria-label="Lijst delen als tekst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div></div>
+  <ul class="list" id="list"></ul>
+  <button class="linkbtn" id="clearbought" type="button" hidden>Gekochte wensen opruimen</button>
+  <form id="form" autocomplete="off">
+    <span class="lbl" id="formlbl"></span>
+    <input id="f-title" placeholder="Wat wil je hebben?" required maxlength="140">
+    <div class="grid2">
+      <input id="f-url" type="url" inputmode="url" placeholder="Link (optioneel)">
+      <input id="f-price" inputmode="decimal" placeholder="Prijs" maxlength="20">
+    </div>
+    <input id="f-note" placeholder="Maat, kleur, waar te koop (optioneel)" maxlength="200">
+    <select id="f-person" aria-label="Voor wie" hidden></select>
+    <div class="btns"><button class="btn ghost" type="button" id="cancel" hidden>Annuleren</button><button class="btn" type="submit" id="save">Toevoegen</button></div>
+    <div class="status" id="status" role="status"></div>
+  </form>
+</div>
+
+<dialog id="menu">
+  <h3>Wensenlijst</h3>
+  <p>Alles staat alleen op dit toestel. Maak af en toe een back-up.</p>
+  <div class="menu">
+    <button type="button" id="m-export"><b>Back-up maken</b><span>Bewaar of deel een bestand met al je wensen</span></button>
+    <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg wensen toe uit een back-upbestand</span></button>
+    <button type="button" id="m-close"><b>Sluiten</b></button>
+  </div>
+  <input type="file" id="importfile" accept="application/json,.json" hidden>
+</dialog>
+
+<dialog id="confirm">
+  <h3 id="c-title"></h3>
+  <p id="c-text"></p>
+  <div class="btns"><button class="btn ghost" type="button" id="c-no">Nee</button><button class="btn" type="button" id="c-yes">Ja</button></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const PEOPLE=[{id:"sam",name:"Sam"},{id:"sandra",name:"Sandra"},{id:"jeff",name:"Jeff"},{id:"raf",name:"Raf"},{id:"lois",name:"Lois"}];
+const KEY="wensenlijst-v1";
+const $=id=>document.getElementById(id);
+let cur=PEOPLE.some(p=>p.id===location.hash.slice(1))?location.hash.slice(1):"sam";
+let wishes=load(), armed=null, editing=null;
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(d)?d.filter(valid):[]}catch{return[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(wishes))}catch{toast("Opslaan lukte niet")}}
+function valid(w){return w&&typeof w.id==="string"&&typeof w.title==="string"&&PEOPLE.some(p=>p.id===w.person)}
+function clean(w){return{id:String(w.id),person:w.person,title:String(w.title).slice(0,140),url:String(w.url||""),price:String(w.price||"").slice(0,20),note:String(w.note||"").slice(0,200),bought:!!w.bought,createdAt:+w.createdAt||Date.now()}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function color(id){return`var(--p-${id})`}
+function safeUrl(u){try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:null}catch{return null}}
+function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch{return"link"}}
+function fmtPrice(p){if(!p)return"";const s=String(p).trim();return/^[\d.,]+$/.test(s)?"€ "+s:s}
+function setStatus(t,err){const s=$("status");s.textContent=t||"";s.classList.toggle("err",!!err)}
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2200)}
+function ask(title,text,yes){return new Promise(r=>{$("c-title").textContent=title;$("c-text").textContent=text;$("c-yes").textContent=yes||"Ja";const d=$("confirm");
+  const done=v=>{d.close();$("c-yes").onclick=$("c-no").onclick=null;r(v)};$("c-yes").onclick=()=>done(true);$("c-no").onclick=()=>done(false);d.oncancel=()=>done(false);d.showModal()})}
+
+function renderPeople(){
+  const nav=$("people");nav.textContent="";
+  PEOPLE.forEach(p=>{
+    const n=wishes.filter(w=>w.person===p.id&&!w.bought).length;
+    const b=document.createElement("button");b.type="button";b.className="person";b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",p.id===cur);b.style.setProperty("--c",color(p.id));
+    const d=document.createElement("span");d.className="dot";d.textContent=p.name[0];
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=p.name;
+    const ct=document.createElement("span");ct.className="ct";ct.textContent=n===1?"1 wens":n+" wensen";
+    b.append(d,nm,ct);
+    b.onclick=()=>{if(editing)stopEdit();go(p.id)};
+    nav.append(b);
+  });
+}
+
+function renderList(){
+  const p=PEOPLE.find(x=>x.id===cur);
+  document.documentElement.style.setProperty("--cur",color(cur));
+  $("who").textContent=p.name;
+  if(!editing)$("formlbl").textContent="Wens toevoegen voor "+p.name;
+  const mine=wishes.filter(w=>w.person===cur).sort((a,b)=>(a.bought-b.bought)||(b.createdAt-a.createdAt));
+  const open=mine.filter(w=>!w.bought).length, bought=mine.length-open;
+  $("meta").textContent=`${open} open · ${bought} gekocht`;
+  $("clearbought").hidden=!bought;
+  $("sharebtn").hidden=!open;
+  const ul=$("list");ul.textContent="";
+  if(!mine.length){const li=document.createElement("li");li.className="empty";li.textContent=`${p.name} heeft nog geen wensen. Voeg hieronder de eerste toe.`;ul.append(li);return}
+  mine.forEach(w=>{
+    const li=document.createElement("li");li.className="item"+(w.bought?" done":"");
+    const cb=document.createElement("input");cb.type="checkbox";cb.className="tick";cb.checked=w.bought;
+    cb.setAttribute("aria-label","Gekocht: "+w.title);
+    cb.onchange=()=>{w.bought=cb.checked;save();render()};
+    const tx=document.createElement("div");tx.className="txt";tx.title="Tik om te wijzigen";
+    tx.onclick=e=>{if(e.target.closest("a"))return;startEdit(w)};
+    const t=document.createElement("div");t.className="t";t.textContent=w.title;tx.append(t);
+    const row=document.createElement("div");row.className="row";
+    const u=w.url&&safeUrl(w.url);
+    if(u){const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=host(u)+" ↗";row.append(a)}
+    if(w.price){const s=document.createElement("span");s.className="price";s.textContent=fmtPrice(w.price);row.append(s)}
+    if(w.bought){const s=document.createElement("span");s.textContent="gekocht";row.append(s)}
+    if(row.childNodes.length)tx.append(row);
+    if(w.note){const n=document.createElement("div");n.className="note";n.textContent=w.note;tx.append(n)}
+    const del=document.createElement("button");del.type="button";del.className="del"+(armed===w.id?" armed":"");
+    del.textContent=armed===w.id?"Zeker?":"Wis";
+    del.onclick=()=>{if(armed===w.id){armed=null;wishes=wishes.filter(x=>x!==w);if(editing===w)stopEdit();save();render();toast("Gewist")}
+      else{armed=w.id;renderList();setTimeout(()=>{if(armed===w.id){armed=null;renderList()}},4000)}};
+    li.append(cb,tx,del);ul.append(li);
+  });
+}
+function render(){renderPeople();renderList()}
+function go(id){cur=id;armed=null;try{history.replaceState(null,"","#"+id)}catch{}render()}
+
+function startEdit(w){
+  editing=w;$("f-title").value=w.title;$("f-url").value=w.url;$("f-price").value=w.price;$("f-note").value=w.note;
+  const sel=$("f-person");sel.textContent="";PEOPLE.forEach(p=>{const o=new Option("Voor "+p.name,p.id);sel.append(o)});sel.value=w.person;sel.hidden=false;
+  $("formlbl").textContent="Wens wijzigen";$("save").textContent="Opslaan";$("cancel").hidden=false;setStatus("");
+  $("form").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("f-title").focus({preventScroll:true}),300);
+}
+function stopEdit(){editing=null;$("form").reset();$("f-person").hidden=true;$("save").textContent="Toevoegen";$("cancel").hidden=true;renderList()}
+$("cancel").onclick=stopEdit;
+
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const title=$("f-title").value.trim();if(!title)return;
+  let url=$("f-url").value.trim();
+  if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
+  if(url&&!safeUrl(url)){setStatus("Die link klopt niet helemaal.",true);return}
+  const fields={title,url,price:$("f-price").value.trim(),note:$("f-note").value.trim()};
+  if(editing){Object.assign(editing,fields,{person:$("f-person").value});const to=editing.person;stopEdit();go(to);toast("Opgeslagen")}
+  else{wishes.push({id:uid(),person:cur,...fields,bought:false,createdAt:Date.now()});$("form").reset();toast("Toegevoegd")}
+  setStatus("");save();render();
+});
+
+$("clearbought").onclick=async()=>{
+  const p=PEOPLE.find(x=>x.id===cur);const n=wishes.filter(w=>w.person===cur&&w.bought).length;
+  if(await ask("Gekochte wensen opruimen?",`${n} gekochte ${n===1?"wens":"wensen"} van ${p.name} ${n===1?"wordt":"worden"} gewist.`,"Opruimen")){
+    wishes=wishes.filter(w=>!(w.person===cur&&w.bought));save();render();toast("Opgeruimd")}
+};
+
+$("sharebtn").onclick=async()=>{
+  const p=PEOPLE.find(x=>x.id===cur);
+  const lines=wishes.filter(w=>w.person===cur&&!w.bought).sort((a,b)=>b.createdAt-a.createdAt).map(w=>{
+    let s="• "+w.title;const extra=[fmtPrice(w.price),w.note].filter(Boolean).join(", ");if(extra)s+=" ("+extra+")";if(w.url)s+="\n  "+w.url;return s});
+  const text=`Wensenlijst ${p.name}:\n\n`+lines.join("\n");
+  try{if(navigator.share){await navigator.share({title:"Wensenlijst "+p.name,text});return}}catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);toast("Lijst gekopieerd")}catch{toast("Delen lukte niet")}
+};
+
+// Back-up
+$("menubtn").onclick=()=>$("menu").showModal();
+$("m-close").onclick=()=>$("menu").close();
+$("m-export").onclick=async()=>{
+  const data=JSON.stringify({app:"wensenlijst",version:1,exported:new Date().toISOString(),wishes},null,2);
+  const name="wensenlijst-"+new Date().toISOString().slice(0,10)+".json";
+  const file=new File([data],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Wensenlijst back-up"});$("menu").close();return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  $("menu").close();toast("Back-up opgeslagen");
+};
+$("m-import").onclick=()=>$("importfile").click();
+$("importfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const d=JSON.parse(await f.text());$("menu").close();await importWishes(Array.isArray(d)?d:d.wishes)}catch{toast("Dat bestand kan ik niet lezen")}
+};
+async function importWishes(list){
+  if(!Array.isArray(list))throw new Error("geen lijst");
+  const have=new Set(wishes.map(w=>w.id));
+  const fresh=list.filter(valid).map(clean).filter(w=>!have.has(w.id));
+  if(!fresh.length){toast("Geen nieuwe wensen gevonden");return}
+  if(!await ask(`${fresh.length} ${fresh.length===1?"wens":"wensen"} toevoegen?`,"Wensen die al in je lijst staan worden overgeslagen.","Toevoegen"))return;
+  wishes.push(...fresh);save();render();toast(`${fresh.length} toegevoegd`);
+}
+// Wensen meegeven via een link: #import=<base64url JSON>
+async function importFromHash(){
+  const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)/);if(!m)return;
+  try{history.replaceState(null,"",location.pathname+location.search)}catch{}
+  try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const json=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));await importWishes(JSON.parse(json))}
+  catch{toast("Die link kan ik niet lezen")}
+}
+
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(PEOPLE.some(p=>p.id===h)){cur=h;render()}else importFromHash()});
+addEventListener("storage",e=>{if(e.key===KEY){wishes=load();render()}});
+render();
+importFromHash();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker"in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
