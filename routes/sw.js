@@ -1,5 +1,5 @@
 // Routebak offline cache. Verhoog VERSION bij elke nieuwe versie van de app.
-const VERSION = "routebak-v22";
+const VERSION = "routebak-v23";
 const FILES = ["./", "index.html", "leaflet.js", "leaflet.css", "manifest.webmanifest", "icon.svg", "hero.jpg", "uitleg-poster.jpg", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "images/layers.png", "images/layers-2x.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -32,9 +32,11 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  // Eerst het netwerk (zo komt een update meteen binnen), anders de opgeslagen kopie.
+  // Het filmpje (met bereikverzoeken) gewoon via het netwerk laten lopen.
+  if (url.pathname.endsWith(".mp4")) return;
+  // Eerst het netwerk, zonder tussengeheugen (zo komt een update meteen binnen), anders de opgeslagen kopie.
   e.respondWith(
-    fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })
+    fetch(e.request.url, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r; }).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("index.html")))
   );
 });
