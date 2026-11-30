@@ -151,6 +151,13 @@ dialog ol .btns{margin-top:6px}
 .faq details div{padding:0 0 12px;color:var(--muted);font-size:.92rem}
 .faq details div b{color:var(--fg)}
 .faq a{color:var(--accent)}
+#pastezone:empty::before{content:"Houd hier je vinger op en kies Plak";color:var(--muted)}
+.menu button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.menu button.primary span{color:var(--on);opacity:.85}
+details.more{margin-top:12px;font-size:.85rem;color:var(--muted)}
+details.more summary{cursor:pointer;text-align:center;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more .btns{justify-content:center;margin-top:6px}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -247,23 +254,24 @@ dialog ol .btns{margin-top:6px}
 <!-- ===== Dialogen ===== -->
 <dialog id="add">
   <h3>Route toevoegen</h3>
-  <p>Een bestand van je telefoon of computer, of een link uit Strava.</p>
+  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Kopieer</b>, en kies hier <b>Route plakken</b>.</p>
   <div class="menu">
+    <button type="button" id="a-paste" class="primary"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
-    <button type="button" id="a-strava"><b>Strava-link plakken</b><span>Van een rit of een opgeslagen route</span></button>
+    <button type="button" id="a-strava"><b>Link plakken (Strava of Garmin)</b><span>Van een rit, route of Garmin-koers</span></button>
     <button type="button" id="a-close"><b>Sluiten</b></button>
   </div>
 </dialog>
 <input type="file" id="file" multiple hidden>
 
 <dialog id="strava">
-  <h3>Route uit Strava</h3>
-  <p>Plak de link van je rit of van een route. Route van iemand anders? Sla hem in Strava eerst op bij je eigen routes en deel dan die route.</p>
-  <input id="sv-url" type="url" inputmode="url" placeholder="https://www.strava.com/routes/…" autocomplete="off" style="margin-bottom:10px">
+  <h3>Route uit een link</h3>
+  <p>Plak de link van een rit of route uit <b>Strava</b>, of van een koers of rit uit <b>Garmin Connect</b>. Strava-route van iemand anders? Sla hem in Strava eerst op bij je eigen routes en deel dan die route.</p>
+  <input id="sv-url" type="url" inputmode="url" placeholder="https://www.strava.com/… of https://connect.garmin.com/…" autocomplete="off" style="margin-bottom:10px">
   <div class="status" id="sv-status"></div>
   <ol id="sv-steps" hidden>
-    <li>Download de GPX bij Strava. Je moet in je browser bij Strava ingelogd zijn.
+    <li>Download de GPX bij <span id="sv-svc">Strava</span>. Je moet in je browser bij <span id="sv-svc2">Strava</span> ingelogd zijn.
       <div class="btns"><button class="btn small" type="button" id="sv-open">Download GPX</button><button class="btn ghost small" type="button" id="sv-copy">Kopieer downloadlink</button></div>
     </li>
     <li>Zet het gedownloade bestand in de Routebak.
@@ -271,6 +279,7 @@ dialog ol .btns{margin-top:6px}
     </li>
   </ol>
   <p id="sv-tip" hidden style="font-size:.85rem">Opent de Strava-app in plaats van de download? Tik op <b>Kopieer downloadlink</b> en plak hem in de adresbalk van Safari of Chrome.</p>
+  <p id="sv-gtip" hidden style="font-size:.85rem">Werkt de download niet? Tik op <button class="linkbtn" type="button" id="sv-gopen" style="font-size:inherit">Open bij Garmin</button>, log in, tik op het <b>tandwiel ⚙</b> en kies <b>Exporteren naar GPX</b> (bij een koers) of <b>Exporteren naar GPX</b> in het menu ••• (bij een rit).</p>
   <div class="btns" id="sv-shortbtns" hidden style="margin-bottom:12px"><button class="btn small" type="button" id="sv-follow">Open link</button></div>
   <div class="btns"><button class="btn ghost" type="button" id="sv-close">Sluiten</button></div>
 </dialog>
@@ -306,12 +315,12 @@ dialog ol .btns{margin-top:6px}
       <h3>Verbinden met Strava</h3>
       <p>Je gaat naar Strava. Log in als dat gevraagd wordt en tik op <b>Toestaan</b>. Daarna kom je vanzelf terug in de Routebak en kun je je routes en ritten kiezen.</p>
       <button class="strava-btn" type="button" id="sapi-easygo">Verbinden met Strava</button>
-      <p style="font-size:.82rem;margin:10px 0 0">Zie je bij Strava een melding over een <b>limiet van verbonden sporters</b>? Dan wacht de Routebak nog op goedkeuring van Strava. Sluit dat scherm (✕) en gebruik zolang <b>Strava-link plakken</b>.</p>
+      <div class="banner" style="font-size:.85rem;margin-top:12px"><b>Let op:</b> zolang Strava de Routebak nog niet heeft goedgekeurd, werkt Verbinden met Strava alleen voor de maker van de app, of voor wie een <b>eigen Strava-sleutel</b> maakt (zie Meer opties → Zelf instellen, en de uitleg bij ••• → Veelgestelde vragen). Krijg je bij Strava de melding <b>limiet van verbonden sporters</b>? Sluit dat scherm (✕) en gebruik <b>Route plakken</b> of <b>Link plakken</b>; die werken voor iedereen.</div>
       <p class="pw">Powered by Strava · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
       <div class="status" id="sapi-estatus"></div>
-      <div class="btns" style="flex-direction:column"><button class="btn ghost" type="button" id="sapi-pasteopen">Koppelcode plakken</button><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
-      <p style="font-size:.82rem;margin:8px 0 0">Kom je bij Strava steeds in het verkeerde account? Verbind dan in <b>Safari</b>, kopieer daar de koppelcode en plak hem hier.</p>
-      <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" type="button" id="sapi-showmanual">Zelf instellen (met eigen Client ID)</button></p>
+      <div class="btns"><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
+
+      <details class="more"><summary>Meer opties</summary><div class="btns"><button class="linkbtn" type="button" id="sapi-pasteopen">Koppelcode plakken</button><button class="linkbtn" type="button" id="sapi-showmanual">Zelf instellen (eigen Client ID)</button></div></details>
     </div>
     <div id="sapi-manual">
     <h3>Strava koppelen</h3>
@@ -344,7 +353,7 @@ dialog ol .btns{margin-top:6px}
     <div class="status" id="sapi-mstatus"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
-    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren (voor app op beginscherm)</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button><button class="linkbtn" type="button" id="sapi-pasteopen2">Verkeerd account? Koppelcode plakken</button></div>
+    <details class="more"><summary>Meer opties</summary><div class="btns"><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren</button><button class="linkbtn" type="button" id="sapi-pasteopen2">Koppelcode plakken</button></div></details>
   </div>
 </dialog>
 
@@ -354,10 +363,18 @@ dialog ol .btns{margin-top:6px}
     <details><summary>Hoe zet ik de Routebak op mijn beginscherm?</summary><div><b>iPhone:</b> open de link in Safari → tik op <b>Deel</b> → <b>Zet op beginscherm</b> → <b>Voeg toe</b>.<br><b>Android:</b> open de link in Chrome → <b>⋮</b> → <b>App installeren</b>.<br>Dan opent hij als een gewone app en werkt hij ook zonder internet.</div></details>
     <details><summary>Waar staan mijn routes? Kan ik ze kwijtraken?</summary><div>Je routes staan alleen op je eigen telefoon, in de opslag van je browser. Wis je de websitegegevens van Safari of Chrome, of verwijder je de app, dan zijn ze weg. Maak daarom af en toe een back-up: <b>••• → Back-up maken</b>. Op een nieuwe telefoon zet je die terug met <b>Back-up terugzetten</b>.</div></details>
     <details><summary>Hoe zet ik een Wahoo- of Garmin-bestand om naar GPX?</summary><div>Kies <b>+ → Bestand kiezen</b> en selecteer het .fit- of .tcx-bestand. De app vraagt of hij het moet omzetten; tik op <b>Ja, omzetten</b>. Daarna kun je de GPX bekijken, bewerken en doorsturen.</div></details>
-    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>Android</b> (app op beginscherm): houd het bestand ingedrukt → <b>Delen</b> → <b>Routebak</b>.<br><b>iPhone:</b> tik op het bestand → <b>Deel</b> → <b>Bewaar in Bestanden</b>. Kies het daarna in de Routebak met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
+    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>Makkelijkst:</b> tik in WhatsApp op het bestand → <b>Deel</b> → <b>Kopieer</b>. Kies in de Routebak <b>+ → Route plakken</b> en tik op <b>Plakken</b> (of houd je vinger in het vak en kies Plak).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
     <details><summary>Waarom springt mijn route niet naar een fietspad?</summary><div>Met opzet. Andere apps leggen een route over bekende paden, waardoor stukken door het bos of over een weiland verdwijnen. De Routebak doet dat nooit: wat je knipt of wist, verdwijnt; de rest blijft precies zoals je hem reed.</div></details>
-    <details><summary>Hoe haal ik routes uit Strava?</summary><div><b>Verbinden met Strava</b> (+ → Uit mijn Strava): één keer toestemming geven, daarna kies je met één tik uit je routes en ritten.<br>Lukt dat niet, gebruik dan <b>+ → Strava-link plakken</b> en volg de twee stappen. Een route van een ander sla je in Strava eerst op bij je eigen routes.</div></details>
-    <details><summary>Strava zegt: limiet van verbonden sporters overschreden</summary><div>Strava laat nieuwe apps eerst maar één persoon koppelen. Zolang de Routebak nog niet is goedgekeurd door Strava, werkt Verbinden met Strava alleen voor de maker. Sluit dat scherm en gebruik <b>Strava-link plakken</b>; dat werkt voor iedereen.</div></details>
+    <details><summary>Hoe haal ik routes uit Strava?</summary><div><b>Voor iedereen:</b> kopieer de link van je rit of route in Strava en kies <b>+ → Link plakken</b>, of download de GPX en kies <b>+ → Route plakken</b> of <b>Bestand kiezen</b>. Een route van een ander sla je in Strava eerst op bij je eigen routes.<br><b>Verbinden met Strava</b> (+ → Uit mijn Strava) haalt je ritten met één tik binnen. Zolang Strava de Routebak nog niet heeft goedgekeurd, werkt dat alleen voor de maker van de app, of met een <b>eigen Strava-sleutel</b> (zie hieronder).</div></details>
+    <details><summary>Strava zegt: limiet van verbonden sporters overschreden</summary><div>Strava laat nieuwe apps eerst maar één persoon koppelen. Zolang de Routebak nog niet is goedgekeurd door Strava, werkt Verbinden met Strava alleen voor de maker. Sluit dat scherm en gebruik <b>Link plakken</b>; dat werkt voor iedereen.</div></details>
+    <details><summary>Strava koppelen met een eigen sleutel (niet wachten)</summary><div>Wil je nu al Strava koppelen? Maak dan je eigen Strava-sleutel (±5 minuten, eenmalig):<br>
+    1. Ga in Safari naar <b>strava.com/settings/api</b> en maak een toepassing: naam <b>Routebak</b>, categorie <b>Visualizer</b>, website <b>https://samvijverberg-sudo.github.io/kaartenbak/routes/</b>, callbackdomein <b>samvijverberg-sudo.github.io</b>. Vink de overeenkomst aan en tik op <b>Creëren</b>.<br>
+    2. Je ziet een <b>Client ID</b> en (via Tonen) een <b>Client Secret</b>.<br>
+    3. Open de Routebak in <b>Safari</b>: <b>+ → Uit mijn Strava → Zelf instellen</b>, vul beide in en tik op <b>Koppelen</b> → <b>Toestaan</b>.<br>
+    4. Gebruik je de app op je beginscherm? Tik in Safari op <b>Koppelcode kopiëren</b> en plak hem in de app via <b>Koppelcode plakken</b>.<br>
+    Deel je Client Secret en koppelcode met niemand.</div></details>
+    <details><summary>Ik kom bij Strava steeds in het verkeerde account</summary><div>De app op je beginscherm heeft een eigen Strava-inlog, los van Safari. Verbind daarom in <b>Safari</b> (controleer op strava.com dat je je eigen ritten ziet), tik op <b>Koppelcode kopiëren</b> en plak hem in de app op je beginscherm via <b>Verkeerd account? Koppelcode plakken</b>.</div></details>
+    <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>Naar Wahoo of Garmin</b>. Kies je merk en volg de drie stappen: de app stuurt het GPX-bestand naar de ELEMNT- of Garmin Connect-app.</div></details>
     <details><summary>Moet mijn vriend de app hebben om een gedeelde route te zien?</summary><div>Nee. Deel als <b>Link met kaart</b>: je vriend ziet de route direct in de browser en kan hem opslaan, als GPX downloaden of naar Wahoo of Garmin sturen.</div></details>
     <details><summary>Waarom zie ik geen kaart onder mijn route?</summary><div>De kaart wordt van internet geladen. Zonder verbinding zie je wel de route, afstand en het hoogteprofiel, maar geen straten. Rechtsboven op de kaart kies je tussen gewone kaart, fietskaart met paden en hoogtelijnen.</div></details>
@@ -369,11 +386,28 @@ dialog ol .btns{margin-top:6px}
   <div class="btns" style="margin-top:16px"><button class="btn" type="button" id="faq-close">Sluiten</button></div>
 </dialog>
 
+<dialog id="pastedlg">
+  <h3>Route plakken</h3>
+  <p>Kopieer het bestand eerst (in WhatsApp: Deel → <b>Kopieer</b>). Houd daarna je vinger in het vak hieronder en kies <b>Plak</b>.</p>
+  <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text"></div>
+  <div class="status" id="paste-status" style="margin-top:8px"></div>
+  <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" id="paste-close">Sluiten</button><button class="btn" type="button" id="paste-try">Plakken</button></div>
+</dialog>
+
+<dialog id="videodlg" style="width:min(420px,calc(100vw - 24px));padding:14px">
+  <h3 style="margin:2px 4px 10px">Zo werkt de Routebak</h3>
+  <video id="video" controls playsinline preload="none" poster="uitleg-poster.jpg" style="width:100%;max-height:70vh;border-radius:12px;background:#000;display:block"><source src="uitleg.mp4" type="video/mp4"></video>
+  <p style="margin:10px 4px 0;font-size:.82rem">De kaart is in het filmpje leeg; in de app zie je er een echte kaart onder.</p>
+  <div class="btns" style="margin-top:12px"><button class="btn" type="button" id="video-close">Sluiten</button></div>
+</dialog>
+
 <dialog id="menu">
   <h3>Routebak</h3>
   <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up.</p>
   <div class="menu">
     <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
+    <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 2 minuten zie je hoe alles werkt</span></button>
+    <button type="button" id="m-invite"><b>Routebak delen met een vriend</b><span>Stuur de link met een korte uitleg, bijv. via WhatsApp</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes</span></button>
@@ -387,7 +421,7 @@ dialog ol .btns{margin-top:6px}
   <h3>Zo haal je routes binnen</h3>
   <div class="help">
     <h4>Strava</h4>
-    <p>Kies <b>+ → Strava-link plakken</b> en volg de twee stappen. Werkt voor je eigen ritten en voor routes. Een rit of route van een ander sla je eerst op als eigen route in Strava.</p>
+    <p>Kies <b>+ → Link plakken</b> en volg de twee stappen. Werkt voor je eigen ritten en voor routes. Een rit of route van een ander sla je eerst op als eigen route in Strava.</p>
     <h4>Wahoo</h4>
     <p>Open de rit in de Wahoo-app en exporteer of deel het <b>.fit</b>-bestand. Kies het hier met <b>+ → Bestand kiezen</b>; de Routebak zet het om naar GPX.</p>
     <h4>Garmin</h4>
@@ -611,6 +645,47 @@ async function importFiles(files){
       await shareOrDownload(gpxFile(r),r.name,"GPX opgeslagen in Downloads.");
   }else toast(added.length===1?(converted?"Omgezet naar GPX en opgeslagen":"Route opgeslagen"):`${added.length} routes opgeslagen${converted?" (omgezet naar GPX)":""}`);
 }
+/* ---------- Plakken (bestand of tekst van het klembord) ---------- */
+async function handlePastedText(t){
+  t=String(t||"").trim();if(!t)return false;
+  const rl=t.match(/#r=([A-Za-z0-9_-]+)/);if(rl){$("pastedlg").close();go("#r="+rl[1]);return true}
+  if(/^RBSTRAVA:/i.test(t)){$("pastedlg").close();sPasteOpen();$("sapi-paste").value=t;return true}
+  if(/<gpx[\s>]|<TrainingCenterDatabase|<kml[\s>]/i.test(t)){$("pastedlg").close();await importFiles([new File([t],"geplakte route.gpx",{type:"text/xml"})]);return true}
+  if(/strava\.(com|app\.link)|connect\.garmin\.com/i.test(t)){$("pastedlg").close();openStrava((t.match(/https?:\/\/\S+/)||[t])[0]);return true}
+  return false;
+}
+async function handlePastedFiles(list){const fs=[...list].filter(f=>f&&f.size);if(!fs.length)return false;$("pastedlg").close();await importFiles(fs.map((f,i)=>f.name?f:new File([f],"geplakte route "+(i+1),{type:f.type})));return true}
+async function tryClipboard(){
+  const st=$("paste-status");st.classList.remove("err");st.textContent="";
+  try{
+    if(navigator.clipboard&&navigator.clipboard.read){
+      const items=await navigator.clipboard.read();
+      for(const it of items){
+        const other=it.types.filter(t=>!/^text\/(plain|html|uri-list)$/.test(t)&&!/^image\//.test(t));
+        for(const ty of other){const bl=await it.getType(ty);if(await handlePastedFiles([new File([bl],"geplakte route",{type:ty})]))return true}
+        if(it.types.includes("text/plain")){const tx=await (await it.getType("text/plain")).text();if(await handlePastedText(tx))return true}
+        if(it.types.includes("text/uri-list")){const tx=await (await it.getType("text/uri-list")).text();if(await handlePastedText(tx))return true}
+      }
+    }else if(navigator.clipboard&&navigator.clipboard.readText){if(await handlePastedText(await navigator.clipboard.readText()))return true}
+  }catch(e){}
+  return false;
+}
+async function openPaste(){
+  $("add").close();const z=$("pastezone");z.textContent="";$("paste-status").textContent="";
+  $("pastedlg").showModal();
+}
+$("a-paste").onclick=async()=>{$("add").close();if(await tryClipboard())return;openPaste()};
+$("paste-close").onclick=()=>$("pastedlg").close();
+$("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.textContent="Op het klembord staat geen route. Kopieer het bestand eerst, of houd je vinger in het vak en kies Plak."}};
+$("pastezone").addEventListener("paste",async e=>{
+  e.preventDefault();const d=e.clipboardData;const st=$("paste-status");st.classList.remove("err");
+  if(d&&d.files&&d.files.length&&await handlePastedFiles(d.files))return;
+  if(d&&d.items){for(const it of d.items){if(it.kind==="file"){const f=it.getAsFile();if(f&&await handlePastedFiles([f]))return}}}
+  const t=d?d.getData("text/plain")||d.getData("text/uri-list"):"";if(await handlePastedText(t))return;
+  if(await tryClipboard())return;
+  st.classList.add("err");st.textContent="Dit kan ik niet als route lezen. Werkt het niet, bewaar het bestand dan in Bestanden en kies + → Bestand kiezen.";
+});
+
 $("file").onchange=e=>{const fs=[...e.target.files];e.target.value="";$("add").close();$("strava").close();if(fs.length)importFiles(fs)};
 
 /* ---------- Lijst ---------- */
@@ -649,7 +724,8 @@ function renderList(){
   const ul=$("list");ul.textContent="";
   if(!routes.length){const li=document.createElement("li");li.className="empty";
     li.innerHTML="<div>Nog geen routes. Voeg een GPX-, FIT- of TCX-bestand toe, of plak een Strava-link.</div>";
-    const b=document.createElement("button");b.className="btn";b.style.flex="0 0 auto";b.textContent="Route toevoegen";b.onclick=()=>$("add").showModal();li.append(b);ul.append(li);return}
+    const b=document.createElement("button");b.className="btn";b.style.flex="0 0 auto";b.textContent="Route toevoegen";b.onclick=()=>$("add").showModal();
+    const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (2 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
   if(!list.length){const li=document.createElement("li");li.className="empty";li.textContent="Geen routes gevonden.";ul.append(li);return}
   if(filter==="all"&&groups.length>1){
     for(const g of groups){const rs=list.filter(r=>(r.kind||"none")===g);if(!rs.length)continue;
@@ -732,7 +808,7 @@ function showDetail(r,isShared){
   $("d-actions").hidden=!!isShared;$("d-sharedactions").hidden=!isShared;$("d-share").hidden=!!isShared;
   const note=$("d-note");note.textContent="";
   if(r.note)note.append(r.note);
-  if(r.source&&/^https:\/\/(www\.)?strava\.com\//.test(r.source)){if(r.note)note.append(" · ");const a=document.createElement("a");a.href=r.source;a.target="_blank";a.rel="noopener";a.textContent="Bekijk op Strava ↗";note.append(a)}
+  if(r.source&&/^https:\/\/((www\.)?strava\.com|connect\.garmin\.com)\//.test(r.source)){if(r.note)note.append(" · ");const a=document.createElement("a");a.href=r.source;a.target="_blank";a.rel="noopener";a.textContent=/garmin/.test(r.source)?"Bekijk op Garmin Connect ↗":"Bekijk op Strava ↗";note.append(a)}
   if(!isShared&&r.format&&r.format!=="GPX"){if(note.childNodes.length)note.append(" · ");note.append(`Omgezet van ${r.format}`)}
   note.hidden=!note.childNodes.length;
   showStats(r);window.scrollTo(0,0);
@@ -910,7 +986,7 @@ async function sExchange(c,kind,value){
   else r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
     body:new URLSearchParams({client_id:c.id,client_secret:c.secret,grant_type:kind==="code"?"authorization_code":"refresh_token",[kind==="code"?"code":"refresh_token"]:value})});
   if(!r.ok){let m="";try{const j=await r.json();m=j.message||j.error||""}catch{}
-    if(/limit|capacity|exceeded/i.test(m))throw new Error("Strava laat nog niet meer mensen koppelen: de Routebak wacht nog op goedkeuring van Strava. Gebruik zolang Strava-link plakken.");
+    if(/limit|capacity|exceeded/i.test(m))throw new Error("Strava laat nog niet meer mensen koppelen: de Routebak wacht nog op goedkeuring van Strava. Gebruik zolang Link plakken.");
     if(r.status===429)throw new Error("Even te veel verzoeken aan Strava. Probeer het over een kwartier opnieuw.");
     throw new Error(kind==="code"?"Koppelen met Strava lukte niet ("+r.status+"). Probeer het opnieuw.":"Strava weigert de koppeling ("+r.status+"). Koppel opnieuw.")}
   return r.json();
@@ -1042,18 +1118,25 @@ $("a-sapi").onclick=sOpen;$("m-sapi").onclick=sOpen;
 let stravaExport=null;
 function stravaParse(){
   const v=$("sv-url").value.trim(),st=$("sv-status");st.classList.remove("err");stravaExport=null;
-  $("sv-steps").hidden=$("sv-tip").hidden=$("sv-shortbtns").hidden=true;st.textContent="";
+  $("sv-steps").hidden=$("sv-tip").hidden=$("sv-gtip").hidden=$("sv-shortbtns").hidden=true;st.textContent="";
   if(!v)return;
+  const svc=n=>{$("sv-svc").textContent=$("sv-svc2").textContent=n};
   const m=v.match(/strava\.com\/(activities|routes)\/(\d+)/i);
-  if(m){stravaExport=`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}/export_gpx`;pendingStrava={url:`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}`,t:Date.now()};
-    st.textContent=m[1].toLowerCase()==="routes"?`Route ${m[2]} gevonden.`:`Rit ${m[2]} gevonden.`;$("sv-steps").hidden=$("sv-tip").hidden=false;return}
-  const sh=v.match(/https?:\/\/(strava\.app\.link|[a-z.]*strava\.com)\/\S+/i);
+  if(m){svc("Strava");stravaExport=`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}/export_gpx`;pendingStrava={url:`https://www.strava.com/${m[1].toLowerCase()}/${m[2]}`,t:Date.now()};
+    st.textContent=m[1].toLowerCase()==="routes"?`Strava-route ${m[2]} gevonden.`:`Strava-rit ${m[2]} gevonden.`;$("sv-steps").hidden=$("sv-tip").hidden=false;return}
+  const g=v.match(/connect\.garmin\.com\/(?:modern\/|app\/)?(course|activity)\/(\d+)/i);
+  if(g){svc("Garmin");const id=g[2],course=g[1].toLowerCase()==="course";
+    stravaExport=course?`https://connect.garmin.com/modern/proxy/course-service/course/gpx/${id}`:`https://connect.garmin.com/modern/proxy/download-service/export/gpx/activity/${id}`;
+    const page=`https://connect.garmin.com/modern/${course?"course":"activity"}/${id}`;pendingStrava={url:page,t:Date.now()};
+    $("sv-gopen").onclick=()=>window.open(page,"_blank","noopener");
+    st.textContent=course?`Garmin-koers ${id} gevonden.`:`Garmin-rit ${id} gevonden.`;$("sv-steps").hidden=$("sv-gtip").hidden=false;return}
+  const sh=v.match(/https?:\/\/(strava\.app\.link|[a-z.]*strava\.com|[a-z.]*garmin\.com)\/\S+/i);
   if(sh){st.textContent="Dit is een korte link. Open hem in je browser, kopieer daarna het adres van de pagina en plak dat hier.";$("sv-shortbtns").hidden=false;$("sv-follow").onclick=()=>window.open(sh[0],"_blank","noopener");return}
-  st.textContent="Dit lijkt geen Strava-link. Hij begint met https://www.strava.com/…";st.classList.add("err");
+  st.textContent="Dit lijkt geen Strava- of Garmin-link. Hij begint met https://www.strava.com/… of https://connect.garmin.com/…";st.classList.add("err");
 }
 $("sv-url").oninput=stravaParse;
 function openStrava(prefill){$("add").close();$("sv-url").value=prefill||"";stravaParse();$("strava").showModal();
-  if(!prefill)navigator.clipboard&&navigator.clipboard.readText&&navigator.clipboard.readText().then(t=>{if(/strava/i.test(t)&&!$("sv-url").value){$("sv-url").value=t.trim();stravaParse()}}).catch(()=>{})}
+  if(!prefill)navigator.clipboard&&navigator.clipboard.readText&&navigator.clipboard.readText().then(t=>{if(/strava|garmin/i.test(t)&&!$("sv-url").value){$("sv-url").value=t.trim();stravaParse()}}).catch(()=>{})}
 $("a-strava").onclick=()=>openStrava();
 $("sv-open").onclick=()=>{if(stravaExport)window.open(stravaExport,"_blank","noopener")};
 $("sv-copy").onclick=async()=>{try{await navigator.clipboard.writeText(stravaExport);toast("Downloadlink gekopieerd. Plak hem in de adresbalk.",4000)}catch{prompt("Kopieer deze link:",stravaExport)}};
@@ -1066,6 +1149,17 @@ $("a-close").onclick=()=>$("add").close();
 $("a-file").onclick=()=>$("file").click();
 $("menubtn").onclick=()=>$("menu").showModal();
 $("m-close").onclick=()=>$("menu").close();
+function openVideo(){$("menu").close();$("videodlg").showModal()}
+$("m-video").onclick=openVideo;
+$("video-close").onclick=()=>$("videodlg").close();
+$("videodlg").addEventListener("close",()=>{try{$("video").pause()}catch{}});
+const APPURL="https://samvijverberg-sudo.github.io/kaartenbak/routes/";
+$("m-invite").onclick=async()=>{
+  $("menu").close();
+  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Met één tik naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL;
+  try{if(navigator.share){await navigator.share({title:"Routebak",text});return}}catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);toast("Uitnodiging gekopieerd. Plak hem in WhatsApp.",3500)}catch{prompt("Kopieer deze uitnodiging:",text)}
+};
 $("m-faq").onclick=()=>{$("menu").close();$("faq").showModal()};$("faq-close").onclick=()=>$("faq").close();
 $("m-help").onclick=()=>{$("menu").close();$("help").showModal()};
 $("h-close").onclick=()=>$("help").close();
