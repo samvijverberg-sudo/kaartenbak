@@ -18,3 +18,16 @@ Je wensenlijstjes (Sam, Sandra, Jeff, Raf, Lois) als losse app. Werkt offline, z
 - Vink af wat gekocht is; ruim gekochte wensen op met één tik.
 - Deelknop: stuur iemands lijst als tekst via WhatsApp, mail enz.
 - Menu (•••): back-up maken en terugzetten.
+
+# Routebak
+
+Je fietsroutes (MTB, racefiets, gravel) op je telefoon. Werkt zonder account; je routes blijven op je eigen toestel.
+
+**Open de app:** https://samvijverberg-sudo.github.io/kaartenbak/routes/
+
+- Toevoegen: GPX, FIT (Wahoo, Garmin rit of koers), TCX of KML. FIT en TCX worden omgezet naar GPX.
+- Strava: plak de link van je rit of route, download de GPX en zet hem erin. Route van een ander? Sla hem in Strava eerst op als eigen route.
+- Bekijken: route op de kaart (gewone kaart, fietskaart met paden of hoogtelijnen), afstand, hoogtemeters en hoogteprofiel.
+- Bewerken zonder dat de route naar een pad springt: begin of eind afknippen, een stuk wissen, GPS-uitschieters weghalen, richting omdraaien.
+- Delen via WhatsApp: als link (je vriend ziet de route meteen op de kaart en kan hem als GPX opslaan), als GPX-bestand of als kaartplaatje.
+- Menu (•••): back-up maken en terugzetten.
