@@ -142,6 +142,15 @@ dialog ol .btns{margin-top:6px}
 #sapi-list .thumb{width:48px;height:48px}
 #sapi-list .got{font-size:.75rem;color:var(--accent);font-weight:700}
 .linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:4px 0}
+.faq{display:flex;flex-direction:column;gap:6px}
+.faq details{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.faq summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--muted);font-weight:700}
+.faq details[open] summary::after{content:"–"}
+.faq details div{padding:0 0 12px;color:var(--muted);font-size:.92rem}
+.faq details div b{color:var(--fg)}
+.faq a{color:var(--accent)}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -297,6 +306,7 @@ dialog ol .btns{margin-top:6px}
       <h3>Verbinden met Strava</h3>
       <p>Je gaat naar Strava. Log in als dat gevraagd wordt en tik op <b>Toestaan</b>. Daarna kom je vanzelf terug in de Routebak en kun je je routes en ritten kiezen.</p>
       <button class="strava-btn" type="button" id="sapi-easygo">Verbinden met Strava</button>
+      <p style="font-size:.82rem;margin:10px 0 0">Zie je bij Strava een melding over een <b>limiet van verbonden sporters</b>? Dan wacht de Routebak nog op goedkeuring van Strava. Sluit dat scherm (✕) en gebruik zolang <b>Strava-link plakken</b>.</p>
       <p class="pw">Powered by Strava · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
       <div class="status" id="sapi-estatus"></div>
       <div class="btns"><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
@@ -310,21 +320,43 @@ dialog ol .btns{margin-top:6px}
     <p style="font-size:.85rem;margin:0 0 12px">Bij <b>Authorisatie van callbackdomein</b> moet in Strava <b id="sapi-domain"></b> staan.</p>
     <div class="status" id="sapi-status"></div>
     <div class="btns"><button class="btn ghost" type="button" id="sapi-cancel">Annuleren</button><button class="btn" type="button" id="sapi-go">Koppelen</button></div>
-    <details style="margin-top:12px;font-size:.88rem;color:var(--muted)"><summary>Koppeling plakken</summary>
-      <p style="margin:8px 0">Gekoppeld in Safari maar gebruik je de Routebak vanaf je beginscherm? Plak hier de koppelcode.</p>
-      <textarea id="sapi-paste" rows="3" style="margin-bottom:8px"></textarea><button class="btn ghost small" type="button" id="sapi-pastego">Koppeling gebruiken</button></details>
+
     </div>
+    <details style="margin-top:12px;font-size:.88rem;color:var(--muted)"><summary>Gekoppeld in Safari? Koppeling plakken</summary>
+      <p style="margin:8px 0">Lukt koppelen niet in de app op je beginscherm? Open de Routebak in <b>Safari</b>, verbind daar met Strava, kies <b>Koppelcode kopiëren</b> en plak hem hier.</p>
+      <textarea id="sapi-paste" rows="3" style="margin-bottom:8px"></textarea><button class="btn ghost small" type="button" id="sapi-pastego">Koppeling gebruiken</button></details>
   </div>
   <div id="sapi-main" hidden>
     <h3>Uit mijn Strava</h3>
     <p id="sapi-who"></p>
-    <div class="seg" role="tablist"><button type="button" data-tab="routes" role="tab">Routes</button><button type="button" data-tab="acts" role="tab">Ritten</button></div>
+    <div class="seg" role="tablist"><button type="button" data-tab="acts" role="tab">Ritten</button><button type="button" data-tab="routes" role="tab">Opgeslagen routes</button></div>
     <ul class="list" id="sapi-list"></ul>
     <div class="status" id="sapi-mstatus"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
-    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button></div>
+    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren (voor app op beginscherm)</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button></div>
   </div>
+</dialog>
+
+<dialog id="faq">
+  <h3>Veelgestelde vragen</h3>
+  <div class="faq">
+    <details><summary>Hoe zet ik de Routebak op mijn beginscherm?</summary><div><b>iPhone:</b> open de link in Safari → tik op <b>Deel</b> → <b>Zet op beginscherm</b> → <b>Voeg toe</b>.<br><b>Android:</b> open de link in Chrome → <b>⋮</b> → <b>App installeren</b>.<br>Dan opent hij als een gewone app en werkt hij ook zonder internet.</div></details>
+    <details><summary>Waar staan mijn routes? Kan ik ze kwijtraken?</summary><div>Je routes staan alleen op je eigen telefoon, in de opslag van je browser. Wis je de websitegegevens van Safari of Chrome, of verwijder je de app, dan zijn ze weg. Maak daarom af en toe een back-up: <b>••• → Back-up maken</b>. Op een nieuwe telefoon zet je die terug met <b>Back-up terugzetten</b>.</div></details>
+    <details><summary>Hoe zet ik een Wahoo- of Garmin-bestand om naar GPX?</summary><div>Kies <b>+ → Bestand kiezen</b> en selecteer het .fit- of .tcx-bestand. De app vraagt of hij het moet omzetten; tik op <b>Ja, omzetten</b>. Daarna kun je de GPX bekijken, bewerken en doorsturen.</div></details>
+    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>Android</b> (app op beginscherm): houd het bestand ingedrukt → <b>Delen</b> → <b>Routebak</b>.<br><b>iPhone:</b> tik op het bestand → <b>Deel</b> → <b>Bewaar in Bestanden</b>. Kies het daarna in de Routebak met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
+    <details><summary>Waarom springt mijn route niet naar een fietspad?</summary><div>Met opzet. Andere apps leggen een route over bekende paden, waardoor stukken door het bos of over een weiland verdwijnen. De Routebak doet dat nooit: wat je knipt of wist, verdwijnt; de rest blijft precies zoals je hem reed.</div></details>
+    <details><summary>Hoe haal ik routes uit Strava?</summary><div><b>Verbinden met Strava</b> (+ → Uit mijn Strava): één keer toestemming geven, daarna kies je met één tik uit je routes en ritten.<br>Lukt dat niet, gebruik dan <b>+ → Strava-link plakken</b> en volg de twee stappen. Een route van een ander sla je in Strava eerst op bij je eigen routes.</div></details>
+    <details><summary>Strava zegt: limiet van verbonden sporters overschreden</summary><div>Strava laat nieuwe apps eerst maar één persoon koppelen. Zolang de Routebak nog niet is goedgekeurd door Strava, werkt Verbinden met Strava alleen voor de maker. Sluit dat scherm en gebruik <b>Strava-link plakken</b>; dat werkt voor iedereen.</div></details>
+    <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>Naar Wahoo of Garmin</b>. Kies je merk en volg de drie stappen: de app stuurt het GPX-bestand naar de ELEMNT- of Garmin Connect-app.</div></details>
+    <details><summary>Moet mijn vriend de app hebben om een gedeelde route te zien?</summary><div>Nee. Deel als <b>Link met kaart</b>: je vriend ziet de route direct in de browser en kan hem opslaan, als GPX downloaden of naar Wahoo of Garmin sturen.</div></details>
+    <details><summary>Waarom zie ik geen kaart onder mijn route?</summary><div>De kaart wordt van internet geladen. Zonder verbinding zie je wel de route, afstand en het hoogteprofiel, maar geen straten. Rechtsboven op de kaart kies je tussen gewone kaart, fietskaart met paden en hoogtelijnen.</div></details>
+    <details><summary>Kloppen afstand en hoogtemeters?</summary><div>Ze worden berekend uit de GPS-punten en kunnen een paar procent afwijken van Strava, Garmin of Wahoo; die gebruiken soms andere hoogtegegevens of filters.</div></details>
+    <details><summary>Kost het iets?</summary><div>Nee. Geen account, geen reclame, geen abonnement.</div></details>
+    <details><summary>Wie ziet mijn gegevens?</summary><div>Niemand, behalve jij en wie je zelf een route stuurt. Lees de <a href="privacy.html" target="_blank">privacyverklaring</a>.</div></details>
+    <details><summary>Gebruik op eigen risico</summary><div>De Routebak is een gratis hobbyproject en wordt aangeboden zoals hij is, zonder garantie. Er kunnen foutjes in zitten. De maker is niet verantwoordelijk voor fouten in routes, afstanden of hoogtes, voor verloren gegevens, of voor wat er gebeurt als je een route rijdt.<br>Controleer een route altijd zelf, let op verkeer en terrein, en houd je aan de regels: niet elk weiland of bospad is vrij toegankelijk.<br>De Routebak is niet verbonden aan Strava, Garmin of Wahoo.</div></details>
+  </div>
+  <div class="btns" style="margin-top:16px"><button class="btn" type="button" id="faq-close">Sluiten</button></div>
 </dialog>
 
 <dialog id="menu">
@@ -332,11 +364,13 @@ dialog ol .btns{margin-top:6px}
   <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up.</p>
   <div class="menu">
     <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
+    <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes</span></button>
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg routes toe uit een back-upbestand</span></button>
     <button type="button" id="m-close"><b>Sluiten</b></button>
   </div>
+  <p style="margin:14px 0 0;font-size:.8rem;text-align:center">Gratis hobbyproject · gebruik op eigen risico · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
 </dialog>
 
 <dialog id="help">
@@ -377,8 +411,8 @@ const cleanKind=k=>{k=String(k||"").trim().slice(0,30);return k};
 function allKinds(){const c=[...new Set(routes.map(r=>r.kind).filter(k=>k&&!KINDS[k]))].sort((a,b)=>a.localeCompare(b,"nl"));return[...Object.keys(KINDS).filter(k=>k!=="other"),...c,"other"]}
 // Soort raden uit wat het bestand zelf zegt (GPX <type>, TCX Sport, FIT sport)
 function guessKind(t){t=String(t||"").toLowerCase();if(!t)return"";
-  if(/mountain|mtb|downhill|enduro/.test(t))return"mtb";if(/gravel|cyclocross|cross/.test(t))return"gravel";
-  if(/road|race|racefiets/.test(t))return"race";if(/run|loop/.test(t))return"run";if(/walk|hik|wandel/.test(t))return"walk";return""}
+  if(/mountain|\bmtb|downhill|enduro|singletrack/.test(t))return"mtb";if(/gravel|cyclocross|\bcx\b/.test(t))return"gravel";
+  if(/road_?bik|\brace|racefiets|wielren/.test(t))return"race";if(/\brun|running|hardlo|trail_?run/.test(t))return"run";if(/walk|hik|wandel/.test(t))return"walk";return""}
 function fitSport(sp,sub){if(sp===2){if(sub===8||sub===9)return"mtb";if(sub===11||sub===46)return"gravel";if(sub===7)return"race";return""}
   if(sp===1)return"run";if(sp===11||sp===17)return"walk";return""}
 const $=id=>document.getElementById(id);
@@ -912,9 +946,10 @@ async function sReturn(){
   return true;
 }
 const SPORT={MountainBikeRide:"mtb",EMountainBikeRide:"mtb",GravelRide:"gravel",Ride:"race",EBikeRide:"race",Run:"run",TrailRun:"run",Walk:"walk",Hike:"walk"};
-function routeKind(r){if(r.type===2)return"run";if(r.sub_type===2)return"mtb";if(r.sub_type===3||r.sub_type===5)return"gravel";if(r.sub_type===1)return"race";return""}
+// Strava geeft opgeslagen routes vaak standaard "weg" (sub_type 1); daarom alleen zekere soorten overnemen.
+function routeKind(r){if(r.type===2)return"run";if(r.sub_type===2)return"mtb";if(r.sub_type===3||r.sub_type===5)return"gravel";return""}
 function dec2(s){const out=[];let i=0,a=0,o=0;const rd=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20&&i<s.length);return r&1?~(r>>1):r>>1};while(i<s.length){a+=rd();o+=rd();out.push([a/1e5,o/1e5])}return out}
-let sTab="routes",sPage=1,sBusy=false;
+let sTab="acts",sPage=1,sBusy=false;
 function sOpen(){
   $("add").close();$("menu").close();const linked=sLinked();
   $("sapi-setup").hidden=linked;$("sapi-main").hidden=!linked;
@@ -930,7 +965,7 @@ async function sLoad(reset){
     const c=sGet();let items;
     if(sTab==="routes")items=await sFetch(`/athlete/routes?per_page=30&page=${sPage}`);
     else items=await sFetch(`/athlete/activities?per_page=30&page=${sPage}`);
-    st.textContent=!items.length&&sPage===1?(sTab==="routes"?"Geen routes gevonden in je Strava.":"Geen ritten gevonden."):"";
+    st.textContent=!items.length&&sPage===1?(sTab==="routes"?"Je hebt geen opgeslagen routes in Strava. Je gereden ritten staan bij Ritten.":"Geen ritten met GPS gevonden. Opgeslagen routes staan bij Opgeslagen routes."):"";
     const ul=$("sapi-list");
     for(const it of items){
       const isRoute=sTab==="routes",id=String(it.id_str||it.id);
@@ -941,7 +976,7 @@ async function sLoad(reset){
       if(!th){th=document.createElement("span");th.className="thumb"}
       const tx=document.createElement("div");tx.style.minWidth="0";
       const t=document.createElement("div");t.className="t";t.textContent=it.name||"Zonder naam";
-      const kind=isRoute?routeKind(it):(SPORT[it.sport_type||it.type]||"");
+      const kind=guessKind(it.name)||(isRoute?routeKind(it):(SPORT[it.sport_type||it.type]||""));
       const m=document.createElement("div");m.className="m";
       if(kind){const k=document.createElement("span");k.className="kind";k.style.setProperty("--kc",kindColor(kind));k.textContent=kindLabel(kind);m.append(k)}
       m.append([km(it.distance||0),(isRoute?it.elevation_gain:it.total_elevation_gain)!=null?hm(isRoute?it.elevation_gain:it.total_elevation_gain):null,it.start_date_local||it.start_date?fdate(Date.parse(it.start_date_local||it.start_date)):(it.created_at?fdate(Date.parse(it.created_at)):null)].filter(Boolean).join(" · "));
@@ -1013,6 +1048,7 @@ $("a-close").onclick=()=>$("add").close();
 $("a-file").onclick=()=>$("file").click();
 $("menubtn").onclick=()=>$("menu").showModal();
 $("m-close").onclick=()=>$("menu").close();
+$("m-faq").onclick=()=>{$("menu").close();$("faq").showModal()};$("faq-close").onclick=()=>$("faq").close();
 $("m-help").onclick=()=>{$("menu").close();$("help").showModal()};
 $("h-close").onclick=()=>$("help").close();
 $("m-export").onclick=async()=>{
