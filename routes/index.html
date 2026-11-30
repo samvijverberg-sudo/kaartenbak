@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="leaflet.css">
 <style>
 :root{
-  --bg:#F2F4F6; --card:#FFFFFF; --fg:#172029; --muted:#5B6875; --line:#DAE0E6;
+  --bg:#F2F4F6; --bgA:242,244,246; --card:#FFFFFF; --fg:#172029; --muted:#5B6875; --line:#DAE0E6;
   --accent:#1F5C8A; --on:#FFFFFF; --soft:#E4EDF4; --danger:#B3392F;
   --route:#E4572E; --rest:#8A96A3;
   --k-mtb:#2E7D4F; --k-race:#1F5C8A; --k-gravel:#A0662A; --k-run:#B23A6B; --k-walk:#6A7F2A; --k-other:#6B6F8A;
@@ -26,13 +26,13 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#11161B; --card:#1A2129; --fg:#E6EBF0; --muted:#98A6B3; --line:#2A333D;
+  --bg:#11161B; --bgA:17,22,27; --card:#1A2129; --fg:#E6EBF0; --muted:#98A6B3; --line:#2A333D;
   --accent:#7DB6E3; --on:#0E141A; --soft:#1E2B37; --danger:#E7766C;
   --route:#FF7A4D; --rest:#6B7785;
   --k-mtb:#7CCB98; --k-race:#7DB6E3; --k-gravel:#E0A86A; --k-run:#EE8DB5; --k-walk:#B7CC6E; --k-other:#AEB2CF;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#11161B; --card:#1A2129; --fg:#E6EBF0; --muted:#98A6B3; --line:#2A333D;
+  --bg:#11161B; --bgA:17,22,27; --card:#1A2129; --fg:#E6EBF0; --muted:#98A6B3; --line:#2A333D;
   --accent:#7DB6E3; --on:#0E141A; --soft:#1E2B37; --danger:#E7766C;
   --route:#FF7A4D; --rest:#6B7785;
   --k-mtb:#7CCB98; --k-race:#7DB6E3; --k-gravel:#E0A86A; --k-run:#EE8DB5; --k-walk:#B7CC6E; --k-other:#AEB2CF;
@@ -51,18 +51,16 @@ h1{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;m
 .iconbtn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
 .iconbtn.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .iconbtn svg{width:20px;height:20px}
-.hero{position:relative;overflow:hidden;min-height:300px;margin:calc(-20px - env(safe-area-inset-top,0px)) -16px 0;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 84px;align-items:flex-end;background:#0b0f14 url(hero.jpg) center 42%/cover;color:#fff;isolation:isolate;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.6) 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.6) 80%,transparent 100%)}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(5,8,12,.35) 0%,rgba(5,8,12,.15) 30%,rgba(5,8,12,.55) 62%,rgba(5,8,12,.55) 100%)}
-@media (min-width:721px){.hero{
-  -webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%),linear-gradient(to right,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to bottom,#000 62%,transparent 100%),linear-gradient(to right,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}}
+.hero{position:relative;overflow:hidden;min-height:340px;margin:calc(-20px - env(safe-area-inset-top,0px)) -16px 0;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 118px;align-items:flex-end;background:#0b0f14 url(hero.jpg) center 40%/cover;color:#fff;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(to bottom,rgba(5,8,12,.35) 0%,rgba(5,8,12,.12) 28%,rgba(5,8,12,.5) 58%,rgba(5,8,12,.6) 100%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(var(--bgA),0) 0%,rgba(var(--bgA),0) 64%,rgba(var(--bgA),.12) 70%,rgba(var(--bgA),.32) 77%,rgba(var(--bgA),.58) 84%,rgba(var(--bgA),.82) 91%,rgba(var(--bgA),.95) 96%,rgb(var(--bgA)) 100%)}
+@media (min-width:721px){.hero::after{background:linear-gradient(to bottom,rgba(var(--bgA),0) 64%,rgba(var(--bgA),.32) 77%,rgba(var(--bgA),.82) 91%,rgb(var(--bgA)) 100%),linear-gradient(to right,rgb(var(--bgA)) 0%,rgba(var(--bgA),0) 12%,rgba(var(--bgA),0) 88%,rgb(var(--bgA)) 100%)}}
 .hero h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .hero .sub{color:rgba(255,255,255,.88)}
 .hero .iconbtn:not(.primary){background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hero .iconbtn.primary{background:#fff;color:#1F5C8A;border-color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.hero+.chips{margin-top:-56px;position:relative}
+.hero+.chips{margin-top:-62px;position:relative}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
 .chip span{color:var(--muted);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums}
@@ -135,6 +133,11 @@ dialog ol .btns{margin-top:6px}
 .seg button{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:8px;border-radius:9px;cursor:pointer}
 .seg button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #dev-steps{font-size:.95rem}
+#sapi{width:min(480px,calc(100vw - 24px))}
+#sapi-list .item{grid-template-columns:48px 1fr auto;padding:8px 10px 8px 8px}
+#sapi-list .thumb{width:48px;height:48px}
+#sapi-list .got{font-size:.75rem;color:var(--accent);font-weight:700}
+.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:4px 0}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -234,6 +237,7 @@ dialog ol .btns{margin-top:6px}
   <p>Een bestand van je telefoon of computer, of een link uit Strava.</p>
   <div class="menu">
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
+    <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
     <button type="button" id="a-strava"><b>Strava-link plakken</b><span>Van een rit of een opgeslagen route</span></button>
     <button type="button" id="a-close"><b>Sluiten</b></button>
   </div>
@@ -283,10 +287,36 @@ dialog ol .btns{margin-top:6px}
   <div class="menu" id="kd-list"></div>
 </dialog>
 
+<dialog id="sapi">
+  <div id="sapi-setup">
+    <h3>Strava koppelen</h3>
+    <p>Eenmalig: vul de gegevens van je eigen Strava API-toepassing in (strava.com → Instellingen → Mijn API-toepassing). Ze blijven alleen op dit toestel.</p>
+    <input id="sapi-id" inputmode="numeric" placeholder="Client ID" autocomplete="off" style="margin-bottom:8px">
+    <input id="sapi-secret" type="password" placeholder="Client Secret" autocomplete="off" style="margin-bottom:8px">
+    <p style="font-size:.85rem;margin:0 0 12px">Bij <b>Authorisatie van callbackdomein</b> moet in Strava <b id="sapi-domain"></b> staan.</p>
+    <div class="status" id="sapi-status"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="sapi-cancel">Annuleren</button><button class="btn" type="button" id="sapi-go">Koppelen</button></div>
+    <details style="margin-top:12px;font-size:.88rem;color:var(--muted)"><summary>Koppeling plakken</summary>
+      <p style="margin:8px 0">Gekoppeld in Safari maar gebruik je de Routebak vanaf je beginscherm? Plak hier de koppelcode.</p>
+      <textarea id="sapi-paste" rows="3" style="margin-bottom:8px"></textarea><button class="btn ghost small" type="button" id="sapi-pastego">Koppeling gebruiken</button></details>
+  </div>
+  <div id="sapi-main" hidden>
+    <h3>Uit mijn Strava</h3>
+    <p id="sapi-who"></p>
+    <div class="seg" role="tablist"><button type="button" data-tab="routes" role="tab">Routes</button><button type="button" data-tab="acts" role="tab">Ritten</button></div>
+    <ul class="list" id="sapi-list"></ul>
+    <div class="status" id="sapi-mstatus"></div>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
+    <div class="btns" style="margin-top:8px"><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren</button><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button></div>
+  </div>
+</dialog>
+
 <dialog id="menu">
   <h3>Routebak</h3>
   <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up.</p>
   <div class="menu">
+    <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes</span></button>
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg routes toe uit een back-upbestand</span></button>
@@ -809,6 +839,121 @@ $("d-device").onclick=$("d-device2").onclick=()=>{renderDevice();$("device").sho
 $("dev-close").onclick=()=>$("device").close();
 $("dev-send").onclick=()=>shareOrDownload(gpxFile(current),current.name,brand==="garmin"?"GPX staat in Downloads. Importeer hem nu in Garmin Connect.":"GPX staat in Downloads. Open hem daar met de ELEMNT-app.");
 
+/* ---------- Strava API (eigen koppeling, alles blijft op dit toestel) ---------- */
+const SKEY="routebak-strava",SAPI="https://www.strava.com/api/v3";
+const REDIRECT=location.origin+location.pathname;
+function sGet(){try{return JSON.parse(localStorage.getItem(SKEY)||"null")}catch{return null}}
+function sSet(v){try{v?localStorage.setItem(SKEY,JSON.stringify(v)):localStorage.removeItem(SKEY)}catch{}}
+const sLinked=()=>{const c=sGet();return!!(c&&c.refresh)};
+async function sToken(){
+  const c=sGet();if(!c||!c.refresh)throw new Error("niet gekoppeld");
+  if(c.access&&c.expires*1000>Date.now()+60000)return c.access;
+  const r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({client_id:c.id,client_secret:c.secret,grant_type:"refresh_token",refresh_token:c.refresh})});
+  if(!r.ok)throw new Error("Strava weigert de koppeling ("+r.status+"). Koppel opnieuw.");
+  const j=await r.json();Object.assign(c,{access:j.access_token,refresh:j.refresh_token||c.refresh,expires:j.expires_at});sSet(c);return c.access;
+}
+async function sFetch(path,asText){
+  const t=await sToken();const r=await fetch(SAPI+path,{headers:{Authorization:"Bearer "+t}});
+  if(r.status===401)throw new Error("Geen toestemming. Koppel Strava opnieuw.");
+  if(r.status===429)throw new Error("Even te veel verzoeken aan Strava. Probeer het over een kwartier opnieuw.");
+  if(!r.ok)throw new Error("Strava gaf een fout ("+r.status+")");
+  return asText?r.text():r.json();
+}
+function corsHelp(e){return e instanceof TypeError?"Strava is niet bereikbaar vanuit de app (geen internet, of Strava staat dit niet toe vanuit een webapp).":e.message}
+function sStart(){
+  const id=$("sapi-id").value.trim(),secret=$("sapi-secret").value.trim(),st=$("sapi-status");st.classList.add("err");
+  if(!/^\d+$/.test(id)){st.textContent="Het Client ID is een getal.";return}
+  if(secret.length<20){st.textContent="Het Client Secret is een lange code; kopieer hem helemaal.";return}
+  const state=Math.random().toString(36).slice(2);sSet({id,secret,state});
+  location.href="https://www.strava.com/oauth/authorize?"+new URLSearchParams({client_id:id,redirect_uri:REDIRECT,response_type:"code",approval_prompt:"auto",scope:"read,read_all,activity:read_all",state});
+}
+async function sReturn(){
+  const q=new URLSearchParams(location.search);if(!q.has("code")&&!(q.has("error")&&q.has("state")))return false;
+  history.replaceState(null,"",location.pathname+location.hash);
+  const c=sGet();
+  if(q.get("error")||!c||q.get("state")!==c.state){toast(q.get("error")==="access_denied"?"Koppelen geannuleerd":"Koppelen niet gelukt. Probeer het opnieuw.",4000);return true}
+  try{const r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:new URLSearchParams({client_id:c.id,client_secret:c.secret,code:q.get("code"),grant_type:"authorization_code"})});
+    if(!r.ok)throw new Error("Strava weigert de koppeling ("+r.status+"). Klopt het Client Secret?");
+    const j=await r.json();delete c.state;
+    Object.assign(c,{access:j.access_token,refresh:j.refresh_token,expires:j.expires_at,scope:q.get("scope")||"",who:j.athlete?[j.athlete.firstname,j.athlete.lastname].filter(Boolean).join(" "):""});sSet(c);
+    toast("Strava gekoppeld");sOpen();
+  }catch(e){toast(corsHelp(e),7000)}
+  return true;
+}
+const SPORT={MountainBikeRide:"mtb",EMountainBikeRide:"mtb",GravelRide:"gravel",Ride:"race",EBikeRide:"race",Run:"run",TrailRun:"run",Walk:"walk",Hike:"walk"};
+function routeKind(r){if(r.type===2)return"run";if(r.sub_type===2)return"mtb";if(r.sub_type===3||r.sub_type===5)return"gravel";if(r.sub_type===1)return"race";return""}
+function dec2(s){const out=[];let i=0,a=0,o=0;const rd=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20&&i<s.length);return r&1?~(r>>1):r>>1};while(i<s.length){a+=rd();o+=rd();out.push([a/1e5,o/1e5])}return out}
+let sTab="routes",sPage=1,sBusy=false;
+function sOpen(){
+  $("add").close();$("menu").close();const linked=sLinked();
+  $("sapi-setup").hidden=linked;$("sapi-main").hidden=!linked;
+  if(!linked){const c=sGet()||{};$("sapi-id").value=c.id||"302167";$("sapi-secret").value=c.secret||"";$("sapi-status").textContent="";$("sapi-domain").textContent=location.hostname}
+  else{const c=sGet();$("sapi-who").textContent=(c.who?c.who+" · ":"")+"Tik op een route of rit om hem in je Routebak te zetten.";sLoad(true)}
+  $("sapi").showModal();
+}
+async function sLoad(reset){
+  if(sBusy)return;sBusy=true;if(reset){sPage=1;$("sapi-list").textContent=""}
+  document.querySelectorAll("#sapi .seg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===sTab));
+  const st=$("sapi-mstatus");st.classList.remove("err");st.textContent="Laden…";$("sapi-more").hidden=true;
+  try{
+    const c=sGet();let items;
+    if(sTab==="routes")items=await sFetch(`/athlete/routes?per_page=30&page=${sPage}`);
+    else items=await sFetch(`/athlete/activities?per_page=30&page=${sPage}`);
+    st.textContent=!items.length&&sPage===1?(sTab==="routes"?"Geen routes gevonden in je Strava.":"Geen ritten gevonden."):"";
+    const ul=$("sapi-list");
+    for(const it of items){
+      const isRoute=sTab==="routes",id=String(it.id_str||it.id);
+      const src=`https://www.strava.com/${isRoute?"routes":"activities"}/${id}`;
+      const li=document.createElement("li");const a=document.createElement("button");a.type="button";a.className="item";a.style.cssText="width:100%;text-align:left;font:inherit;color:inherit";
+      const poly=it.map&&it.map.summary_polyline;let th;
+      if(poly){const pp=dec2(poly);th=pp.length>1?thumb(pp):null}
+      if(!th){th=document.createElement("span");th.className="thumb"}
+      const tx=document.createElement("div");tx.style.minWidth="0";
+      const t=document.createElement("div");t.className="t";t.textContent=it.name||"Zonder naam";
+      const kind=isRoute?routeKind(it):(SPORT[it.sport_type||it.type]||"");
+      const m=document.createElement("div");m.className="m";
+      if(kind){const k=document.createElement("span");k.className="kind";k.style.setProperty("--kc",kindColor(kind));k.textContent=kindLabel(kind);m.append(k)}
+      m.append([km(it.distance||0),(isRoute?it.elevation_gain:it.total_elevation_gain)!=null?hm(isRoute?it.elevation_gain:it.total_elevation_gain):null,it.start_date_local||it.start_date?fdate(Date.parse(it.start_date_local||it.start_date)):(it.created_at?fdate(Date.parse(it.created_at)):null)].filter(Boolean).join(" · "));
+      tx.append(t,m);
+      const have=routes.some(r=>r.source===src);const g=document.createElement("span");g.className="got";g.textContent=have?"✓ in Routebak":"＋";
+      a.append(th,tx,g);a.onclick=()=>sImport(it,isRoute,id,src,kind,g);li.append(a);ul.append(li);
+    }
+    $("sapi-more").hidden=items.length<30;
+  }catch(e){st.classList.add("err");st.textContent=corsHelp(e)}
+  sBusy=false;
+}
+async function sImport(it,isRoute,id,src,kind,badge){
+  const have=routes.find(r=>r.source===src);if(have){$("sapi").close();cameFromList=true;go("#route="+have.id);return}
+  badge.textContent="…";
+  try{let pts,name=it.name||"Strava";
+    if(isRoute){const g=parseGPX(await sFetch(`/routes/${id}/export_gpx`,true));pts=g.pts}
+    else{const s=await sFetch(`/activities/${id}/streams?keys=latlng,altitude,time&key_by_type=true`);
+      if(!s.latlng||!s.latlng.data||s.latlng.data.length<2)throw new Error("Deze rit heeft geen GPS-route (bijv. binnen gefietst).");
+      const t0=Date.parse(it.start_date);pts=s.latlng.data.map((ll,i)=>[ll[0],ll[1],s.altitude?s.altitude.data[i]:null,s.time&&isFinite(t0)?t0+s.time.data[i]*1000:null])}
+    pts=pts.filter(p=>p[0]!=null&&p[1]!=null);if(pts.length<2)throw new Error("Geen GPS-punten gevonden.");
+    const r={id:uid(),name,kind,note:"",format:"GPX",source:src,createdAt:Date.now(),pts,orig:null};
+    await dbPut(r);routes.push(r);badge.textContent="✓ in Routebak";toast("Uit Strava gehaald en opgeslagen");
+    $("sapi").close();cameFromList=true;go("#route="+r.id);
+  }catch(e){badge.textContent="＋";toast(corsHelp(e),6000)}
+}
+document.querySelectorAll("#sapi .seg button").forEach(b=>b.onclick=()=>{sTab=b.dataset.tab;sLoad(true)});
+$("sapi-more").onclick=()=>{sPage++;sLoad(false)};
+$("sapi-go").onclick=sStart;
+$("sapi-cancel").onclick=$("sapi-close").onclick=()=>$("sapi").close();
+$("sapi-off").onclick=async()=>{if(!await ask("Strava ontkoppelen?","De Routebak kan dan niet meer bij je Strava. Je opgeslagen routes blijven staan.","Ontkoppelen"))return;
+  const c=sGet();if(c&&c.access)fetch("https://www.strava.com/oauth/deauthorize",{method:"POST",headers:{Authorization:"Bearer "+c.access}}).catch(()=>{});
+  sSet(null);$("sapi").close();updateSapiLabels();toast("Strava ontkoppeld")};
+$("sapi-copy").onclick=async()=>{const c=sGet();const code="RBSTRAVA:"+b64u(new TextEncoder().encode(JSON.stringify({id:c.id,secret:c.secret,refresh:c.refresh,who:c.who})));
+  try{await navigator.clipboard.writeText(code);toast("Koppelcode gekopieerd. Deel hem met niemand.",4000)}catch{prompt("Kopieer deze koppelcode (deel hem met niemand):",code)}};
+$("sapi-pastego").onclick=()=>{try{const t=$("sapi-paste").value.trim().replace(/^RBSTRAVA:/,"");const d=JSON.parse(new TextDecoder().decode(unb64u(t)));
+  if(!d.id||!d.secret||!d.refresh)throw 0;sSet({id:d.id,secret:d.secret,refresh:d.refresh,who:d.who||""});$("sapi-paste").value="";updateSapiLabels();sOpen();toast("Strava gekoppeld")}catch{toast("Die koppelcode kan ik niet lezen")}};
+function updateSapiLabels(){const l=sLinked();$("m-sapi").querySelector("b").textContent=l?"Strava (gekoppeld)":"Strava koppelen";
+  $("m-sapi-sub").textContent=l?"Routes en ritten ophalen, of ontkoppelen":"Haal je routes en ritten direct uit Strava";
+  $("a-sapi-sub").textContent=l?"Kies uit je Strava-routes en ritten":"Eerst eenmalig koppelen"}
+$("a-sapi").onclick=sOpen;$("m-sapi").onclick=sOpen;
+
 /* ---------- Strava ---------- */
 let stravaExport=null;
 function stravaParse(){
@@ -878,7 +1023,7 @@ async function receiveShare(){
 
 (async()=>{
   try{routes=await dbAll()}catch{toast("Opslag werkt niet in deze browser (privémodus?)",5000)}
-  router();await receiveShare();
+  updateSapiLabels();router();await sReturn();await receiveShare();
   if("launchQueue"in window)launchQueue.setConsumer(async lp=>{if(!lp.files||!lp.files.length)return;try{const fs=await Promise.all(lp.files.map(h=>h.getFile()));importFiles(fs)}catch{toast("Dat bestand kon ik niet openen")}});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
