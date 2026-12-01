@@ -257,6 +257,9 @@ details.more .btns{justify-content:center;margin-top:6px}
       <button class="btn ghost small" type="button" id="e-rev">Richting omdraaien</button>
     </div>
     <div class="btns">
+      <button class="btn ghost small" type="button" id="e-merge">＋ Andere route erachter plakken</button>
+    </div>
+    <div class="btns">
       <button class="btn ghost small" type="button" id="e-undo">Ongedaan maken</button>
       <button class="btn ghost small" type="button" id="e-orig">Origineel terugzetten</button>
     </div>
@@ -407,6 +410,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     Deel je Client Secret en koppelcode met niemand.</div></details>
     <details><summary>Ik kom bij Strava steeds in het verkeerde account</summary><div>De app op je beginscherm heeft een eigen Strava-inlog, los van Safari. Verbind daarom in <b>Safari</b> (controleer op strava.com dat je je eigen ritten ziet), tik op <b>Koppelcode kopiëren</b> en plak hem in de app op je beginscherm via <b>Verkeerd account? Koppelcode plakken</b>.</div></details>
     <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
+    <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>Naar Wahoo of Garmin</b>. Kies je merk en volg de drie stappen: de app stuurt het GPX-bestand naar de ELEMNT- of Garmin Connect-app.</div></details>
     <details><summary>Moet mijn vriend de app hebben om een gedeelde route te zien?</summary><div>Nee. Deel als <b>Link met kaart</b>: je vriend ziet de route direct in de browser en kan hem opslaan, als GPX downloaden of naar Wahoo of Garmin sturen.</div></details>
@@ -432,6 +436,12 @@ details.more .btns{justify-content:center;margin-top:6px}
   <video id="video" controls playsinline preload="none" poster="uitleg-poster.jpg" style="width:100%;max-height:70vh;border-radius:12px;background:#000;display:block"><source src="uitleg.mp4" type="video/mp4"></video>
   <p style="margin:10px 4px 0;font-size:.82rem">De kaart is in het filmpje leeg; in de app zie je er een echte kaart onder.</p>
   <div class="btns" style="margin-top:12px"><button hidden class="btn" type="button" id="video-close">Sluiten</button></div>
+</dialog>
+
+<dialog id="mergedlg">
+  <h3>Route erachter plakken</h3>
+  <p>Kies de route die je achter deze route wilt plakken. De app draait hem zelf om als hij dan beter aansluit. Daarna kun je het geheel nog inkorten met de schuifjes.</p>
+  <ul class="list" id="merge-list"></ul>
 </dialog>
 
 <dialog id="menu">
@@ -939,6 +949,26 @@ $("e-cut").onclick=()=>{const{pts,a,b}=editing,n=pts.length;let np;
   if(a===0)np=pts.slice(b);else if(b===n-1)np=pts.slice(0,a+1);else np=pts.slice(0,a+1).concat(pts.slice(b));
   editApply(np,a===0||b===n-1?"Stuk weggeknipt":"Stuk gewist; begin en eind zijn recht verbonden")};
 $("e-spikes").onclick=()=>{let p=editing.pts,tot=0;for(let r=0;r<3;r++){const s=new Set(findSpikes(p));if(!s.size)break;tot+=s.size;p=p.filter((_,i)=>!s.has(i))}editApply(p,`${tot} ${tot===1?"uitschieter":"uitschieters"} weggehaald`)};
+// Samenvoegen: andere route erachter plakken
+function openMerge(){
+  const ul=$("merge-list");ul.textContent="";const P=editing.pts,end=P[P.length-1];
+  const others=routes.filter(r=>r!==current&&r.pts&&r.pts.length>1);
+  if(!others.length){const li=document.createElement("li");li.className="empty";li.textContent="Je hebt nog geen andere routes in je Routebak.";ul.append(li)}
+  others.map(r=>{const dS=hav(end,r.pts[0]),dE=hav(end,r.pts[r.pts.length-1]);return{r,rev:dE<dS,gap:Math.min(dS,dE)}}).sort((a,b)=>a.gap-b.gap).forEach(({r,rev,gap})=>{
+    if(!r._s)r._s=stats(r.pts);
+    const li=document.createElement("li");const a=document.createElement("button");a.type="button";a.className="item";a.style.cssText="width:100%;text-align:left;font:inherit;color:inherit;grid-template-columns:48px 1fr";
+    const th=thumb(r.pts);th.style.width=th.style.height="48px";
+    const tx=document.createElement("div");tx.style.minWidth="0";const t=document.createElement("div");t.className="t";t.textContent=r.name;
+    const m=document.createElement("div");m.className="m";m.textContent=`${km(r._s.dist)} · sluit aan op ${gap<1000?nf0.format(gap)+" m":km(gap)}${rev?" (omgedraaid)":""}`;
+    tx.append(t,m);a.append(th,tx);
+    a.onclick=async()=>{$("mergedlg").close();if(gap>2000&&!await ask("Ver uit elkaar","Deze route begint "+km(gap)+" verderop. Het stuk ertussen wordt een rechte lijn. Toch samenvoegen?","Samenvoegen"))return;let add=r.pts.map(p=>p.slice());if(rev)add=add.reverse();
+      const last=P[P.length-1][3];const keepT=last!=null&&add[0][3]!=null&&add[0][3]>last&&!rev;
+      if(!keepT)add=add.map(p=>[p[0],p[1],p[2],null]);
+      const np=P.concat(add);editApply(np,`"${r.name}" erachter geplakt${rev?" (omgedraaid)":""}. Tik op Opslaan om te bewaren.`)};
+    li.append(a);ul.append(li)});
+  $("mergedlg").showModal();
+}
+$("e-merge").onclick=openMerge;
 $("e-rev").onclick=()=>editApply(editing.pts.slice().reverse().map(p=>[p[0],p[1],p[2],null]),"Richting omgedraaid");
 $("e-undo").onclick=()=>{if(!editing.undo.length)return;editing.pts=editing.undo.pop();editing.a=0;editing.b=editing.pts.length-1;editDraw(true)};
 $("e-orig").onclick=()=>{if(current.orig)editApply(current.orig.slice(),"Origineel teruggezet")};
