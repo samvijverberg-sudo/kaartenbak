@@ -121,7 +121,11 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .panel .hint{font-size:.85rem;color:var(--muted);margin:-6px 0 0}
 .grid2{display:grid;grid-template-columns:1fr 150px;gap:8px}
 .range{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
-.range input{padding:0;border:0;background:none;accent-color:var(--route)}
+.range input{padding:0;border:0;background:none;accent-color:var(--route);touch-action:none;-webkit-appearance:none;appearance:none;height:36px;cursor:pointer}
+.range input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--route);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.range input::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+.range input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--route)}
 .readout{font-size:.88rem;font-variant-numeric:tabular-nums}
 hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 .status{font-size:.85rem;color:var(--muted);min-height:1.2em}
@@ -243,6 +247,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <label class="range">Begin <input type="range" id="e-a" min="0" value="0"></label>
     <label class="range">Eind <input type="range" id="e-b" min="0" value="0"></label>
     <div class="readout" id="e-read"></div>
+    <div class="status" id="e-hint" style="margin-top:-4px">Schuif eerst <b>Begin</b> naar rechts of <b>Eind</b> naar links; dan worden de knoppen hieronder actief.</div>
     <div class="btns">
       <button class="btn ghost small" type="button" id="e-keep">Alleen dit stuk houden</button>
       <button class="btn ghost small" type="button" id="e-cut">Dit stuk wissen</button>
@@ -908,12 +913,20 @@ function editDraw(fit){
   const c=cumDist(e.pts),tot=c[n-1];
   $("e-read").textContent=`Gekozen: ${km(c[e.a])} tot ${km(c[e.b])} (${km(c[e.b]-c[e.a])}) · hele route ${km(tot)}`;
   const whole=e.a===0&&e.b===n-1;$("e-keep").disabled=whole;$("e-cut").disabled=whole||e.b-e.a<1;
+  $("e-hint").hidden=!whole;
   const sp=findSpikes(e.pts).length;$("e-spikes").textContent=sp?`GPS-uitschieters weghalen (${sp})`:"Geen GPS-uitschieters";$("e-spikes").disabled=!sp;
   $("e-undo").disabled=!e.undo.length;
   drawEdit(e.pts,e.a,e.b,fit);drawProfile(e.pts);
   const s=stats(e.pts);$("s-dist").textContent=km(s.dist);$("s-gain").textContent=s.gain!=null?nf0.format(s.gain)+" m":"–";
 }
 function editApply(np,msg){if(np.length<2){toast("Er moet wel een stukje route overblijven");return}editing.undo.push(editing.pts);if(editing.undo.length>30)editing.undo.shift();editing.pts=np;editing.a=0;editing.b=np.length-1;editDraw(true);if(msg)toast(msg)}
+function rangeDrag(el){
+  const set=x=>{const r=el.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left-15)/(r.width-30)));el.value=Math.round(f*(+el.max));el.dispatchEvent(new Event("input",{bubbles:true}))};
+  el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}set(e.clientX);el._drag=e.pointerId});
+  el.addEventListener("pointermove",e=>{if(el._drag===e.pointerId)set(e.clientX)});
+  const up=e=>{if(el._drag===e.pointerId)el._drag=null};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+}
+rangeDrag($("e-a"));rangeDrag($("e-b"));
 $("e-a").oninput=e=>{editing.a=+e.target.value;if(editing.a>editing.b)editing.b=editing.a;editDraw(false)};
 $("e-b").oninput=e=>{editing.b=+e.target.value;if(editing.b<editing.a)editing.a=editing.b;editDraw(false)};
 function onMapClick(ev){
