@@ -166,6 +166,8 @@ details.more{margin-top:12px;font-size:.85rem;color:var(--muted)}
 details.more summary{cursor:pointer;text-align:center;list-style:none}
 details.more summary::-webkit-details-marker{display:none}
 details.more .btns{justify-content:center;margin-top:6px}
+.dlg-x{position:sticky;top:0;float:right;z-index:5;margin:-6px -6px 0 8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.dlg-x svg{width:16px;height:16px}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -1264,6 +1266,9 @@ async function receiveShare(){
   }catch{toast("Het gedeelde bestand kon ik niet openen")}
 }
 
+// Sluitknop bovenaan elk venster (behalve vragen met Ja/Nee)
+document.querySelectorAll("dialog").forEach(d=>{if(d.id==="confirm")return;const b=document.createElement("button");b.type="button";b.className="dlg-x";b.setAttribute("aria-label","Sluiten");
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';b.onclick=()=>d.close();d.prepend(b)});
 (async()=>{
   try{routes=await dbAll()}catch{toast("Opslag werkt niet in deze browser (privémodus?)",5000)}
   updateSapiLabels();router();await sReturn();await receiveShare();
