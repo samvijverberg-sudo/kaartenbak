@@ -264,13 +264,13 @@ details.more .btns{justify-content:center;margin-top:6px}
 <!-- ===== Dialogen ===== -->
 <dialog id="add">
   <h3>Route toevoegen</h3>
-  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Kopieer</b>, en kies hier <b>Route plakken</b>.</p>
+  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b> (zie Veelgestelde vragen), en kies hier <b>Route plakken</b>.</p>
   <div class="menu">
     <button type="button" id="a-paste" class="primary"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
     <button type="button" id="a-strava"><b>Link plakken (Strava of Garmin)</b><span>Van een rit, route of Garmin-koers</span></button>
-    <button type="button" id="a-close"><b>Sluiten</b></button>
+    <button hidden type="button" id="a-close"><b>Sluiten</b></button>
   </div>
 </dialog>
 <input type="file" id="file" multiple hidden>
@@ -301,7 +301,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     </li>
   </ol>
   <div class="btns" id="sv-shortbtns" hidden style="margin-bottom:12px"><button class="btn small" type="button" id="sv-follow">Open link</button></div>
-  <div class="btns"><button class="btn ghost" type="button" id="sv-close">Sluiten</button></div>
+  <div class="btns"><button hidden class="btn ghost" type="button" id="sv-close">Sluiten</button></div>
 </dialog>
 
 <dialog id="share">
@@ -311,7 +311,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <button type="button" id="sh-link"><b>Link met kaart</b><span>Je vriend ziet de route meteen op de kaart en kan hem als GPX opslaan</span></button>
     <button type="button" id="sh-gpx"><b>GPX-bestand</b><span>Voor Strava, Komoot, Garmin of Wahoo</span></button>
     <button type="button" id="sh-img"><b>Kaartplaatje</b><span>Een plaatje van de route met afstand en hoogtemeters</span></button>
-    <button type="button" id="sh-close"><b>Sluiten</b></button>
+    <button hidden type="button" id="sh-close"><b>Sluiten</b></button>
   </div>
 </dialog>
 
@@ -320,7 +320,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <p>De Routebak stuurt het GPX-bestand door. Daarna zet de app van je fietscomputer de route erop.</p>
   <div class="seg" role="tablist" aria-label="Fietscomputer"><button type="button" data-brand="wahoo" role="tab">Wahoo ELEMNT</button><button type="button" data-brand="garmin" role="tab">Garmin</button></div>
   <ol id="dev-steps"></ol>
-  <div class="btns" style="flex-direction:column"><button class="btn" type="button" id="dev-send">GPX-bestand versturen</button><a class="btn ghost" id="dev-link" target="_blank" rel="noopener" style="text-align:center;text-decoration:none" hidden>Garmin Connect openen</a><button class="btn ghost" type="button" id="dev-close">Sluiten</button></div>
+  <div class="btns" style="flex-direction:column"><button class="btn" type="button" id="dev-send">GPX-bestand versturen</button><a class="btn ghost" id="dev-link" target="_blank" rel="noopener" style="text-align:center;text-decoration:none" hidden>Garmin Connect openen</a><button hidden class="btn ghost" type="button" id="dev-close">Sluiten</button></div>
 </dialog>
 
 <dialog id="kinddlg">
@@ -338,7 +338,7 @@ details.more .btns{justify-content:center;margin-top:6px}
       <div class="banner" style="font-size:.85rem;margin-top:12px"><b>Let op:</b> zolang Strava de Routebak nog niet heeft goedgekeurd, werkt Verbinden met Strava alleen voor de maker van de app, of voor wie een <b>eigen Strava-sleutel</b> maakt (zie Meer opties → Zelf instellen, en de uitleg bij ••• → Veelgestelde vragen). Krijg je bij Strava de melding <b>limiet van verbonden sporters</b>? Sluit dat scherm (✕) en gebruik <b>Route plakken</b> of <b>Link plakken</b>; die werken voor iedereen.</div>
       <p class="pw">Powered by Strava · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
       <div class="status" id="sapi-estatus"></div>
-      <div class="btns"><button class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
+      <div class="btns"><button hidden class="btn ghost" type="button" id="sapi-ecancel">Annuleren</button></div>
 
       <details class="more"><summary>Meer opties</summary><div class="btns"><button class="linkbtn" type="button" id="sapi-pasteopen">Koppelcode plakken</button><button class="linkbtn" type="button" id="sapi-showmanual">Zelf instellen (eigen Client ID)</button></div></details>
     </div>
@@ -372,7 +372,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <ul class="list" id="sapi-list"></ul>
     <div class="status" id="sapi-mstatus"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost small" type="button" id="sapi-more" hidden>Meer laden</button></div>
-    <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
+    <div class="btns" style="margin-top:10px"><button hidden class="btn ghost" type="button" id="sapi-close">Sluiten</button></div>
     <details class="more"><summary>Meer opties</summary><div class="btns"><button class="linkbtn" type="button" id="sapi-off">Ontkoppelen</button><button class="linkbtn" type="button" id="sapi-copy">Koppelcode kopiëren</button><button class="linkbtn" type="button" id="sapi-pasteopen2">Koppelcode plakken</button></div></details>
   </div>
 </dialog>
@@ -411,22 +411,22 @@ details.more .btns{justify-content:center;margin-top:6px}
     <details><summary>Wie ziet mijn gegevens?</summary><div>Niemand, behalve jij en wie je zelf een route stuurt. Lees de <a href="privacy.html" target="_blank">privacyverklaring</a>.</div></details>
     <details><summary>Gebruik op eigen risico</summary><div>De Routebak is een gratis hobbyproject en wordt aangeboden zoals hij is, zonder garantie. Er kunnen foutjes in zitten. De maker is niet verantwoordelijk voor fouten in routes, afstanden of hoogtes, voor verloren gegevens, of voor wat er gebeurt als je een route rijdt.<br>Controleer een route altijd zelf, let op verkeer en terrein, en houd je aan de regels: niet elk weiland of bospad is vrij toegankelijk.<br>De Routebak is niet verbonden aan Strava, Garmin of Wahoo.</div></details>
   </div>
-  <div class="btns" style="margin-top:16px"><button class="btn" type="button" id="faq-close">Sluiten</button></div>
+  <div class="btns" style="margin-top:16px"><button hidden class="btn" type="button" id="faq-close">Sluiten</button></div>
 </dialog>
 
 <dialog id="pastedlg">
   <h3>Route plakken</h3>
-  <p>Kopieer het bestand eerst (in WhatsApp: Deel → <b>Kopieer</b>). Houd daarna je vinger in het vak hieronder en kies <b>Plak</b>.</p>
+  <p>Deel het bestand eerst naar <b>Naar Routebak</b> (in WhatsApp: Deel → Naar Routebak). Houd daarna je vinger in het vak hieronder en kies <b>Plak</b>.</p>
   <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text"></div>
   <div class="status" id="paste-status" style="margin-top:8px"></div>
-  <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" id="paste-close">Sluiten</button><button class="btn" type="button" id="paste-try">Plakken</button></div>
+  <div class="btns" style="margin-top:8px"><button hidden class="btn ghost" type="button" id="paste-close">Sluiten</button><button class="btn" type="button" id="paste-try">Plakken</button></div>
 </dialog>
 
 <dialog id="videodlg" style="width:min(420px,calc(100vw - 24px));padding:14px">
   <h3 style="margin:2px 4px 10px">Zo werkt de Routebak</h3>
   <video id="video" controls playsinline preload="none" poster="uitleg-poster.jpg" style="width:100%;max-height:70vh;border-radius:12px;background:#000;display:block"><source src="uitleg.mp4" type="video/mp4"></video>
   <p style="margin:10px 4px 0;font-size:.82rem">De kaart is in het filmpje leeg; in de app zie je er een echte kaart onder.</p>
-  <div class="btns" style="margin-top:12px"><button class="btn" type="button" id="video-close">Sluiten</button></div>
+  <div class="btns" style="margin-top:12px"><button hidden class="btn" type="button" id="video-close">Sluiten</button></div>
 </dialog>
 
 <dialog id="menu">
@@ -440,7 +440,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes</span></button>
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg routes toe uit een back-upbestand</span></button>
-    <button type="button" id="m-close"><b>Sluiten</b></button>
+    <button hidden type="button" id="m-close"><b>Sluiten</b></button>
   </div>
   <p style="margin:14px 0 0;font-size:.8rem;text-align:center">Gratis hobbyproject · gebruik op eigen risico · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
 </dialog>
@@ -459,7 +459,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <p style="margin-top:6px"><b>iPhone:</b> Apple laat apps van het beginscherm niet in het deelmenu staan. Tik in WhatsApp op het bestand → Deel → <b>Bewaar in Bestanden</b>. Kies het daarna in de Routebak met + → Bestand kiezen.</p>
   </div>
   <p style="margin:14px 0 0;font-size:.85rem"><a href="privacy.html" target="_blank" style="color:var(--accent)">Privacyverklaring</a></p>
-  <div class="btns" style="margin-top:16px"><button class="btn" type="button" id="h-close">Begrepen</button></div>
+  <div class="btns" style="margin-top:16px"><button hidden class="btn" type="button" id="h-close">Begrepen</button></div>
 </dialog>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 
