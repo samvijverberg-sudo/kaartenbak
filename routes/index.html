@@ -270,6 +270,10 @@ details.more .btns{justify-content:center;margin-top:6px}
       <button class="btn ghost small" type="button" id="e-rev">Richting omdraaien</button>
     </div>
     <div class="btns">
+      <button class="btn ghost small" type="button" id="e-start">📍 Beginpunt kiezen</button>
+      <button class="btn ghost small" type="button" id="e-end">📍 Eindpunt kiezen</button>
+    </div>
+    <div class="btns">
       <button class="btn ghost small" type="button" id="e-detour">✏️ Tekenen of gummen</button>
     </div>
     <div class="btns">
@@ -427,6 +431,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <details><summary>Ik kom bij Strava steeds in het verkeerde account</summary><div>De app op je beginscherm heeft een eigen Strava-inlog, los van Safari. Verbind daarom in <b>Safari</b> (controleer op strava.com dat je je eigen ritten ziet), tik op <b>Koppelcode kopiëren</b> en plak hem in de app op je beginscherm via <b>Verkeerd account? Koppelcode plakken</b>.</div></details>
     <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
     <details><summary>Hoe teken ik een stuk anders (of een extra lusje)?</summary><div>Open de route → <b>Bewerken</b> → <b>✏️ Stuk anders tekenen</b>. De kaart wordt groot. Teken met <b>één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Het stuk ertussen (grijs gestippeld) wordt vervangen door jouw rode lijn. Begin en eindig je op dezelfde plek, dan wordt het een extra lusje. Losse tikken zetten punten; met <b>twee vingers</b> verschuif en zoom je de kaart. Tik op <b>Klaar</b> en daarna op <b>Opslaan</b>. De lijn volgt nooit vanzelf een pad.<br><b>Iets weghalen?</b> Kies bovenin de balk <b>🧽 Gum</b>, tik op de route waar het stuk begint en waar het eindigt, en tik op <b>Klaar</b>.</div></details>
+    <details><summary>Te veel weggehaald, of ander begin- of eindpunt?</summary><div>Open de route → <b>Bewerken</b> → <b>📍 Beginpunt kiezen</b> (of Eindpunt) en tik op de kaart: <b>op de route</b> = daar afknippen; <b>op het grijze stippelstuk</b> (het origineel) = dat weggehaalde stuk terugzetten tot daar; <b>ergens anders</b> = nieuw beginpunt met een rechte lijn erheen. Tik op <b>Klaar</b> en <b>Opslaan</b>. Alles kwijt? <b>Origineel terugzetten</b> haalt de route terug zoals je hem binnenhaalde.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
@@ -989,7 +994,33 @@ function drawPlan(){
   return{ia,ib,line,far:Math.max(s0.m,s1.m)}
 }
 function erasePlan(){const e=draw.erase;if(e.length<2)return null;let[ia,ib]=e;if(ib<ia)[ia,ib]=[ib,ia];return ib-ia<1?null:{ia,ib}}
+// Begin- of eindpunt kiezen door op de kaart te tikken
+function pickPlan(){
+  const P=editing.pts,O=current.orig||editing.undo[0],T=draw.tap;if(!T)return null;const atStart=draw.mode==="start";
+  const near=nearestIdx(P,T[0],T[1]);
+  if(near.m<=40){if(atStart?near.i===0:near.i===P.length-1)return null;return{kind:"cut",pts:atStart?P.slice(near.i):P.slice(0,near.i+1)}}
+  if(O&&O.length>1){const on=nearestIdx(O,T[0],T[1]);if(on.m<=40){
+    const k=atStart?nearestIdx(O,P[0][0],P[0][1]):nearestIdx(O,P[P.length-1][0],P[P.length-1][1]);
+    if(k.m<=40){if(atStart&&on.i<k.i)return{kind:"back",pts:O.slice(on.i,k.i).concat(P)};if(!atStart&&on.i>k.i)return{kind:"back",pts:P.concat(O.slice(k.i+1,on.i+1))}}}}
+  const ref=atStart?P[0]:P[P.length-1];const q=[T[0],T[1],ref[2],null];
+  return{kind:"line",pts:atStart?[q].concat(P):P.concat([q]),gap:hav(ref,q)};
+}
+function pickPreview(){
+  const P=editing.pts,O=current.orig||editing.undo[0],R=css("--route");layers.clearLayers();hoverMk=null;
+  if(O&&O.length>1)L.polyline(O.map(ll),{color:css("--rest"),weight:4,opacity:.55,dashArray:"6 6"}).addTo(layers);
+  const pl=pickPlan();const show=pl?pl.pts:P;
+  L.polyline(show.map(ll),{color:R,weight:5}).addTo(layers);
+  if(pl&&pl.kind!=="back")L.polyline(P.map(ll),{color:R,weight:3,opacity:.35}).addTo(layers);
+  L.circleMarker(ll(show[0]),{radius:8,color:"#fff",weight:2,fillColor:"#2E9E5B",fillOpacity:1}).addTo(layers);
+  L.circleMarker(ll(show[show.length-1]),{radius:8,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(layers);
+  const w=draw.mode==="start"?"begin":"eind";
+  $("draw-msg").innerHTML=!draw.tap?`<b>Tik op de kaart</b> waar de route moet ${w==="begin"?"beginnen":"eindigen"}. Op de route = daar afknippen; op het grijze stippelstuk (origineel) = dat stuk terugzetten; ergens anders = rechte lijn erheen.`:
+    !pl?"Dat is al het "+w+"punt. Tik ergens anders.":pl.kind==="cut"?`Route wordt ingekort; nieuw ${w}punt bij de ${w==="begin"?"groene":"rode"} stip. Tik op <b>Klaar</b>.`:pl.kind==="back"?`Het weggehaalde stuk komt terug tot waar je tikte. Tik op <b>Klaar</b>.`:`Nieuw ${w}punt met een rechte lijn van ${pl.gap<1000?nf0.format(pl.gap)+" m":km(pl.gap)}. Tik op <b>Klaar</b>, of gebruik Tekenen voor een mooiere aansluiting.`;
+  $("draw-undo").hidden=true;$("draw-done").disabled=!pl;
+}
 function drawPreview(){
+  if(draw.mode==="start"||draw.mode==="end"){pickPreview();return}
+  $("draw-undo").hidden=false;$("draw-mode").hidden=false;
   document.querySelectorAll("#draw-mode button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===draw.mode));
   if(draw.mode==="erase"){
     const P=editing.pts,R=css("--route");layers.clearLayers();hoverMk=null;const pl=erasePlan();
@@ -1013,10 +1044,10 @@ function drawPreview(){
   }else{L.polyline(P.map(ll),{color:R,weight:5}).addTo(layers);$("draw-msg").innerHTML='<b>Teken met één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Tikken zet losse punten. Twee vingers = kaart verschuiven en zoomen.'}
   $("draw-undo").textContent="Laatste lijn weg";  $("draw-undo").disabled=!draw.strokes.length;$("draw-done").disabled=!plan;
 }
-function drawStart(){
-  draw={strokes:[],cur:null,ptrs:new Set(),mode:"draw",erase:[]};$("toast").hidden=true;$("v-detail").classList.add("drawing");$("drawbar").hidden=false;window.scrollTo(0,0);
-  map.dragging.disable();map.doubleClickZoom.disable();
-  requestAnimationFrame(()=>{map.invalidateSize();drawPreview()});
+function drawStart(mode){
+  draw={strokes:[],cur:null,ptrs:new Set(),mode:typeof mode==="string"?mode:"draw",erase:[],tap:null};$("draw-mode").hidden=draw.mode==="start"||draw.mode==="end";$("toast").hidden=true;$("v-detail").classList.add("drawing");$("drawbar").hidden=false;window.scrollTo(0,0);
+  if(draw.mode==="draw")map.dragging.disable();map.doubleClickZoom.disable();
+  requestAnimationFrame(()=>{map.invalidateSize();if(draw.mode!=="draw"&&current.orig)map.fitBounds(L.polyline(current.orig.map(ll)).getBounds(),{padding:[24,24]});drawPreview()});
 }
 function drawStop(){draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;if(map){map.dragging.enable();map.doubleClickZoom.enable()}requestAnimationFrame(()=>{map.invalidateSize();editDraw(false)})}
 // vinger-tekenen op de kaart
@@ -1036,12 +1067,15 @@ function drawStop(){draw=null;$("v-detail").classList.remove("drawing");$("drawb
     draw.strokes.push(pts);drawPreview()};
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",e=>{if(draw){draw.ptrs.delete(e.pointerId);if(draw.cur&&draw.cur.id===e.pointerId){draw.cur=null;if(tmp){layers.removeLayer(tmp);tmp=null}}}});
 })();
-$("e-detour").onclick=drawStart;
+$("e-detour").onclick=()=>drawStart("draw");$("e-start").onclick=()=>drawStart("start");$("e-end").onclick=()=>drawStart("end");
 document.querySelectorAll("#draw-mode button").forEach(b=>b.onclick=()=>{if(!draw)return;draw.mode=b.dataset.m;draw.cur=null;draw.ptrs.clear();
   if(draw.mode==="erase")map.dragging.enable();else map.dragging.disable();drawPreview()});
 $("draw-cancel").onclick=drawStop;
 $("draw-undo").onclick=()=>{if(!draw)return;if(draw.mode==="erase"){draw.erase.pop();drawPreview();return}if(draw.strokes.length){draw.strokes.pop();drawPreview()}};
 $("draw-done").onclick=()=>{
+  if(draw&&(draw.mode==="start"||draw.mode==="end")){const pl=pickPlan();if(!pl)return;const np=pl.pts.map(p=>[p[0],p[1],p[2],pl.kind==="cut"?p[3]:null]);
+    draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
+    requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Aangepast. Tik op Opslaan om te bewaren.")});return}
   if(draw&&draw.mode==="erase"){const pl=erasePlan();if(!pl)return;const P=editing.pts,n=P.length;
     const np=pl.ia===0?P.slice(pl.ib):pl.ib===n-1?P.slice(0,pl.ia+1):P.slice(0,pl.ia+1).concat(P.slice(pl.ib));
     draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
@@ -1056,7 +1090,7 @@ $("draw-done").onclick=()=>{
   requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk aangepast. Tik op Opslaan om te bewaren.")});
 };
 function onMapClick(ev){
-  if(draw){if(draw.mode==="erase"){const i=nearestIdx(editing.pts,ev.latlng.lat,ev.latlng.lng).i;if(draw.erase.length>=2)draw.erase=[];draw.erase.push(i);drawPreview()}return}
+  if(draw){if(draw.mode==="start"||draw.mode==="end"){draw.tap=[ev.latlng.lat,ev.latlng.lng];pickPreview();return}if(draw.mode==="erase"){const i=nearestIdx(editing.pts,ev.latlng.lat,ev.latlng.lng).i;if(draw.erase.length>=2)draw.erase=[];draw.erase.push(i);drawPreview()}return}
   if(!editing)return;const P=editing.pts;let bi=0,bd=Infinity;const k=Math.cos(ev.latlng.lat*RAD);
   for(let i=0;i<P.length;i++){const dy=P[i][0]-ev.latlng.lat,dx=(P[i][1]-ev.latlng.lng)*k,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}
   if(Math.abs(bi-editing.a)<=Math.abs(bi-editing.b))editing.a=bi;else editing.b=bi;editDraw(false);
