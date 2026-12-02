@@ -1488,8 +1488,8 @@ async function surpriseGo(){
   st.textContent="";$("surprise").close();cameFromList=false;showDetail(r,true);
 }
 $("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";
-  const sel=$("sr-kind"),prev=sel.value;sel.textContent="";sel.append(new Option("Alles (MTB en gravel voorrang)",""));
-  const cnt={};routes.forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>cnt[k]).forEach(k=>sel.append(new Option(`${kindLabel(k)} (${cnt[k]})`,k)));
+  const sel=$("sr-kind"),prev=sel.value;sel.textContent="";sel.append(new Option("Alles door elkaar",""));
+  const cnt={};routes.forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>k!=="other"||cnt[k]).forEach(k=>{const o=new Option(cnt[k]?kindLabel(k):`${kindLabel(k)} – nog geen routes`,k);if(!cnt[k]||cnt[k]<2)o.disabled=true;if(cnt[k]===1)o.text=`${kindLabel(k)} – te weinig routes`;sel.append(o)});
   sel.value=[...sel.options].some(o=>o.value===prev)?prev:"";srFillPlaces();$("surprise").showModal();srUpdateMap()};
 $("sr-km").oninput=e=>$("sr-kmv").textContent=e.target.value;
 $("sr-go").onclick=surpriseGo;
