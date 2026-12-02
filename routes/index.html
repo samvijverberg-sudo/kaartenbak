@@ -199,6 +199,10 @@ details.more .btns{justify-content:center;margin-top:6px}
 .sortrow #search{flex:1}
 .sortrow select{width:auto;flex:0 0 auto;max-width:55%}
 .sortrow #search[hidden]+select{margin-left:auto}
+.sponsor{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto 0;text-decoration:none;color:var(--muted);font-size:.78rem;letter-spacing:.02em}
+.sponsor img{width:62px;height:auto;display:block}
+.sponsor.small{flex-direction:row;justify-content:center;gap:10px;margin-top:14px}
+.sponsor.small img{width:38px}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -228,6 +232,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <div class="btns"><button class="btn small" type="button" id="bk-now">Back-up maken</button><button class="btn ghost small" type="button" id="bk-later">Later</button></div>
   </div>
   <ul class="list" id="list"></ul>
+  <a class="sponsor" href="https://growersunitedpeppers.nl" target="_blank" rel="noopener"><span>Mede mogelijk gemaakt door</span><img src="sponsor-sweetpoint.svg" alt="Sweetpoint Peppers" width="62" height="80"></a>
 </section>
 
 <!-- ===== Route ===== -->
@@ -546,6 +551,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg routes toe uit een back-upbestand</span></button>
     <button hidden type="button" id="m-close"><b>Sluiten</b></button>
   </div>
+<a class="sponsor small" href="https://growersunitedpeppers.nl" target="_blank" rel="noopener"><span>Mede mogelijk gemaakt door</span><img src="sponsor-sweetpoint.svg" alt="Sweetpoint Peppers" width="62" height="80"></a>
   <p style="margin:14px 0 0;font-size:.8rem;text-align:center">Gratis hobbyproject · gebruik op eigen risico · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
 </dialog>
 
