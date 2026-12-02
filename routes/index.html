@@ -227,15 +227,15 @@ details.more .btns{justify-content:center;margin-top:6px}
 
   <div class="btns" id="d-actions">
     <button class="btn" type="button" id="d-share2">Delen</button>
-    <button class="btn ghost" type="button" id="d-device">Naar Wahoo of Garmin</button>
+    <button hidden class="btn ghost" type="button" id="d-device">Naar Wahoo of Garmin</button>
     <button class="btn ghost" type="button" id="d-edit">Bewerken</button>
-    <button class="btn ghost" type="button" id="d-gpx">GPX downloaden</button>
+    <button class="btn ghost" type="button" id="d-gpx">GPX openen / delen</button>
     <button class="btn danger" type="button" id="d-del">Wissen</button>
   </div>
   <div class="btns" id="d-sharedactions" hidden>
     <button class="btn" type="button" id="d-keep">Opslaan in mijn Routebak</button>
-    <button class="btn ghost" type="button" id="d-device2">Naar Wahoo of Garmin</button>
-    <button class="btn ghost" type="button" id="d-gpx2">GPX downloaden</button>
+    <button hidden class="btn ghost" type="button" id="d-device2">Naar Wahoo of Garmin</button>
+    <button class="btn ghost" type="button" id="d-gpx2">GPX openen / delen</button>
   </div>
 
   <!-- Bewerken -->
@@ -417,7 +417,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
-    <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>Naar Wahoo of Garmin</b>. Kies je merk en volg de drie stappen: de app stuurt het GPX-bestand naar de ELEMNT- of Garmin Connect-app.</div></details>
+    <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
     <details><summary>Moet mijn vriend de app hebben om een gedeelde route te zien?</summary><div>Nee. Deel als <b>Link met kaart</b>: je vriend ziet de route direct in de browser en kan hem opslaan, als GPX downloaden of naar Wahoo of Garmin sturen.</div></details>
     <details><summary>Waarom zie ik geen kaart onder mijn route?</summary><div>De kaart wordt van internet geladen. Zonder verbinding zie je wel de route, afstand en het hoogteprofiel, maar geen straten. Rechtsboven op de kaart kies je tussen gewone kaart, fietskaart met paden en hoogtelijnen.</div></details>
     <details><summary>Kloppen afstand en hoogtemeters?</summary><div>Ze worden berekend uit de GPS-punten en kunnen een paar procent afwijken van Strava, Garmin of Wahoo; die gebruiken soms andere hoogtegegevens of filters.</div></details>
@@ -904,7 +904,7 @@ function router(){
 addEventListener("hashchange",router);
 $("back").onclick=()=>{if(cameFromList){cameFromList=false;history.back()}else{history.replaceState(null,"",location.pathname);router()}};
 
-$("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast("GPX gedownload")};
+$("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast(IOS?"Tik op het deel-icoon en kies ELEMNT, Garmin Connect of WhatsApp":"GPX gedownload",5000)};
 $("d-del").onclick=async()=>{if(!await ask("Route wissen?",`"${current.name}" wordt van dit toestel gewist.`,"Wissen"))return;
   await dbDel(current.id);routes=routes.filter(r=>r!==current);toast("Gewist");$("back").onclick()};
 $("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
@@ -1022,7 +1022,7 @@ $("sh-link").onclick=async()=>{
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Link gekopieerd. Plak hem in WhatsApp.")}catch{toast("Delen lukte niet")}
 };
-$("sh-gpx").onclick=async()=>{$("share").close();await shareOrDownload(gpxFile(current),current.name,"GPX opgeslagen in Downloads. Stuur hem in WhatsApp via 📎 → Document.")};
+$("sh-gpx").onclick=async()=>{$("share").close();if(IOS){download(gpxFile(current),safeName(current.name)+".gpx");toast("Tik op het deel-icoon en kies WhatsApp, ELEMNT of Garmin Connect",5000);return}await shareOrDownload(gpxFile(current),current.name,"GPX opgeslagen in Downloads. Stuur hem in WhatsApp via 📎 → Document.")};
 $("sh-img").onclick=async()=>{$("share").close();toast("Plaatje maken…",8000);
   try{const blob=await mapImage(current);$("toast").hidden=true;await shareOrDownload(new File([blob],safeName(current.name)+".png",{type:"image/png"}),current.name,"Plaatje opgeslagen")}
   catch{toast("Plaatje maken lukte niet")}};
@@ -1274,7 +1274,7 @@ $("videodlg").addEventListener("close",()=>{try{$("video").pause()}catch{}});
 const APPURL="https://samvijverberg-sudo.github.io/kaartenbak/routes/";
 $("m-invite").onclick=async()=>{
   $("menu").close();
-  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Met één tik naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL;
+  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Via GPX openen / delen naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL;
   try{if(navigator.share){await navigator.share({title:"Routebak",text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Uitnodiging gekopieerd. Plak hem in WhatsApp.",3500)}catch{prompt("Kopieer deze uitnodiging:",text)}
 };
