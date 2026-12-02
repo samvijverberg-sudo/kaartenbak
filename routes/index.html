@@ -459,7 +459,7 @@ details.more .btns{justify-content:center;margin-top:6px}
 <dialog id="videodlg" style="width:min(420px,calc(100vw - 24px));padding:14px">
   <h3 style="margin:2px 4px 10px">Zo werkt de Routebak</h3>
   <video id="video" controls playsinline preload="none" poster="uitleg-poster.jpg" style="width:100%;max-height:70vh;border-radius:12px;background:#000;display:block"><source src="uitleg.mp4" type="video/mp4"></video>
-  <p style="margin:10px 4px 0;font-size:.82rem">De kaart is in het filmpje leeg; in de app zie je er een echte kaart onder.</p>
+  <p style="margin:10px 4px 0;font-size:.82rem">Met geluid: zet je telefoon niet op stil. Ondertiteld, dus ook zonder geluid te volgen.</p>
   <div class="btns" style="margin-top:12px"><button hidden class="btn" type="button" id="video-close">Sluiten</button></div>
 </dialog>
 
@@ -491,7 +491,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up.</p>
   <div class="menu">
     <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
-    <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 2 minuten zie je hoe alles werkt</span></button>
+    <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 2,5 minuut zie je hoe alles werkt (met uitleg in gesproken Nederlands)</span></button>
     <button type="button" id="m-invite"><b>Routebak delen met een vriend</b><span>Stuur de link met een korte uitleg, bijv. via WhatsApp</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
@@ -847,7 +847,7 @@ function renderList(){
   if(!routes.length){const li=document.createElement("li");li.className="empty";
     li.innerHTML="<div>Nog geen routes. Voeg een GPX-, FIT- of TCX-bestand toe, of plak een Strava-link.</div>";
     const b=document.createElement("button");b.className="btn";b.style.flex="0 0 auto";b.textContent="Route toevoegen";b.onclick=()=>$("add").showModal();
-    const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (2 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
+    const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (2,5 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
   if(!list.length){const li=document.createElement("li");li.className="empty";li.textContent="Geen routes gevonden.";ul.append(li);return}
   if(filter==="all"&&groups.length>1){
     for(const g of groups){const rs=list.filter(r=>(r.kind||"none")===g);if(!rs.length)continue;
