@@ -1312,12 +1312,9 @@ async function mapImage(r){
   dot(r.pts[0],"#2E9E5B");dot(r.pts[r.pts.length-1],"#C0392B");
   g.fillStyle="rgba(255,255,255,.85)";g.fillRect(W-250,MAPH-30,250,30);g.fillStyle="#333";g.font="18px system-ui,sans-serif";g.textAlign="right";g.fillText("© OpenStreetMap",W-12,MAPH-9);
   g.fillStyle="#172029";g.fillRect(0,MAPH,W,H-MAPH);g.textAlign="left";g.fillStyle="#fff";g.font="800 46px system-ui,sans-serif";
-  let name=r.name;while(g.measureText(name).width>W-230&&name.length>4)name=name.slice(0,-2);if(name!==r.name)name+="…";g.fillText(name,40,MAPH+70);
+  let name=r.name;while(g.measureText(name).width>W-80&&name.length>4)name=name.slice(0,-2);if(name!==r.name)name+="…";g.fillText(name,40,MAPH+70);
   const s=r._s||stats(r.pts);g.fillStyle="#C9D3DC";g.font="500 34px system-ui,sans-serif";
   g.fillText([r.kind?kindLabel(r.kind):null,km(s.dist),s.gain!=null?hm(s.gain):null].filter(Boolean).join("  ·  "),40,MAPH+130);
-  // sponsorlogo rechtsonder in de balk
-  try{const lg=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src="sponsor-sweetpoint.svg"});
-    const lh=120,lw=lh*lg.width/lg.height||lh*0.78;g.drawImage(lg,W-40-lw,MAPH+(H-MAPH-lh)/2,lw,lh)}catch{}
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(),"image/png"));
 }
 
