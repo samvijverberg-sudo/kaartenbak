@@ -1069,22 +1069,22 @@ $("s-kindtile").onclick=openKindPicker;$("s-kindtile").onkeydown=e=>{if(e.key===
 const UA=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),ANDROID=/Android/.test(UA);
 let brand="wahoo";try{brand=localStorage.getItem("routebak-brand")||brand}catch{}
 function deviceSteps(){
-  const W=IOS?["Tik hieronder op <b>GPX-bestand versturen</b>.","Kies in het deelmenu de <b>ELEMNT</b>-app. Staat hij er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.","De route staat nu in de ELEMNT-app bij <b>Routes</b> en gaat vanzelf naar je fietscomputer."]
+  const W=IOS?["Tik hieronder op <b>GPX-bestand openen</b>. Het bestand opent in beeld.","Tik op het <b>deel-icoon</b> (vierkantje met pijl) en kies <b>ELEMNT</b>. Staat hij er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.","De route staat nu in de ELEMNT-app bij <b>Routes</b> en gaat vanzelf naar je fietscomputer."]
     :ANDROID?["Tik hieronder op <b>GPX-bestand versturen</b>. Staat <b>ELEMNT</b> in het menu, kies die dan.","Komt er geen menu? Dan staat het bestand in <b>Downloads</b>. Open de app Bestanden → Downloads, tik op het bestand en kies <b>ELEMNT</b>.","De route staat nu in de ELEMNT-app bij <b>Routes</b> en gaat vanzelf naar je fietscomputer."]
     :["Tik hieronder op <b>GPX-bestand versturen</b>; het bestand komt in je Downloads.","Stuur het naar je telefoon (bijv. via WhatsApp of mail) en open het daar met de <b>ELEMNT</b>-app.","De route gaat daarna vanzelf naar je fietscomputer."];
-  const G=IOS||ANDROID?["Tik hieronder op <b>GPX-bestand versturen</b>. Staat <b>Connect</b> (Garmin) in het menu, kies die dan.","Lukt dat niet: tik op <b>Garmin Connect openen</b>, log in en kies <b>Koers importeren</b>. Selecteer het GPX-bestand"+(IOS?" (bewaar het eerst via het deelmenu in <b>Bestanden</b>).":" uit <b>Downloads</b>."),"Synchroniseer je Garmin; de koers staat dan onder <b>Navigatie → Koersen</b>."]
+  const G=IOS?["Tik hieronder op <b>GPX-bestand openen</b>. Het bestand opent in beeld.","Tik op het <b>deel-icoon</b> en kies <b>Connect</b> (Garmin). Staat hij er niet tussen: tik op <b>Garmin Connect openen</b> en kies daar <b>Koers importeren</b> (bewaar het bestand dan eerst via het deel-icoon in <b>Bestanden</b>).","Synchroniseer je Garmin; de koers staat dan onder <b>Navigatie → Koersen</b>."]:ANDROID?["Tik hieronder op <b>GPX-bestand versturen</b>. Staat <b>Connect</b> (Garmin) in het menu, kies die dan.","Lukt dat niet: tik op <b>Garmin Connect openen</b>, log in en kies <b>Koers importeren</b>. Selecteer het GPX-bestand uit <b>Downloads</b>.","Synchroniseer je Garmin; de koers staat dan onder <b>Navigatie → Koersen</b>."]
     :["Tik hieronder op <b>GPX-bestand versturen</b>; het bestand komt in je Downloads.","Tik op <b>Garmin Connect openen</b>, log in en kies <b>Koers importeren</b>. Selecteer het bestand.","Synchroniseer je Garmin; de koers staat dan onder <b>Navigatie → Koersen</b>."];
   return brand==="garmin"?G:W;
 }
 function renderDevice(){
   document.querySelectorAll("#device .seg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.brand===brand));
   const ol=$("dev-steps");ol.textContent="";deviceSteps().forEach(h=>{const li=document.createElement("li");li.innerHTML=h;ol.append(li)});
-  const l=$("dev-link");l.hidden=brand!=="garmin";l.href="https://connect.garmin.com/modern/courses";
+  $("dev-send").textContent=IOS?"GPX-bestand openen":"GPX-bestand versturen";const l=$("dev-link");l.hidden=brand!=="garmin";l.href="https://connect.garmin.com/modern/courses";
 }
 document.querySelectorAll("#device .seg button").forEach(b=>b.onclick=()=>{brand=b.dataset.brand;try{localStorage.setItem("routebak-brand",brand)}catch{}renderDevice()});
 $("d-device").onclick=$("d-device2").onclick=()=>{renderDevice();$("device").showModal()};
 $("dev-close").onclick=()=>$("device").close();
-$("dev-send").onclick=()=>shareOrDownload(gpxFile(current),current.name,brand==="garmin"?"GPX staat in Downloads. Importeer hem nu in Garmin Connect.":"GPX staat in Downloads. Open hem daar met de ELEMNT-app.");
+$("dev-send").onclick=()=>IOS?(download(gpxFile(current),safeName(current.name)+".gpx"),toast("Tik op het deel-icoon en kies "+(brand==="garmin"?"Connect":"ELEMNT"),5000)):shareOrDownload(gpxFile(current),current.name,brand==="garmin"?"GPX staat in Downloads. Importeer hem nu in Garmin Connect.":"GPX staat in Downloads. Open hem daar met de ELEMNT-app.");
 
 /* ---------- Strava API (eigen koppeling, alles blijft op dit toestel) ---------- */
 const SKEY="routebak-strava",SAPI="https://www.strava.com/api/v3";
