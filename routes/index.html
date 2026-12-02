@@ -529,6 +529,7 @@ details.more .btns{justify-content:center;margin-top:6px}
 <div id="drawbar" hidden>
   <div class="seg" id="draw-mode" style="margin:0"><button type="button" data-m="draw" aria-selected="true">✏️ Tekenen</button><button type="button" data-m="erase" aria-selected="false">🧽 Gum</button></div>
   <div id="draw-msg"></div>
+  <div class="btns" id="draw-places" hidden></div>
   <div class="btns"><button class="btn ghost small" type="button" id="draw-undo">Laatste lijn weg</button><button class="btn ghost small" type="button" id="draw-cancel">Stoppen</button><button class="btn small" type="button" id="draw-done">Klaar</button></div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -1018,7 +1019,9 @@ function erasePlan(){const e=draw.erase;if(e.length<2)return null;let[ia,ib]=e;i
 function pickPlan(){
   const P=editing.pts,O=current.orig||editing.undo[0],T=draw.tap;if(!T)return null;const atStart=draw.mode==="start";
   const near=nearestIdx(P,T[0],T[1]);
-  if(near.m<=40){if(atStart?near.i===0:near.i===P.length-1)return null;return{kind:"cut",pts:atStart?P.slice(near.i):P.slice(0,near.i+1)}}
+  // tik je het eindpunt bij het begin van de route (of andersom), dan wordt het een rondje: rechte lijn erheen
+  const otherEnd=atStart?near.i>=P.length-2:near.i<=1;
+  if(near.m<=40&&!otherEnd){if(atStart?near.i===0:near.i===P.length-1)return null;return{kind:"cut",pts:atStart?P.slice(near.i):P.slice(0,near.i+1)}}
   if(O&&O.length>1){const on=nearestIdx(O,T[0],T[1]);if(on.m<=40){
     const k=atStart?nearestIdx(O,P[0][0],P[0][1]):nearestIdx(O,P[P.length-1][0],P[P.length-1][1]);
     if(k.m<=40){if(atStart&&on.i<k.i)return{kind:"back",pts:O.slice(on.i,k.i).concat(P)};if(!atStart&&on.i>k.i)return{kind:"back",pts:P.concat(O.slice(k.i+1,on.i+1))}}}}
@@ -1034,13 +1037,15 @@ function pickPreview(){
   L.circleMarker(ll(show[0]),{radius:8,color:"#fff",weight:2,fillColor:"#2E9E5B",fillOpacity:1}).addTo(layers);
   L.circleMarker(ll(show[show.length-1]),{radius:8,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(layers);
   const w=draw.mode==="start"?"begin":"eind";
-  $("draw-msg").innerHTML=!draw.tap?`<b>Tik op de kaart</b> waar de route moet ${w==="begin"?"beginnen":"eindigen"}. Op de route = daar afknippen; op het grijze stippelstuk (origineel) = dat stuk terugzetten; ergens anders = rechte lijn erheen.`:
+  $("draw-msg").innerHTML=!draw.tap?`<b>Tik op de kaart</b>${places().length?" of op een vaste plek hieronder":""}, waar de route moet ${w==="begin"?"beginnen":"eindigen"}. Op de route = daar afknippen; op het grijze stippelstuk (origineel) = dat stuk terugzetten; ergens anders = rechte lijn erheen.`:
     !pl?"Dat is al het "+w+"punt. Tik ergens anders.":pl.kind==="cut"?`Route wordt ingekort; nieuw ${w}punt bij de ${w==="begin"?"groene":"rode"} stip. Tik op <b>Klaar</b>.`:pl.kind==="back"?`Het weggehaalde stuk komt terug tot waar je tikte. Tik op <b>Klaar</b>.`:`Nieuw ${w}punt met een rechte lijn van ${pl.gap<1000?nf0.format(pl.gap)+" m":km(pl.gap)}. Tik op <b>Klaar</b>, of gebruik Tekenen voor een mooiere aansluiting.`;
   $("draw-undo").hidden=true;$("draw-done").disabled=!pl;
+  const box=$("draw-places");const pls=places();box.hidden=!pls.length;box.textContent="";
+  pls.forEach(pc=>{const b=document.createElement("button");b.type="button";b.className="btn ghost small";b.textContent="📍 "+pc.name;b.onclick=()=>{draw.tap=[pc.lat,pc.lng];try{map.panTo([pc.lat,pc.lng])}catch{}pickPreview()};box.append(b)});
 }
 function drawPreview(){
   if(draw.mode==="start"||draw.mode==="end"){pickPreview();return}
-  $("draw-undo").hidden=false;$("draw-mode").hidden=false;
+  $("draw-undo").hidden=false;$("draw-mode").hidden=false;$("draw-places").hidden=true;
   document.querySelectorAll("#draw-mode button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===draw.mode));
   if(draw.mode==="erase"){
     const P=editing.pts,R=css("--route");layers.clearLayers();hoverMk=null;const pl=erasePlan();
@@ -1069,7 +1074,7 @@ function drawStart(mode){
   if(draw.mode==="draw")map.dragging.disable();map.doubleClickZoom.disable();
   requestAnimationFrame(()=>{map.invalidateSize();if(draw.mode!=="draw"&&current.orig)map.fitBounds(L.polyline(current.orig.map(ll)).getBounds(),{padding:[24,24]});drawPreview()});
 }
-function drawStop(){draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;if(map){map.dragging.enable();map.doubleClickZoom.enable()}requestAnimationFrame(()=>{map.invalidateSize();editDraw(false)})}
+function drawStop(){draw=null;$("draw-places").hidden=true;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;if(map){map.dragging.enable();map.doubleClickZoom.enable()}requestAnimationFrame(()=>{map.invalidateSize();editDraw(false)})}
 // vinger-tekenen op de kaart
 (function(){
   const el=$("map");let tmp=null;
@@ -1094,11 +1099,11 @@ $("draw-cancel").onclick=drawStop;
 $("draw-undo").onclick=()=>{if(!draw)return;if(draw.mode==="erase"){draw.erase.pop();drawPreview();return}if(draw.strokes.length){draw.strokes.pop();drawPreview()}};
 $("draw-done").onclick=()=>{
   if(draw&&(draw.mode==="start"||draw.mode==="end")){const pl=pickPlan();if(!pl)return;const np=pl.pts.map(p=>[p[0],p[1],p[2],pl.kind==="cut"?p[3]:null]);
-    draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
+    draw=null;$("draw-places").hidden=true;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
     requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Aangepast. Tik op Opslaan om te bewaren.")});return}
   if(draw&&draw.mode==="erase"){const pl=erasePlan();if(!pl)return;const P=editing.pts,n=P.length;
     const np=pl.ia===0?P.slice(pl.ib):pl.ib===n-1?P.slice(0,pl.ia+1):P.slice(0,pl.ia+1).concat(P.slice(pl.ib));
-    draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
+    draw=null;$("draw-places").hidden=true;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
     requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk weggehaald. Tik op Opslaan om te bewaren.")});return}
   const plan=drawPlan();if(!plan)return;
   if(plan.far>200&&!confirm("Een uiteinde van je lijn ligt "+nf0.format(plan.far)+" m naast de route. Toch aansluiten?"))return;
@@ -1106,7 +1111,7 @@ $("draw-done").onclick=()=>{
   const seq=[A,...plan.line.map(q=>[q[0],q[1]]),B];let tot=0;const cum=[0];for(let i=1;i<seq.length;i++){tot+=hav(seq[i-1],seq[i]);cum.push(tot)}
   const ea=A[2],eb=B[2];const mid=plan.line.map((q,i)=>[q[0],q[1],ea!=null&&eb!=null&&tot>0?ea+(eb-ea)*cum[i+1]/tot:(ea!=null?ea:null),null]);
   const np=P.slice(0,plan.ia+1).map(p=>[p[0],p[1],p[2],null]).concat(mid,P.slice(plan.ib).map(p=>[p[0],p[1],p[2],null]));
-  draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
+  draw=null;$("draw-places").hidden=true;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
   requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk aangepast. Tik op Opslaan om te bewaren.")});
 };
 function onMapClick(ev){
