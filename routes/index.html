@@ -105,6 +105,11 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 #map{height:52vh;min-height:260px;max-height:560px;border-radius:14px;border:1px solid var(--line);background:var(--soft);z-index:0}
 .leaflet-container{font-family:var(--body)}
 .leaflet-control-layers-base label{font-size:.9rem}
+/* Bewerken: kaart blijft bovenaan staan */
+#v-detail.editing .mapbox{position:sticky;top:0;z-index:20;margin:0 -16px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 8px;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.35)}
+#v-detail.editing #map{height:34vh;min-height:200px}
+#v-detail.editing .stats,#v-detail.editing #profwrap,#v-detail.editing #d-note,#v-detail.editing .topbar{display:none!important}
+#v-detail.editing #edit{margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .stat b{display:block;font-family:var(--display);font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
@@ -910,8 +915,9 @@ function editInit(){
   const r=current;editing={pts:r.pts.slice(),undo:[],a:0,b:r.pts.length-1};
   $("e-name").value=r.name;$("e-note").value=r.note||"";
   fillKindSelect(r.kind||"");
-  $("d-actions").hidden=true;$("edit").hidden=false;$("e-orig").hidden=!r.orig;editDraw(true);
-  $("edit").scrollIntoView({behavior:"smooth",block:"start"});
+  $("d-actions").hidden=true;$("edit").hidden=false;$("e-orig").hidden=!r.orig;
+  $("v-detail").classList.add("editing");window.scrollTo(0,0);
+  requestAnimationFrame(()=>{map.invalidateSize();editDraw(true)});
 }
 function fillKindSelect(v){const sel=$("e-kind");sel.textContent="";sel.append(new Option("Soort…",""));
   const ks=allKinds();if(v&&!ks.includes(v))ks.splice(ks.length-1,0,v);ks.forEach(k=>sel.append(new Option(kindLabel(k),k)));sel.append(new Option("+ Nieuwe soort…","__new"));sel.value=v;sel.dataset.prev=v}
@@ -973,7 +979,7 @@ $("e-rev").onclick=()=>editApply(editing.pts.slice().reverse().map(p=>[p[0],p[1]
 $("e-undo").onclick=()=>{if(!editing.undo.length)return;editing.pts=editing.undo.pop();editing.a=0;editing.b=editing.pts.length-1;editDraw(true)};
 $("e-orig").onclick=()=>{if(current.orig)editApply(current.orig.slice(),"Origineel teruggezet")};
 $("d-edit").onclick=editInit;
-function editClose(){editing=null;$("edit").hidden=true;$("d-actions").hidden=false;showStats(current);drawRoute(current.pts,true);drawProfile(current.pts)}
+function editClose(){editing=null;$("v-detail").classList.remove("editing");requestAnimationFrame(()=>{map.invalidateSize();drawRoute(current.pts,true)});$("edit").hidden=true;$("d-actions").hidden=false;showStats(current);drawRoute(current.pts,true);drawProfile(current.pts)}
 $("e-cancel").onclick=editClose;
 $("e-save").onclick=async()=>{
   const r=current,n=editing.pts.length;
