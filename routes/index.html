@@ -152,6 +152,9 @@ dialog ol li::marker{font-weight:700;color:var(--accent)}
 dialog ol .btns{margin-top:6px}
 .menu{display:flex;flex-direction:column;gap:8px}
 .menu button{appearance:none;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
+.menu a.menu-a{display:block;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:12px 14px;text-decoration:none}
+.menu a.menu-a b{display:block;font-weight:600}
+.menu a.menu-a span{display:block;color:var(--muted);font-size:.85rem}
 .menu button b{display:block;font-weight:600}
 .menu button span{display:block;color:var(--muted);font-size:.85rem}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
@@ -293,8 +296,9 @@ details.more .btns{justify-content:center;margin-top:6px}
 <!-- ===== Dialogen ===== -->
 <dialog id="add">
   <h3>Route toevoegen</h3>
-  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b> (zie Veelgestelde vragen), en kies hier <b>Route plakken</b>.</p>
+  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b>, en kies hier <b>Route plakken</b>. Nog geen ‘Naar Routebak’? <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener" style="color:var(--accent)">Installeer de opdracht</a> (iPhone, één tik).</p>
   <div class="menu">
+    <a class="menu-a" id="a-shortcut" href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener"><b>📲 Opdracht ‘Naar Routebak’ installeren</b><span>iPhone, eenmalig: daarna deel je bestanden uit WhatsApp met één tik naar de Routebak</span></a>
     <button type="button" id="a-surprise"><b>🎲 Verrassingsroute</b><span>Een rondje van jouw eigen paden, zo lang als je wilt</span></button>
     <button type="button" id="a-paste" class="primary"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
@@ -413,8 +417,8 @@ details.more .btns{justify-content:center;margin-top:6px}
     <details><summary>Hoe zet ik de Routebak op mijn beginscherm?</summary><div><b>iPhone:</b> open de link in Safari → tik op <b>Deel</b> → <b>Zet op beginscherm</b> → <b>Voeg toe</b>.<br><b>Android:</b> open de link in Chrome → <b>⋮</b> → <b>App installeren</b>.<br>Dan opent hij als een gewone app en werkt hij ook zonder internet.</div></details>
     <details><summary>Waar staan mijn routes? Kan ik ze kwijtraken?</summary><div>Je routes staan alleen op je eigen telefoon, in de opslag van je browser. Wis je de websitegegevens van Safari of Chrome, of verwijder je de app, dan zijn ze weg. Maak daarom af en toe een back-up: <b>••• → Back-up maken</b>. Op een nieuwe telefoon zet je die terug met <b>Back-up terugzetten</b>.</div></details>
     <details><summary>Hoe zet ik een Wahoo- of Garmin-bestand om naar GPX?</summary><div>Kies <b>+ → Bestand kiezen</b> en selecteer het .fit- of .tcx-bestand. De app vraagt of hij het moet omzetten; tik op <b>Ja, omzetten</b>. Daarna kun je de GPX bekijken, bewerken en doorsturen.</div></details>
-    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>Makkelijkst:</b> tik in WhatsApp op het bestand → <b>Deel</b> → <b>Kopieer</b>. Kies in de Routebak <b>+ → Route plakken</b> en tik op <b>Plakken</b> (of houd je vinger in het vak en kies Plak).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
-    <details><summary>iPhone: plakken van een FIT-bestand lukt niet</summary><div>De iPhone geeft een gekopieerd FIT-bestand niet door aan web apps (een GPX-bestand soms wel). Maak daarom één keer een opdracht in de app <b>Opdrachten</b>:<br>
+    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>iPhone:</b> installeer eenmalig de <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener">opdracht ‘Naar Routebak’</a> (één tik, <b>Voeg opdracht toe</b>). Daarna: tik in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>. Een GPX-bestand kan ook met <b>Kopieer</b>. Kies in de Routebak <b>+ → Route plakken</b> en tik op <b>Plakken</b> (of houd je vinger in het vak en kies Plak).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
+    <details><summary>iPhone: plakken van een FIT-bestand lukt niet</summary><div><b>Makkelijkst:</b> installeer de kant-en-klare opdracht met één tik: <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener"><b>Opdracht ‘Naar Routebak’ installeren</b></a> en kies <b>Voeg opdracht toe</b>. Daarna: in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>, en in de Routebak <b>+ → Route plakken</b>.<br><br><i>Liever zelf maken?</i> De iPhone geeft een gekopieerd FIT-bestand niet door aan web apps (een GPX-bestand soms wel). Maak daarom één keer een opdracht in de app <b>Opdrachten</b>:<br>
     1. Open <b>Opdrachten</b> → <b>+</b>. Noem hem <b>Naar Routebak</b>.<br>
     2. Tik op <b>ⓘ</b> (onderin) en zet <b>Toon in deelpaneel</b> aan. Kies bij invoer alleen <b>Bestanden</b>.<br>
     3. Voeg de actie <b>Codeer met Base64</b> toe (zoek op “base64”). Invoer: <b>Opdrachtinvoer</b>. Tik op het pijltje en zet <b>Regeleinden</b> op <b>Geen</b>.<br>
@@ -1572,7 +1576,7 @@ $("videodlg").addEventListener("close",()=>{try{$("video").pause()}catch{}});
 const APPURL="https://samvijverberg-sudo.github.io/kaartenbak/routes/";
 $("m-invite").onclick=async()=>{
   $("menu").close();
-  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Via GPX openen / delen naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL;
+  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Via GPX openen / delen naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL+"\n\niPhone: installeer ook de opdracht ‘Naar Routebak’ (één tik), dan deel je routes uit WhatsApp zo naar de app:\nhttps://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6";
   try{if(navigator.share){await navigator.share({title:"Routebak",text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Uitnodiging gekopieerd. Plak hem in WhatsApp.",3500)}catch{prompt("Kopieer deze uitnodiging:",text)}
 };
