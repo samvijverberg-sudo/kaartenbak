@@ -241,6 +241,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   </div>
   <div class="btns" id="d-sharedactions" hidden>
     <button class="btn" type="button" id="d-keep">Opslaan in mijn Routebak</button>
+    <button hidden class="btn ghost" type="button" id="d-again">🎲 Andere verrassing</button>
     <button hidden class="btn ghost" type="button" id="d-device2">Naar Wahoo of Garmin</button>
     <button class="btn ghost" type="button" id="d-gpx2">GPX openen / delen</button>
   </div>
@@ -294,6 +295,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <h3>Route toevoegen</h3>
   <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b> (zie Veelgestelde vragen), en kies hier <b>Route plakken</b>.</p>
   <div class="menu">
+    <button type="button" id="a-surprise"><b>🎲 Verrassingsroute</b><span>Een rondje van jouw eigen paden, zo lang als je wilt</span></button>
     <button type="button" id="a-paste" class="primary"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
@@ -432,6 +434,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
     <details><summary>Hoe teken ik een stuk anders (of een extra lusje)?</summary><div>Open de route → <b>Bewerken</b> → <b>✏️ Stuk anders tekenen</b>. De kaart wordt groot. Teken met <b>één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Het stuk ertussen (grijs gestippeld) wordt vervangen door jouw rode lijn. Begin en eindig je op dezelfde plek, dan wordt het een extra lusje. Losse tikken zetten punten; met <b>twee vingers</b> verschuif en zoom je de kaart. Tik op <b>Klaar</b> en daarna op <b>Opslaan</b>. De lijn volgt nooit vanzelf een pad.<br><b>Iets weghalen?</b> Kies bovenin de balk <b>🧽 Gum</b>, tik op de route waar het stuk begint en waar het eindigt, en tik op <b>Klaar</b>.</div></details>
     <details><summary>Te veel weggehaald, of ander begin- of eindpunt?</summary><div>Open de route → <b>Bewerken</b> → <b>📍 Beginpunt kiezen</b> (of Eindpunt) en tik op de kaart: <b>op de route</b> = daar afknippen; <b>op het grijze stippelstuk</b> (het origineel) = dat weggehaalde stuk terugzetten tot daar; <b>ergens anders</b> = nieuw beginpunt met een rechte lijn erheen. Tik op <b>Klaar</b> en <b>Opslaan</b>. Alles kwijt? <b>Origineel terugzetten</b> haalt de route terug zoals je hem binnenhaalde.</div></details>
+    <details><summary>Hoe werkt de verrassingsroute?</summary><div>Kies <b>+ → 🎲 Verrassingsroute</b>, stel het aantal km in en tik op <b>Verras me</b>. De Routebak legt al je routes over elkaar, zoekt de plekken waar ze elkaar raken en knoopt stukken aan elkaar tot een rondje vanaf je locatie. Stukken uit MTB- en gravelroutes krijgen voorrang. Hoe meer routes je hebt, hoe leuker de verrassing. Het rondje gaat alleen over paden die in je eigen routes zitten; of iets écht onverhard of toegankelijk is, weet de app niet. Bevalt hij? <b>Opslaan</b>. Anders: <b>Andere verrassing</b>.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
@@ -464,6 +467,17 @@ details.more .btns{justify-content:center;margin-top:6px}
   <h3>Route erachter plakken</h3>
   <p>Kies de route die je achter deze route wilt plakken. De app draait hem zelf om als hij dan beter aansluit. Daarna kun je het geheel nog inkorten met de schuifjes.</p>
   <ul class="list" id="merge-list"></ul>
+</dialog>
+
+<dialog id="surprise">
+  <h3>🎲 Verrassingsroute</h3>
+  <p>De Routebak knoopt stukken van al je routes aan elkaar tot een rondje. MTB- en gravelstukken krijgen voorrang.</p>
+  <label style="display:block;font-weight:600;margin-bottom:4px">Afstand: <span id="sr-kmv">35</span> km</label>
+  <input type="range" id="sr-km" min="10" max="120" step="5" value="35" style="padding:0;border:0;background:none;accent-color:var(--route);margin-bottom:12px">
+  <label style="display:block;font-weight:600;margin-bottom:4px">Start</label>
+  <select id="sr-start" style="margin-bottom:12px"><option value="gps">Waar ik nu ben</option><option value="last">Begin van mijn nieuwste route</option></select>
+  <div class="status" id="sr-status"></div>
+  <div class="btns"><button class="btn" type="button" id="sr-go">Verras me</button></div>
 </dialog>
 
 <dialog id="menu">
@@ -905,7 +919,7 @@ function showStats(r){
 function showDetail(r,isShared){
   current=r;shared=isShared?r:null;
   $("v-list").hidden=true;$("v-detail").hidden=false;$("edit").hidden=true;
-  $("d-name").textContent=r.name;$("d-sharedbanner").hidden=!isShared;$("s-kindtile").classList.toggle("pick",!isShared);
+  $("d-name").textContent=r.name;$("d-sharedbanner").hidden=!isShared;$("d-sharedbanner").textContent=r.surprise?"Verrassingsroute van jouw eigen paden. Bevalt hij? Sla hem op, of vraag een andere.":"Deze route is met je gedeeld. Bekijk hem, zet hem op je Wahoo of Garmin, of sla hem op in je eigen Routebak.";$("d-again").hidden=!r.surprise;$("s-kindtile").classList.toggle("pick",!isShared);
   $("d-actions").hidden=!!isShared;$("d-sharedactions").hidden=!isShared;$("d-share").hidden=!!isShared;
   const note=$("d-note");note.textContent="";
   if(r.note)note.append(r.note);
@@ -929,7 +943,7 @@ $("back").onclick=()=>{if(cameFromList){cameFromList=false;history.back()}else{h
 $("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast(IOS?"Tik op het deel-icoon en kies ELEMNT, Garmin Connect of WhatsApp":"GPX gedownload",5000)};
 $("d-del").onclick=async()=>{if(!await ask("Route wissen?",`"${current.name}" wordt van dit toestel gewist.`,"Wissen"))return;
   await dbDel(current.id);routes=routes.filter(r=>r!==current);toast("Gewist");$("back").onclick()};
-$("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
+$("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;delete r.surprise;await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
 
 /* ---------- Bewerken ---------- */
 let editing=null;
@@ -1209,6 +1223,75 @@ function openKindPicker(){
   $("kinddlg").showModal();
 }
 $("s-kindtile").onclick=openKindPicker;$("s-kindtile").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openKindPicker()}};
+
+/* ---------- Verrassingsroute: netwerk van eigen routes ---------- */
+const SR_CELL=25; // meters
+function buildNet(){
+  const nodes=new Map(),adj=new Map();let lat0=null;
+  const key=(la,lo)=>{const ky=Math.round(la*110540/SR_CELL),kx=Math.round(lo*111320*Math.cos(lat0*RAD)/SR_CELL);return ky+","+kx};
+  const W={mtb:.55,gravel:.7,race:1.25,run:1.1,walk:1.1};
+  for(const r of routes){if(!r.pts||r.pts.length<2)continue;if(lat0==null)lat0=r.pts[0][0];
+    const w=W[r.kind]||1;let prev=null;
+    // dichte punten opvullen zodat lange rechte stukken ook knooppunten krijgen
+    const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/SR_CELL);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
+    for(const p of dense){let k=key(p[0],p[1]);let n=nodes.get(k);
+      if(!n){const[ky,kx]=k.split(",").map(Number);let bd=SR_CELL;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const m=nodes.get((ky+dy)+","+(kx+dx));if(m){const d=hav([m.la/m.c,m.lo/m.c],p);if(d<bd){bd=d;n=m}}}if(n)k=n.k}
+      if(!n){n={k,la:0,lo:0,c:0};nodes.set(k,n);adj.set(k,new Map())}n.la+=p[0];n.lo+=p[1];n.c++;
+      if(prev&&prev!==k){const a=adj.get(prev),b=adj.get(k);const e=a.get(k);if(!e||e.w>w){a.set(k,{w});b.set(prev,{w})}}prev=k}}
+  for(const n of nodes.values()){n.la/=n.c;n.lo/=n.c}
+  for(const [k,m] of adj)for(const [k2,e] of m)e.d=hav([nodes.get(k).la,nodes.get(k).lo],[nodes.get(k2).la,nodes.get(k2).lo]);
+  return{nodes,adj};
+}
+function dijkstra(net,src,dst,usedPen){
+  const dist=new Map([[src,0]]),prev=new Map(),done=new Set();const q=[[0,src]];
+  while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[bi][0])bi=i;const[d,u]=q.splice(bi,1)[0];if(done.has(u))continue;done.add(u);if(u===dst)break;
+    for(const[v,e]of net.adj.get(u)){const c=e.d*e.w*(usedPen.has(u<v?u+"|"+v:v+"|"+u)?6:1);const nd=d+c;if(nd<(dist.get(v)??Infinity)){dist.set(v,nd);prev.set(v,u);q.push([nd,v])}}
+    if(q.length>6000)q.sort((a,b)=>a[0]-b[0]).splice(3000)}
+  if(!dist.has(dst))return null;const path=[dst];let u=dst;while(u!==src){u=prev.get(u);path.push(u)}return path.reverse();
+}
+function makeLoop(net,start,target){
+  let best=null;
+  for(let attempt=0;attempt<40;attempt++){
+    const used=new Set(),path=[start];let len=0,cur=start,prev=null;const half=target*(0.42+Math.random()*0.16);
+    // willekeurige wandeling weg van de start
+    for(let steps=0;steps<20000&&len<half;steps++){
+      const opts=[...net.adj.get(cur)].filter(([v])=>v!==prev);if(!opts.length)break;
+      let tot=0;const sc=opts.map(([v,e])=>{const ek=cur<v?cur+"|"+v:v+"|"+cur;const s=(used.has(ek)?0.05:1)/e.w;tot+=s;return s});
+      let r=Math.random()*tot,i=0;while(r>sc[i]){r-=sc[i];i++}
+      const[v,e]=opts[Math.min(i,opts.length-1)];used.add(cur<v?cur+"|"+v:v+"|"+cur);len+=e.d;prev=cur;cur=v;path.push(v)}
+    const back=dijkstra(net,cur,start,used);if(!back)continue;
+    let blen=0;for(let i=1;i<back.length;i++)blen+=net.adj.get(back[i-1]).get(back[i]).d;
+    const full=path.concat(back.slice(1)),L2=len+blen;
+    let reuse=0;const seen=new Set();for(let i=1;i<full.length;i++){const a=full[i-1],b=full[i],ek=a<b?a+"|"+b:b+"|"+a;if(seen.has(ek))reuse+=net.adj.get(a).get(b).d;seen.add(ek)}
+    const score=Math.abs(L2-target)/target+reuse/target*1.5;
+    if(!best||score<best.score)best={full,len:L2,score,reuse};
+    if(score<0.12)break;
+  }
+  return best;
+}
+function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("geen locatie"));navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),e=>rej(e),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})}
+let lastSurprise=null;
+async function surpriseGo(){
+  const st=$("sr-status");st.classList.remove("err");
+  if(routes.length<2){st.classList.add("err");st.textContent="Je hebt minstens een paar routes nodig. Hoe meer routes, hoe leuker de verrassing.";return}
+  const target=+$("sr-km").value*1000;st.textContent="Zoeken…";await new Promise(r=>setTimeout(r,30));
+  let from;
+  if($("sr-start").value==="gps"){try{from=await getPos()}catch{st.classList.add("err");st.textContent="Je locatie is niet beschikbaar. Kies ‘Begin van mijn nieuwste route’, of sta locatie toe.";return}}
+  else{const r=[...routes].sort((a,b)=>b.createdAt-a.createdAt)[0];from=[r.pts[0][0],r.pts[0][1]]}
+  const net=buildNet();let sk=null,sd=Infinity;for(const n of net.nodes.values()){const d=hav(from,[n.la,n.lo]);if(d<sd&&net.adj.get(n.k).size){sd=d;sk=n.k}}
+  if(!sk||sd>3000){st.classList.add("err");st.textContent="Er ligt geen route van je binnen 3 km van je startpunt.";return}
+  const res=makeLoop(net,sk,target);
+  if(!res||res.len<target*0.4){st.classList.add("err");st.textContent="Ik kon hier geen rondje van die lengte maken. Probeer een kortere afstand.";return}
+  const pts=res.full.map(k=>{const n=net.nodes.get(k);return[n.la,n.lo,null,null]});
+  // hoogte overnemen van dichtstbijzijnde routepunt
+  lastSurprise={target:$("sr-km").value,start:$("sr-start").value};
+  const r={id:"verrassing",name:`Verrassing ${nf0.format(res.len/1000)} km`,kind:"",note:[sd>200?`Start ${nf0.format(sd)} m van je locatie.`:"",res.len<target*0.85?`Korter dan gevraagd (${nf0.format(target/1000)} km): met je routes hier lukte niet meer zonder veel dubbel te rijden.`:"",res.reuse>500?`Bevat ${nf0.format(res.reuse/1000*10)/10} km dubbel gereden stuk.`:""].filter(Boolean).join(" "),format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:true};
+  st.textContent="";$("surprise").close();cameFromList=false;showDetail(r,true);
+}
+$("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";$("surprise").showModal()};
+$("sr-km").oninput=e=>$("sr-kmv").textContent=e.target.value;
+$("sr-go").onclick=surpriseGo;
+$("d-again").onclick=()=>{$("surprise").showModal();surpriseGo()};
 
 /* ---------- Naar Wahoo of Garmin ---------- */
 const UA=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),ANDROID=/Android/.test(UA);
