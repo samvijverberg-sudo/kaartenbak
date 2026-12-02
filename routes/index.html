@@ -1026,6 +1026,13 @@ function pickPlan(){
     const k=atStart?nearestIdx(O,P[0][0],P[0][1]):nearestIdx(O,P[P.length-1][0],P[P.length-1][1]);
     if(k.m<=40){if(atStart&&on.i<k.i)return{kind:"back",pts:O.slice(on.i,k.i).concat(P)};if(!atStart&&on.i>k.i)return{kind:"back",pts:P.concat(O.slice(k.i+1,on.i+1))}}}}
   const ref=atStart?P[0]:P[P.length-1];const q=[T[0],T[1],ref[2],null];
+  // eerst proberen over je eigen gereden routes
+  if(!draw.net)draw.net=buildNet();const net=draw.net;
+  const nn=pt=>{let k=null,d=Infinity;for(const n of net.nodes.values()){const x=hav(pt,[n.la,n.lo]);if(x<d){d=x;k=n.k}}return[k,d]};
+  const[ka,da]=nn(T),[kb,db]=nn(ref);
+  if(ka&&kb&&da<=300&&db<=300&&ka!==kb){const path=dijkstra(net,ka,kb,new Set());if(path&&path.length>1){
+    const via=path.map(k=>{const n=net.nodes.get(k);return[n.la,n.lo,ref[2],null]});let len=da+db;for(let i=1;i<via.length;i++)len+=hav(via[i-1],via[i]);
+    if(len<hav(ref,q)*4+500){const conn=[q].concat(via);return{kind:"net",pts:atStart?conn.concat(P):P.concat(conn.reverse()),gap:len,straight:da+db}}}}
   return{kind:"line",pts:atStart?[q].concat(P):P.concat([q]),gap:hav(ref,q)};
 }
 function pickPreview(){
@@ -1038,7 +1045,7 @@ function pickPreview(){
   L.circleMarker(ll(show[show.length-1]),{radius:8,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(layers);
   const w=draw.mode==="start"?"begin":"eind";
   $("draw-msg").innerHTML=!draw.tap?`<b>Tik op de kaart</b>${places().length?" of op een vaste plek hieronder":""}, waar de route moet ${w==="begin"?"beginnen":"eindigen"}. Op de route = daar afknippen; op het grijze stippelstuk (origineel) = dat stuk terugzetten; ergens anders = rechte lijn erheen.`:
-    !pl?"Dat is al het "+w+"punt. Tik ergens anders.":pl.kind==="cut"?`Route wordt ingekort; nieuw ${w}punt bij de ${w==="begin"?"groene":"rode"} stip. Tik op <b>Klaar</b>.`:pl.kind==="back"?`Het weggehaalde stuk komt terug tot waar je tikte. Tik op <b>Klaar</b>.`:`Nieuw ${w}punt met een rechte lijn van ${pl.gap<1000?nf0.format(pl.gap)+" m":km(pl.gap)}. Tik op <b>Klaar</b>, of gebruik Tekenen voor een mooiere aansluiting.`;
+    !pl?"Dat is al het "+w+"punt. Tik ergens anders.":pl.kind==="cut"?`Route wordt ingekort; nieuw ${w}punt bij de ${w==="begin"?"groene":"rode"} stip. Tik op <b>Klaar</b>.`:pl.kind==="back"?`Het weggehaalde stuk komt terug tot waar je tikte. Tik op <b>Klaar</b>.`:pl.kind==="net"?`Aansluiting <b>over je eigen routes</b> (${km(pl.gap)}). Tik op <b>Klaar</b>.`:`Geen aansluiting over je eigen routes gevonden; nu een <b>rechte lijn</b> van ${pl.gap<1000?nf0.format(pl.gap)+" m":km(pl.gap)}. Gebruik daarna <b>Tekenen</b> voor de echte weg.`;
   $("draw-undo").hidden=true;$("draw-done").disabled=!pl;
   const box=$("draw-places");const pls=places();box.hidden=!pls.length;box.textContent="";
   pls.forEach(pc=>{const b=document.createElement("button");b.type="button";b.className="btn ghost small";b.textContent="📍 "+pc.name;b.onclick=()=>{draw.tap=[pc.lat,pc.lng];try{map.panTo([pc.lat,pc.lng])}catch{}pickPreview()};box.append(b)});
