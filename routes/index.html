@@ -504,7 +504,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <label style="display:block;font-weight:600;margin-bottom:4px">Eind</label>
   <select id="sr-end" style="margin-bottom:12px"><option value="same">Zelfde als start (rondje)</option><option value="map">Kies op de kaart</option></select>
   <div class="btns" style="margin:-4px 0 12px"><button class="btn ghost small" type="button" id="sr-addplace">＋ Vaste plek toevoegen (bijv. Het Hof 🍻)</button></div>
-  <div id="sr-mapwrap" hidden style="margin-bottom:12px"><div class="status" id="sr-maphint" style="margin-bottom:6px"></div><div id="sr-map" style="height:240px;border-radius:12px;border:1px solid var(--line)"></div></div>
+  <div id="sr-mapwrap" hidden style="margin-bottom:12px"><div class="status" id="sr-maphint" style="margin-bottom:6px"></div><div class="btns" id="sr-savepl" hidden style="margin:0 0 8px"><button class="btn ghost small" type="button" id="sr-savestart">📍 Start bewaren als vaste plek</button><button class="btn ghost small" type="button" id="sr-saveend">📍 Eind bewaren als vaste plek</button></div><div id="sr-map" style="height:240px;border-radius:12px;border:1px solid var(--line)"></div></div>
   <div class="status" id="sr-status"></div>
   <div class="btns"><button class="btn" type="button" id="sr-go">Verras me</button></div>
 </dialog>
@@ -525,6 +525,12 @@ details.more .btns{justify-content:center;margin-top:6px}
   <div class="menu" id="ak-list"></div>
 </dialog>
 
+<dialog id="placesdlg">
+  <h3>📍 Vaste plekken</h3>
+  <p>Gebruik ze als start of eind bij de verrassingsroute en bij Bewerken. Een nieuwe plek voeg je toe bij de verrassingsroute (op de kaart tikken en bewaren).</p>
+  <ul class="list" id="pl-list"></ul>
+</dialog>
+
 <dialog id="menu">
   <h3>Routebak</h3>
   <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up. De Routebak is een hobbyproject en wordt nog regelmatig bijgewerkt.</p>
@@ -534,6 +540,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
+    <button type="button" id="m-places"><b>📍 Vaste plekken</b><span id="m-places-sub">Bijv. Het Hof, Werk, Thuis: hernoemen of wissen</span></button>
     <button type="button" id="m-sharesel"><b>📤 Routes delen</b><span>Kies welke routes je naar een vriend stuurt (één bestand)</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes. iPhone: kies Bewaar in Bestanden → iCloud Drive</span></button>
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg routes toe uit een back-upbestand</span></button>
@@ -1402,9 +1409,15 @@ function srDraw(){if(!srLayer)return;srLayer.clearLayers();const R=css("--route"
   routes.forEach(r=>{if(r.pts&&r.pts.length>1)L.polyline(r.pts.map(ll),{color:R,weight:2,opacity:.5}).addTo(srLayer)});
   if(srPick.start&&$("sr-start").value==="map")L.circleMarker(srPick.start,{radius:8,color:"#fff",weight:2,fillColor:"#2E9E5B",fillOpacity:1}).addTo(srLayer);
   if(srPick.end&&$("sr-end").value==="map")L.circleMarker(srPick.end,{radius:8,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(srLayer);
+  {const sm=$("sr-start").value==="map"&&srPick.start,em=$("sr-end").value==="map"&&srPick.end;$("sr-savepl").hidden=!(sm||em)||!!srAdding;$("sr-savestart").hidden=!sm;$("sr-saveend").hidden=!em}
   const sm=$("sr-start").value==="map",em=$("sr-end").value==="map";
   $("sr-maphint").innerHTML=srAdding?`Tik op de kaart waar <b>${srAdding.replace(/[<>&]/g,"")}</b> is. Zoom eerst in voor een precieze plek.`:sm&&em?(!srPick.start?"Tik je <b>start</b> (groen).":!srPick.end?"Tik nu je <b>eind</b> (rood).":"Start en eind gekozen. Opnieuw tikken = opnieuw kiezen."):sm?"Tik je <b>start</b> (groen) op de kaart.":"Tik je <b>eind</b> (rood) op de kaart.";}
 $("sr-start").onchange=srUpdateMap;$("sr-end").onchange=srUpdateMap;
+function srSavePick(which){const pt=srPick[which];if(!pt)return;const n=(prompt("Naam van deze plek (bijv. Werk, Thuis):",which==="start"?"Werk":"")||"").trim().slice(0,40);if(!n)return;
+  const a=places();a.push({name:n,lat:pt[0],lng:pt[1]});savePlaces(a);srFillPlaces();$("sr-"+which).value="place:"+(a.length-1);
+  try{const pref=JSON.parse(localStorage.getItem("routebak-srpref")||"{}");pref["sr-"+which]="place:"+(a.length-1);localStorage.setItem("routebak-srpref",JSON.stringify(pref))}catch{}
+  srUpdateMap();toast(`“${n}” bewaard als vaste plek`)}
+$("sr-savestart").onclick=()=>srSavePick("start");$("sr-saveend").onclick=()=>srSavePick("end");
 $("sr-addplace").onclick=()=>{const n=(prompt("Naam van de vaste plek:","Het Hof 🍻")||"").trim().slice(0,40);if(!n)return;srAdding=n;srUpdateMap()};
 // route van A naar B (niet rond)
 function makePath(net,start,end,target){
@@ -1454,6 +1467,16 @@ $("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";
 $("sr-km").oninput=e=>$("sr-kmv").textContent=e.target.value;
 $("sr-go").onclick=surpriseGo;
 $("d-again").onclick=()=>{$("surprise").showModal();surpriseGo()};
+
+/* ---------- Vaste plekken beheren ---------- */
+function renderPlaces(){const ul=$("pl-list");ul.textContent="";const a=places();
+  if(!a.length){const li=document.createElement("li");li.className="empty";li.textContent="Nog geen vaste plekken.";ul.append(li);return}
+  a.forEach((pc,i)=>{const li=document.createElement("li");li.className="item";li.style.cssText="grid-template-columns:1fr auto auto;cursor:default";
+    const t=document.createElement("div");t.className="t";t.textContent="📍 "+pc.name;
+    const rn=document.createElement("button");rn.type="button";rn.className="btn ghost small";rn.textContent="Hernoem";rn.onclick=()=>{const n=(prompt("Nieuwe naam:",pc.name)||"").trim().slice(0,40);if(!n)return;const b=places();b[i].name=n;savePlaces(b);renderPlaces()};
+    const del=document.createElement("button");del.type="button";del.className="btn danger small";del.textContent="Wis";del.onclick=async()=>{if(!await ask("Plek wissen?",`“${pc.name}” wordt gewist.`,"Wissen"))return;const b=places();b.splice(i,1);savePlaces(b);try{localStorage.removeItem("routebak-srpref")}catch{}renderPlaces()};
+    li.append(t,rn,del);ul.append(li)})}
+$("m-places").onclick=()=>{$("menu").close();renderPlaces();$("placesdlg").showModal()};
 
 /* ---------- Routes delen (selectie als één GPX) ---------- */
 function openShareSel(){
