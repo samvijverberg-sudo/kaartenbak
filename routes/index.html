@@ -193,6 +193,8 @@ details.more .btns{justify-content:center;margin-top:6px}
 #sapi-multibar{position:sticky;bottom:-20px;margin:10px -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex}
 #sapi-multibar .btn{flex:1}
 #sapi-list .item.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#ak-list button.guess{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#ak-list button.guess span{color:var(--accent);font-weight:600}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -504,9 +506,15 @@ details.more .btns{justify-content:center;margin-top:6px}
   <p>Vink aan wat je wilt sturen. Je vriend zet het bestand in zijn Routebak met <b>Route plakken</b> of <b>Bestand kiezen</b>; het werkt ook in andere apps die GPX lezen.</p>
   <div class="btns" style="margin-bottom:8px"><button class="btn ghost small" type="button" id="ss-all">Alles</button><button class="btn ghost small" type="button" id="ss-none">Niets</button></div>
   <ul class="list" id="ss-list" style="max-height:42vh;overflow:auto;margin-bottom:10px"></ul>
-  <label style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><input type="checkbox" id="ss-notime" checked style="width:auto">Tijden en datums weglaten (aanbevolen)</label>
-  <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px" id="ss-placeswrap"><input type="checkbox" id="ss-places" checked style="width:auto">Vaste plekken meesturen (<span id="ss-placenames"></span>)</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><input type="checkbox" id="ss-notime" checked style="width:auto"><span>Tijden en datums weglaten (aanbevolen)</span></label>
+  <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px" id="ss-placeswrap"><input type="checkbox" id="ss-places" checked style="width:auto"><span>Vaste plekken meesturen (<span id="ss-placenames"></span>)</span></label>
   <div class="btns"><button class="btn" type="button" id="ss-go">Delen</button></div>
+</dialog>
+
+<dialog id="askkind">
+  <h3>Wat voor activiteit?</h3>
+  <p id="ak-text"></p>
+  <div class="menu" id="ak-list"></div>
 </dialog>
 
 <dialog id="menu">
@@ -514,7 +522,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up. De Routebak is een hobbyproject en wordt nog regelmatig bijgewerkt.</p>
   <div class="menu">
     <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
-    <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 2,5 minuut zie je hoe alles werkt (met uitleg in gesproken Nederlands)</span></button>
+    <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 3 minuten zie je hoe alles werkt (met uitleg in gesproken Nederlands)</span></button>
     <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
@@ -740,6 +748,23 @@ function kindOfFile(p){
   if(p.format==="KML")return"een KML-bestand (Google Earth)";
   return"een "+p.format+"-bestand";
 }
+// Na importeren vragen welke soort (geraden soort staat al gemarkeerd)
+function askKind(guess,label,mixed){return new Promise(res=>{
+  const d=$("askkind"),box=$("ak-list");box.textContent="";$("ak-text").textContent=label;let done=false;
+  const fin=v=>{if(done)return;done=true;d.close();res(v)};
+  const add=(text,sub,v,cls,color)=>{const b=document.createElement("button");b.type="button";if(cls)b.className=cls;const t=document.createElement("b");t.textContent=text;b.append(t);if(sub){const sp=document.createElement("span");sp.textContent=sub;b.append(sp)}if(color)b.style.boxShadow=(cls?"inset 0 0 0 2px var(--accent),":"")+`inset 5px 0 0 ${color}`;b.onclick=()=>fin(v);box.append(b)};
+  const ks=allKinds();if(guess&&!ks.includes(guess))ks.unshift(guess);
+  ks.forEach(k=>add(kindLabel(k),k===guess?"Geraden uit het bestand":null,k,k===guess?"guess":"",kindColor(k)));
+  add("+ Nieuwe soort…","Bijv. E-bike, Schaatsen",{custom:true});
+  add(mixed?"Elke route houdt zijn eigen soort":"Later kiezen",null,undefined);
+  d.oncancel=()=>fin(undefined);d.onclose=()=>fin(undefined);d.showModal();
+}).then(async v=>{if(v&&v.custom){const n=cleanKind(prompt("Naam van de nieuwe soort:")||"");if(!n)return undefined;const hit=Object.keys(KINDS).find(k=>KINDS[k].toLowerCase()===n.toLowerCase());return hit||n}return v})}
+async function confirmKinds(list){
+  if(!list.length)return;const kinds=[...new Set(list.map(r=>r.kind||""))];const mixed=kinds.length>1;
+  const guess=mixed?"":kinds[0];const label=list.length===1?`“${list[0].name}”`:`${list.length} routes${mixed?" (met verschillende soorten)":""}`;
+  const k=await askKind(guess,label,mixed);if(k===undefined)return;
+  for(const r of list){if(r.kind!==k){r.kind=k;delete r._s;try{await dbPut(r)}catch{}}}
+}
 async function importFiles(files){
   let parsed=[];
   for(const f of files){try{parsed.push({f,p:await parseFile(f)})}catch(e){toast(`${f.name}: ${e.message||"niet gelukt"}`,5000)}}
@@ -753,13 +778,13 @@ async function importFiles(files){
     if(!converted){parsed=parsed.filter(x=>x.p.format==="GPX");if(!parsed.length){toast("Niet omgezet");return}}
   }
   // bestanden met meerdere routes (Routes delen) uitsplitsen; vaste plekken overnemen
-  const expanded=[];let newPlaces=[];
+  const expanded=[];let newPlaces=[],multiTrk=false;
   for(const x of parsed){if(x.p.places&&x.p.places.length)newPlaces=newPlaces.concat(x.p.places);
-    if(x.p.tracks)x.p.tracks.forEach(t=>expanded.push({f:x.f,p:{name:t.name||x.p.name,pts:t.pts,format:"GPX",kind:t.kind||""}}));else expanded.push(x)}
+    if(x.p.tracks){multiTrk=true;x.p.tracks.forEach(t=>expanded.push({f:x.f,p:{name:t.name||x.p.name,pts:t.pts,format:"GPX",kind:t.kind||""}}))}else expanded.push(x)}
   parsed=expanded;
   if(newPlaces.length){const have=places();const add=newPlaces.filter(n=>!have.some(h=>h.name===n.name||hav([h.lat,h.lng],[n.lat,n.lng])<30));
     if(add.length&&await ask(`${add.length===1?"Vaste plek":"Vaste plekken"} overnemen?`,add.map(a=>a.name).join(", ")+" gebruiken als start of eind bij de verrassingsroute en Bewerken.","Overnemen")){savePlaces(have.concat(add))}}
-  if(parsed.length>1&&parsed.length===expanded.length&&!await ask(`${parsed.length} routes toevoegen?`,"Dit bestand bevat meerdere routes. Ze komen los in je Routebak.","Toevoegen"))return;
+  if(multiTrk&&parsed.length>1&&!await ask(`${parsed.length} routes toevoegen?`,"Dit bestand bevat meerdere routes. Ze komen los in je Routebak.","Toevoegen"))return;
   const added=[];
   for(const {p} of parsed){
     const r={id:uid(),name:p.name,kind:filter!=="all"&&filter!=="none"?filter:(p.kind||""),note:"",format:p.format,source:"",createdAt:Date.now(),pts:p.pts,orig:null};
@@ -767,6 +792,7 @@ async function importFiles(files){
     try{await dbPut(r);routes.push(r);added.push(r)}catch{toast("Opslaan lukte niet")}
   }
   if(!added.length)return;
+  await confirmKinds(added);
   if(added.length===1){cameFromList=true;go("#route="+added[0].id)}else renderList();
   if(converted&&added.length===1&&added[0].format!=="GPX"){
     const r=added[0];await new Promise(res=>setTimeout(res,700));
@@ -885,7 +911,7 @@ function renderList(){
   if(!routes.length){const li=document.createElement("li");li.className="empty";
     li.innerHTML="<div>Nog geen routes. Voeg een GPX-, FIT- of TCX-bestand toe, of plak een Strava-link.</div>";
     const b=document.createElement("button");b.className="btn";b.style.flex="0 0 auto";b.textContent="Route toevoegen";b.onclick=()=>$("add").showModal();
-    const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (2,5 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
+    const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (3 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
   if(!list.length){const li=document.createElement("li");li.className="empty";li.textContent="Geen routes gevonden.";ul.append(li);return}
   if(filter==="all"&&groups.length>1){
     for(const g of groups){const rs=list.filter(r=>(r.kind||"none")===g);if(!rs.length)continue;
@@ -988,7 +1014,7 @@ $("back").onclick=()=>{if(cameFromList){cameFromList=false;history.back()}else{h
 $("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast(IOS?"Tik op het deel-icoon en kies ELEMNT, Garmin Connect of WhatsApp":"GPX gedownload",5000)};
 $("d-del").onclick=async()=>{if(!await ask("Route wissen?",`"${current.name}" wordt van dit toestel gewist.`,"Wissen"))return;
   await dbDel(current.id);routes=routes.filter(r=>r!==current);toast("Gewist");$("back").onclick()};
-$("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;delete r.surprise;await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
+$("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;delete r.surprise;{const k=await askKind(r.kind||"",`“${r.name}”`);if(k!==undefined)r.kind=k}await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
 
 /* ---------- Bewerken ---------- */
 let editing=null;
@@ -1571,7 +1597,8 @@ $("sapi-addsel").onclick=async()=>{
   for(let i=0;i<items.length;i++){const x=items[i];btn.textContent=`Ophalen… ${i+1} van ${items.length}`;x.badge.textContent="…";
     try{await sFetchRoute(x.it,x.isRoute,x.id,x.src,x.kind);ok++;x.badge.textContent="✓ in Routebak";x.badge.dataset.have="1";x.el.classList.remove("sel")}
     catch(e){fail.push((x.it.name||"rit")+": "+corsHelp(e));x.badge.textContent="⚠︎";if(/te veel/i.test(e.message||""))break}}
-  sSel.clear();sMulti=false;sMultiUpdate();renderList();
+  const got=items.filter(x=>x.badge.dataset.have==="1").map(x=>routes.find(r=>r.source===x.src)).filter(Boolean);
+  sSel.clear();sMulti=false;sMultiUpdate();if(got.length){$("sapi").close();await confirmKinds(got);$("sapi").showModal()}renderList();
   toast(`${ok} ${ok===1?"rit":"ritten"} toegevoegd`+(fail.length?` · ${fail.length} niet gelukt`:""),5000);
   if(fail.length){const st=$("sapi-mstatus");st.classList.add("err");st.textContent="Niet gelukt: "+fail.slice(0,4).join("; ")+(fail.length>4?" …":"")}
 };
@@ -1587,7 +1614,7 @@ async function sImport(it,isRoute,id,src,kind,badge,el){
       const t0=Date.parse(it.start_date);pts=s.latlng.data.map((ll,i)=>[ll[0],ll[1],s.altitude?s.altitude.data[i]:null,s.time&&isFinite(t0)?t0+s.time.data[i]*1000:null])}
     pts=pts.filter(p=>p[0]!=null&&p[1]!=null);if(pts.length<2)throw new Error("Geen GPS-punten gevonden.");
     const r={id:uid(),name,kind,note:"",format:"GPX",source:src,createdAt:Date.now(),pts,orig:null};
-    await dbPut(r);routes.push(r);badge.textContent="✓ in Routebak";toast("Uit Strava gehaald en opgeslagen");
+    await dbPut(r);routes.push(r);badge.textContent="✓ in Routebak";$("sapi").close();await confirmKinds([r]);toast("Uit Strava gehaald en opgeslagen");
     $("sapi").close();cameFromList=true;go("#route="+r.id);
   }catch(e){badge.textContent="＋";toast(corsHelp(e),6000)}
 }
