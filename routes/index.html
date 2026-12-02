@@ -1344,20 +1344,35 @@ function dijkstra(net,src,dst,usedPen){
     if(q.length>6000)q.sort((a,b)=>a[0]-b[0]).splice(3000)}
   if(!dist.has(dst))return null;const path=[dst];let u=dst;while(u!==src){u=prev.get(u);path.push(u)}return path.reverse();
 }
+// Uitstapjes en heen-en-terug weghalen: komt de route binnen 2,5 km weer op een plek waar hij al was, knip dat stuk eruit
+function prunePath(net,full){
+  const out=[],at=new Map(),dist=[];
+  for(const k of full){
+    if(at.has(k)){const i=at.get(k),d=(dist.length?dist[dist.length-1]:0)-(dist[i]||0);
+      if(d<2500){for(let x=i+1;x<out.length;x++)at.delete(out[x]);out.length=i+1;dist.length=i+1;continue}}
+    const prev=out[out.length-1];const step=prev?(net.adj.get(prev).get(k)||{d:0}).d:0;
+    dist.push((dist.length?dist[dist.length-1]:0)+step);out.push(k);at.set(k,out.length-1);
+  }
+  // rechte sprong na knippen? alleen als buren verbonden; anders ongeknipt teruggeven
+  for(let i=1;i<out.length;i++)if(!net.adj.get(out[i-1]).has(out[i]))return{full,len:pathLen(net,full)};
+  return{full:out,len:dist[dist.length-1]||0};
+}
+function pathLen(net,f){let l=0;for(let i=1;i<f.length;i++){const e=net.adj.get(f[i-1]).get(f[i]);l+=e?e.d:0}return l}
+function walkScore(net,cur,v,e,used,seen){const ek=cur<v?cur+"|"+v:v+"|"+cur;let s=(used.has(ek)?0.05:1)/e.w;if(net.adj.get(v).size<=1)s*=0.03;if(seen.has(v))s*=0.15;return s}
 function makeLoop(net,start,target){
   let best=null;
   for(let attempt=0;attempt<40;attempt++){
-    const used=new Set(),path=[start];let len=0,cur=start,prev=null;const half=target*(0.42+Math.random()*0.16);
+    const used=new Set(),seen=new Set([start]),path=[start];let len=0,cur=start,prev=null;const half=target*(0.42+Math.random()*0.16)*(1+Math.min(attempt,25)*0.04);
     // willekeurige wandeling weg van de start
     for(let steps=0;steps<20000&&len<half;steps++){
       const opts=[...net.adj.get(cur)].filter(([v])=>v!==prev);if(!opts.length)break;
-      let tot=0;const sc=opts.map(([v,e])=>{const ek=cur<v?cur+"|"+v:v+"|"+cur;const s=(used.has(ek)?0.05:1)/e.w;tot+=s;return s});
+      let tot=0;const sc=opts.map(([v,e])=>{const s=walkScore(net,cur,v,e,used,seen);tot+=s;return s});
       let r=Math.random()*tot,i=0;while(r>sc[i]){r-=sc[i];i++}
-      const[v,e]=opts[Math.min(i,opts.length-1)];used.add(cur<v?cur+"|"+v:v+"|"+cur);len+=e.d;prev=cur;cur=v;path.push(v)}
+      const[v,e]=opts[Math.min(i,opts.length-1)];used.add(cur<v?cur+"|"+v:v+"|"+cur);len+=e.d;prev=cur;cur=v;seen.add(v);path.push(v)}
     const back=dijkstra(net,cur,start,used);if(!back)continue;
     let blen=0;for(let i=1;i<back.length;i++)blen+=net.adj.get(back[i-1]).get(back[i]).d;
-    const full=path.concat(back.slice(1)),L2=len+blen;
-    let reuse=0;const seen=new Set();for(let i=1;i<full.length;i++){const a=full[i-1],b=full[i],ek=a<b?a+"|"+b:b+"|"+a;if(seen.has(ek))reuse+=net.adj.get(a).get(b).d;seen.add(ek)}
+    const pr=prunePath(net,path.concat(back.slice(1))),full=pr.full,L2=pr.len;
+    let reuse=0;const seenE=new Set();for(let i=1;i<full.length;i++){const a=full[i-1],b=full[i],ek=a<b?a+"|"+b:b+"|"+a;if(seenE.has(ek))reuse+=net.adj.get(a).get(b).d;seenE.add(ek)}
     const score=Math.abs(L2-target)/target+reuse/target*1.5;
     if(!best||score<best.score)best={full,len:L2,score,reuse};
     if(score<0.12)break;
@@ -1395,13 +1410,13 @@ $("sr-addplace").onclick=()=>{const n=(prompt("Naam van de vaste plek:","Het Hof
 function makePath(net,start,end,target){
   let best=null;const E=net.nodes.get(end),EP=[E.la,E.lo];
   for(let attempt=0;attempt<40;attempt++){
-    const used=new Set(),path=[start];let len=0,cur=start,prev=null;
-    for(let steps=0;steps<20000;steps++){const n=net.nodes.get(cur);if(len+hav([n.la,n.lo],EP)*1.25>=target*(0.9+Math.random()*0.1))break;
+    const used=new Set(),seen=new Set([start]),path=[start];let len=0,cur=start,prev=null;
+    for(let steps=0;steps<20000;steps++){const n=net.nodes.get(cur);if(len+hav([n.la,n.lo],EP)*1.25>=target*(0.9+Math.random()*0.1)*(1+Math.min(attempt,25)*0.04))break;
       const opts=[...net.adj.get(cur)].filter(([v])=>v!==prev);if(!opts.length)break;
-      let tot=0;const sc=opts.map(([v,e])=>{const ek=cur<v?cur+"|"+v:v+"|"+cur;const s=(used.has(ek)?0.05:1)/e.w;tot+=s;return s});
-      let r=Math.random()*tot,i=0;while(r>sc[i]){r-=sc[i];i++}const[v,e]=opts[Math.min(i,opts.length-1)];used.add(cur<v?cur+"|"+v:v+"|"+cur);len+=e.d;prev=cur;cur=v;path.push(v)}
+      let tot=0;const sc=opts.map(([v,e])=>{const s=walkScore(net,cur,v,e,used,seen);tot+=s;return s});
+      let r=Math.random()*tot,i=0;while(r>sc[i]){r-=sc[i];i++}const[v,e]=opts[Math.min(i,opts.length-1)];used.add(cur<v?cur+"|"+v:v+"|"+cur);len+=e.d;prev=cur;cur=v;seen.add(v);path.push(v)}
     const back=dijkstra(net,cur,end,used);if(!back)continue;let blen=0;for(let i=1;i<back.length;i++)blen+=net.adj.get(back[i-1]).get(back[i]).d;
-    const full=path.concat(back.slice(1)),L2=len+blen;let reuse=0;const seen=new Set();for(let i=1;i<full.length;i++){const a=full[i-1],b=full[i],ek=a<b?a+"|"+b:b+"|"+a;if(seen.has(ek))reuse+=net.adj.get(a).get(b).d;seen.add(ek)}
+    const pr=prunePath(net,path.concat(back.slice(1))),full=pr.full,L2=pr.len;let reuse=0;const seenE=new Set();for(let i=1;i<full.length;i++){const a=full[i-1],b=full[i],ek=a<b?a+"|"+b:b+"|"+a;if(seenE.has(ek))reuse+=net.adj.get(a).get(b).d;seenE.add(ek)}
     const score=Math.abs(L2-target)/target+reuse/target*1.5;if(!best||score<best.score)best={full,len:L2,score,reuse};if(score<0.12)break}
   return best;
 }
