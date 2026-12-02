@@ -434,7 +434,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
     <details><summary>Hoe teken ik een stuk anders (of een extra lusje)?</summary><div>Open de route → <b>Bewerken</b> → <b>✏️ Stuk anders tekenen</b>. De kaart wordt groot. Teken met <b>één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Het stuk ertussen (grijs gestippeld) wordt vervangen door jouw rode lijn. Begin en eindig je op dezelfde plek, dan wordt het een extra lusje. Losse tikken zetten punten; met <b>twee vingers</b> verschuif en zoom je de kaart. Tik op <b>Klaar</b> en daarna op <b>Opslaan</b>. De lijn volgt nooit vanzelf een pad.<br><b>Iets weghalen?</b> Kies bovenin de balk <b>🧽 Gum</b>, tik op de route waar het stuk begint en waar het eindigt, en tik op <b>Klaar</b>.</div></details>
     <details><summary>Te veel weggehaald, of ander begin- of eindpunt?</summary><div>Open de route → <b>Bewerken</b> → <b>📍 Beginpunt kiezen</b> (of Eindpunt) en tik op de kaart: <b>op de route</b> = daar afknippen; <b>op het grijze stippelstuk</b> (het origineel) = dat weggehaalde stuk terugzetten tot daar; <b>ergens anders</b> = nieuw beginpunt met een rechte lijn erheen. Tik op <b>Klaar</b> en <b>Opslaan</b>. Alles kwijt? <b>Origineel terugzetten</b> haalt de route terug zoals je hem binnenhaalde.</div></details>
-    <details><summary>Hoe werkt de verrassingsroute?</summary><div>Kies <b>+ → 🎲 Verrassingsroute</b>, stel het aantal km in en tik op <b>Verras me</b>. De Routebak legt al je routes over elkaar, zoekt de plekken waar ze elkaar raken en knoopt stukken aan elkaar tot een rondje vanaf je locatie. Stukken uit MTB- en gravelroutes krijgen voorrang. Hoe meer routes je hebt, hoe leuker de verrassing. Het rondje gaat alleen over paden die in je eigen routes zitten; of iets écht onverhard of toegankelijk is, weet de app niet. Bevalt hij? <b>Opslaan</b>. Anders: <b>Andere verrassing</b>.</div></details>
+    <details><summary>Hoe werkt de verrassingsroute?</summary><div>Kies <b>+ → 🎲 Verrassingsroute</b>, stel het aantal km in en tik op <b>Verras me</b>. De Routebak legt al je routes over elkaar, zoekt de plekken waar ze elkaar raken en knoopt stukken aan elkaar tot een rondje vanaf je locatie. Stukken uit MTB- en gravelroutes krijgen voorrang; kies bij <b>Soort</b> bijvoorbeeld <b>MTB</b> om alleen je MTB-routes te gebruiken. Hoe meer routes je hebt, hoe leuker de verrassing. Het rondje gaat alleen over paden die in je eigen routes zitten; of iets écht onverhard of toegankelijk is, weet de app niet. Bevalt hij? <b>Opslaan</b>. Anders: <b>Andere verrassing</b>.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
@@ -474,6 +474,8 @@ details.more .btns{justify-content:center;margin-top:6px}
   <p>De Routebak knoopt stukken van al je routes aan elkaar tot een rondje. MTB- en gravelstukken krijgen voorrang.</p>
   <label style="display:block;font-weight:600;margin-bottom:4px">Afstand: <span id="sr-kmv">35</span> km</label>
   <input type="range" id="sr-km" min="10" max="120" step="5" value="35" style="padding:0;border:0;background:none;accent-color:var(--route);margin-bottom:12px">
+  <label style="display:block;font-weight:600;margin-bottom:4px">Soort</label>
+  <select id="sr-kind" style="margin-bottom:12px"></select>
   <label style="display:block;font-weight:600;margin-bottom:4px">Start</label>
   <select id="sr-start" style="margin-bottom:12px"><option value="gps">Waar ik nu ben</option><option value="last">Begin van mijn nieuwste route</option></select>
   <div class="status" id="sr-status"></div>
@@ -1226,11 +1228,11 @@ $("s-kindtile").onclick=openKindPicker;$("s-kindtile").onkeydown=e=>{if(e.key===
 
 /* ---------- Verrassingsroute: netwerk van eigen routes ---------- */
 const SR_CELL=25; // meters
-function buildNet(){
+function buildNet(only){
   const nodes=new Map(),adj=new Map();let lat0=null;
   const key=(la,lo)=>{const ky=Math.round(la*110540/SR_CELL),kx=Math.round(lo*111320*Math.cos(lat0*RAD)/SR_CELL);return ky+","+kx};
   const W={mtb:.55,gravel:.7,race:1.25,run:1.1,walk:1.1};
-  for(const r of routes){if(!r.pts||r.pts.length<2)continue;if(lat0==null)lat0=r.pts[0][0];
+  for(const r of routes){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(lat0==null)lat0=r.pts[0][0];
     const w=W[r.kind]||1;let prev=null;
     // dichte punten opvullen zodat lange rechte stukken ook knooppunten krijgen
     const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/SR_CELL);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
@@ -1274,21 +1276,26 @@ let lastSurprise=null;
 async function surpriseGo(){
   const st=$("sr-status");st.classList.remove("err");
   if(routes.length<2){st.classList.add("err");st.textContent="Je hebt minstens een paar routes nodig. Hoe meer routes, hoe leuker de verrassing.";return}
+  const only=$("sr-kind").value;const pool=only?routes.filter(r=>r.kind===only):routes;
+  if(pool.length<2){st.classList.add("err");st.textContent=`Je hebt maar ${pool.length} ${kindLabel(only)}-route. Kies ‘Alles’ of voeg er meer toe.`;return}
   const target=+$("sr-km").value*1000;st.textContent="Zoeken…";await new Promise(r=>setTimeout(r,30));
   let from;
   if($("sr-start").value==="gps"){try{from=await getPos()}catch{st.classList.add("err");st.textContent="Je locatie is niet beschikbaar. Kies ‘Begin van mijn nieuwste route’, of sta locatie toe.";return}}
-  else{const r=[...routes].sort((a,b)=>b.createdAt-a.createdAt)[0];from=[r.pts[0][0],r.pts[0][1]]}
-  const net=buildNet();let sk=null,sd=Infinity;for(const n of net.nodes.values()){const d=hav(from,[n.la,n.lo]);if(d<sd&&net.adj.get(n.k).size){sd=d;sk=n.k}}
-  if(!sk||sd>3000){st.classList.add("err");st.textContent="Er ligt geen route van je binnen 3 km van je startpunt.";return}
+  else{const r=[...pool].sort((a,b)=>b.createdAt-a.createdAt)[0];from=[r.pts[0][0],r.pts[0][1]]}
+  const net=buildNet(only);let sk=null,sd=Infinity;for(const n of net.nodes.values()){const d=hav(from,[n.la,n.lo]);if(d<sd&&net.adj.get(n.k).size){sd=d;sk=n.k}}
+  if(!sk||sd>3000){st.classList.add("err");st.textContent=only?`Er ligt geen ${kindLabel(only)}-route binnen 3 km van je startpunt. Kies ‘Alles’, of start bij je nieuwste route.`:"Er ligt geen route van je binnen 3 km van je startpunt.";return}
   const res=makeLoop(net,sk,target);
   if(!res||res.len<target*0.4){st.classList.add("err");st.textContent="Ik kon hier geen rondje van die lengte maken. Probeer een kortere afstand.";return}
   const pts=res.full.map(k=>{const n=net.nodes.get(k);return[n.la,n.lo,null,null]});
   // hoogte overnemen van dichtstbijzijnde routepunt
   lastSurprise={target:$("sr-km").value,start:$("sr-start").value};
-  const r={id:"verrassing",name:`Verrassing ${nf0.format(res.len/1000)} km`,kind:"",note:[sd>200?`Start ${nf0.format(sd)} m van je locatie.`:"",res.len<target*0.85?`Korter dan gevraagd (${nf0.format(target/1000)} km): met je routes hier lukte niet meer zonder veel dubbel te rijden.`:"",res.reuse>500?`Bevat ${nf0.format(res.reuse/1000*10)/10} km dubbel gereden stuk.`:""].filter(Boolean).join(" "),format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:true};
+  const r={id:"verrassing",name:`Verrassing${only?" "+kindLabel(only):""} ${nf0.format(res.len/1000)} km`,kind:only||"",note:[sd>200?`Start ${nf0.format(sd)} m van je locatie.`:"",res.len<target*0.85?`Korter dan gevraagd (${nf0.format(target/1000)} km): met je routes hier lukte niet meer zonder veel dubbel te rijden.`:"",res.reuse>500?`Bevat ${nf0.format(res.reuse/1000*10)/10} km dubbel gereden stuk.`:""].filter(Boolean).join(" "),format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:true};
   st.textContent="";$("surprise").close();cameFromList=false;showDetail(r,true);
 }
-$("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";$("surprise").showModal()};
+$("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";
+  const sel=$("sr-kind"),prev=sel.value;sel.textContent="";sel.append(new Option("Alles (MTB en gravel voorrang)",""));
+  const cnt={};routes.forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>cnt[k]).forEach(k=>sel.append(new Option(`${kindLabel(k)} (${cnt[k]})`,k)));
+  sel.value=[...sel.options].some(o=>o.value===prev)?prev:"";$("surprise").showModal()};
 $("sr-km").oninput=e=>$("sr-kmv").textContent=e.target.value;
 $("sr-go").onclick=surpriseGo;
 $("d-again").onclick=()=>{$("surprise").showModal();surpriseGo()};
