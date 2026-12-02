@@ -110,6 +110,10 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 #v-detail.editing #map{height:34vh;min-height:200px}
 #v-detail.editing .stats,#v-detail.editing #profwrap,#v-detail.editing #d-note,#v-detail.editing .topbar{display:none!important}
 #v-detail.editing #edit{margin-top:4px}
+#drawbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--card);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
+#draw-msg{font-size:.92rem}
+#v-detail.drawing #map{height:62vh}
+#v-detail.drawing #edit{opacity:.35;pointer-events:none}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .stat b{display:block;font-family:var(--display);font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
@@ -227,15 +231,15 @@ details.more .btns{justify-content:center;margin-top:6px}
 
   <div class="btns" id="d-actions">
     <button class="btn" type="button" id="d-share2">Delen</button>
-    <button class="btn ghost" type="button" id="d-device">Naar Wahoo of Garmin</button>
+    <button hidden class="btn ghost" type="button" id="d-device">Naar Wahoo of Garmin</button>
     <button class="btn ghost" type="button" id="d-edit">Bewerken</button>
-    <button class="btn ghost" type="button" id="d-gpx">GPX downloaden</button>
+    <button class="btn ghost" type="button" id="d-gpx">GPX openen / delen</button>
     <button class="btn danger" type="button" id="d-del">Wissen</button>
   </div>
   <div class="btns" id="d-sharedactions" hidden>
     <button class="btn" type="button" id="d-keep">Opslaan in mijn Routebak</button>
-    <button class="btn ghost" type="button" id="d-device2">Naar Wahoo of Garmin</button>
-    <button class="btn ghost" type="button" id="d-gpx2">GPX downloaden</button>
+    <button hidden class="btn ghost" type="button" id="d-device2">Naar Wahoo of Garmin</button>
+    <button class="btn ghost" type="button" id="d-gpx2">GPX openen / delen</button>
   </div>
 
   <!-- Bewerken -->
@@ -260,6 +264,9 @@ details.more .btns{justify-content:center;margin-top:6px}
     <div class="btns">
       <button class="btn ghost small" type="button" id="e-spikes">GPS-uitschieters weghalen</button>
       <button class="btn ghost small" type="button" id="e-rev">Richting omdraaien</button>
+    </div>
+    <div class="btns">
+      <button class="btn ghost small" type="button" id="e-detour">✏️ Stuk omleiden (zelf tekenen)</button>
     </div>
     <div class="btns">
       <button class="btn ghost small" type="button" id="e-merge">＋ Andere route erachter plakken</button>
@@ -415,9 +422,10 @@ details.more .btns{justify-content:center;margin-top:6px}
     Deel je Client Secret en koppelcode met niemand.</div></details>
     <details><summary>Ik kom bij Strava steeds in het verkeerde account</summary><div>De app op je beginscherm heeft een eigen Strava-inlog, los van Safari. Verbind daarom in <b>Safari</b> (controleer op strava.com dat je je eigen ritten ziet), tik op <b>Koppelcode kopiëren</b> en plak hem in de app op je beginscherm via <b>Verkeerd account? Koppelcode plakken</b>.</div></details>
     <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
+    <details><summary>Hoe leid ik een stuk om?</summary><div>Open de route → <b>Bewerken</b>. Kies met de schuifjes het stuk dat je wilt vervangen (groen = begin, rood = eind). Tik op <b>Stuk omleiden</b> en tik op de kaart punt voor punt de nieuwe weg, van groen naar rood. Tik op <b>Klaar</b> en daarna op <b>Opslaan</b>. De lijn volgt nooit vanzelf een pad: hij gaat precies langs jouw punten, ook door een weiland.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
-    <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>Naar Wahoo of Garmin</b>. Kies je merk en volg de drie stappen: de app stuurt het GPX-bestand naar de ELEMNT- of Garmin Connect-app.</div></details>
+    <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
     <details><summary>Moet mijn vriend de app hebben om een gedeelde route te zien?</summary><div>Nee. Deel als <b>Link met kaart</b>: je vriend ziet de route direct in de browser en kan hem opslaan, als GPX downloaden of naar Wahoo of Garmin sturen.</div></details>
     <details><summary>Waarom zie ik geen kaart onder mijn route?</summary><div>De kaart wordt van internet geladen. Zonder verbinding zie je wel de route, afstand en het hoogteprofiel, maar geen straten. Rechtsboven op de kaart kies je tussen gewone kaart, fietskaart met paden en hoogtelijnen.</div></details>
     <details><summary>Kloppen afstand en hoogtemeters?</summary><div>Ze worden berekend uit de GPS-punten en kunnen een paar procent afwijken van Strava, Garmin of Wahoo; die gebruiken soms andere hoogtegegevens of filters.</div></details>
@@ -489,6 +497,10 @@ details.more .btns{justify-content:center;margin-top:6px}
   <div class="btns"><button class="btn ghost" type="button" id="c-no">Nee</button><button class="btn" type="button" id="c-yes">Ja</button></div>
 </dialog>
 
+<div id="drawbar" hidden>
+  <div id="draw-msg">Tik op de kaart de nieuwe weg, van de <b style="color:#2E9E5B">groene</b> naar de <b style="color:#E74C3C">rode</b> stip.</div>
+  <div class="btns"><button class="btn ghost small" type="button" id="draw-undo">Laatste punt weg</button><button class="btn ghost small" type="button" id="draw-cancel">Stoppen</button><button class="btn small" type="button" id="draw-done">Klaar</button></div>
+</div>
 <div class="toast" id="toast" hidden></div>
 <div class="drop" id="drop" hidden>Laat los om toe te voegen</div>
 
@@ -904,7 +916,7 @@ function router(){
 addEventListener("hashchange",router);
 $("back").onclick=()=>{if(cameFromList){cameFromList=false;history.back()}else{history.replaceState(null,"",location.pathname);router()}};
 
-$("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast("GPX gedownload")};
+$("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast(IOS?"Tik op het deel-icoon en kies ELEMNT, Garmin Connect of WhatsApp":"GPX gedownload",5000)};
 $("d-del").onclick=async()=>{if(!await ask("Route wissen?",`"${current.name}" wordt van dit toestel gewist.`,"Wissen"))return;
   await dbDel(current.id);routes=routes.filter(r=>r!==current);toast("Gewist");$("back").onclick()};
 $("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
@@ -945,7 +957,44 @@ function rangeDrag(el){
 rangeDrag($("e-a"));rangeDrag($("e-b"));
 $("e-a").oninput=e=>{editing.a=+e.target.value;if(editing.a>editing.b)editing.b=editing.a;editDraw(false)};
 $("e-b").oninput=e=>{editing.b=+e.target.value;if(editing.b<editing.a)editing.a=editing.b;editDraw(false)};
+// Stuk omleiden: zelf een nieuwe weg tekenen tussen begin en eind van het gekozen stuk
+let draw=null;
+function drawPreview(){
+  const e=editing,P=e.pts;layers.clearLayers();hoverMk=null;
+  const R=css("--route");
+  if(e.a>0)L.polyline(P.slice(0,e.a+1).map(ll),{color:R,weight:5}).addTo(layers);
+  if(e.b<P.length-1)L.polyline(P.slice(e.b).map(ll),{color:R,weight:5}).addTo(layers);
+  L.polyline(P.slice(e.a,e.b+1).map(ll),{color:css("--rest"),weight:4,opacity:.6,dashArray:"6 6"}).addTo(layers);
+  L.circleMarker(ll(P[e.a]),{radius:8,color:"#fff",weight:2,fillColor:"#2E9E5B",fillOpacity:1}).addTo(layers);
+  L.circleMarker(ll(P[e.b]),{radius:8,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(layers);
+  const line=[ll(P[e.a]),...draw.pts.map(q=>[q[0],q[1]]),ll(P[e.b])];
+  L.polyline(line,{color:"#E74C3C",weight:5,opacity:.95}).addTo(layers);
+  draw.pts.forEach(q=>L.circleMarker([q[0],q[1]],{radius:5,color:"#fff",weight:2,fillColor:"#E74C3C",fillOpacity:1}).addTo(layers));
+  $("draw-msg").innerHTML=draw.pts.length?`${draw.pts.length} ${draw.pts.length===1?"punt":"punten"} getekend. Tik verder, of tik op <b>Klaar</b>; de lijn sluit dan aan op de <b style="color:#E74C3C">rode</b> stip.`:'Tik op de kaart de nieuwe weg, van de <b style="color:#2E9E5B">groene</b> naar de <b style="color:#E74C3C">rode</b> stip.';
+  $("draw-undo").disabled=!draw.pts.length;
+}
+function drawStart(){
+  const e=editing,n=e.pts.length;
+  if(e.a===0&&e.b===n-1){toast("Kies eerst met de schuifjes het stuk dat je wilt vervangen",4000);$("e-a").scrollIntoView({block:"center",behavior:"smooth"});return}
+  draw={pts:[]};$("toast").hidden=true;$("v-detail").classList.add("drawing");$("drawbar").hidden=false;window.scrollTo(0,0);
+  requestAnimationFrame(()=>{map.invalidateSize();const P=e.pts;map.fitBounds(L.latLngBounds(P.slice(e.a,e.b+1).map(ll)).pad(0.6));drawPreview()});
+}
+function drawStop(){draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;requestAnimationFrame(()=>{map.invalidateSize();editDraw(false)})}
+$("e-detour").onclick=drawStart;
+$("draw-cancel").onclick=drawStop;
+$("draw-undo").onclick=()=>{if(draw&&draw.pts.length){draw.pts.pop();drawPreview()}};
+$("draw-done").onclick=()=>{
+  const e=editing,P=e.pts,A=P[e.a],B=P[e.b];
+  if(!draw.pts.length){if(!confirm("Geen punten getekend. Het stuk wordt dan een rechte lijn. Doorgaan?"))return}
+  // hoogte tussen begin en eind laten verlopen
+  const seq=[A,...draw.pts.map(q=>[q[0],q[1],null,null]),B];let tot=0;const cum=[0];for(let i=1;i<seq.length;i++){tot+=hav(seq[i-1],seq[i]);cum.push(tot)}
+  const ea=A[2],eb=B[2];const mid=draw.pts.map((q,i)=>[q[0],q[1],ea!=null&&eb!=null&&tot>0?ea+(eb-ea)*cum[i+1]/tot:null,null]);
+  const np=P.slice(0,e.a+1).map(p=>[p[0],p[1],p[2],null]).concat(mid,P.slice(e.b).map(p=>[p[0],p[1],p[2],null]));
+  draw=null;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;
+  requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk omgeleid. Tik op Opslaan om te bewaren.")});
+};
 function onMapClick(ev){
+  if(draw){draw.pts.push([ev.latlng.lat,ev.latlng.lng]);drawPreview();return}
   if(!editing)return;const P=editing.pts;let bi=0,bd=Infinity;const k=Math.cos(ev.latlng.lat*RAD);
   for(let i=0;i<P.length;i++){const dy=P[i][0]-ev.latlng.lat,dx=(P[i][1]-ev.latlng.lng)*k,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}
   if(Math.abs(bi-editing.a)<=Math.abs(bi-editing.b))editing.a=bi;else editing.b=bi;editDraw(false);
@@ -979,7 +1028,7 @@ $("e-rev").onclick=()=>editApply(editing.pts.slice().reverse().map(p=>[p[0],p[1]
 $("e-undo").onclick=()=>{if(!editing.undo.length)return;editing.pts=editing.undo.pop();editing.a=0;editing.b=editing.pts.length-1;editDraw(true)};
 $("e-orig").onclick=()=>{if(current.orig)editApply(current.orig.slice(),"Origineel teruggezet")};
 $("d-edit").onclick=editInit;
-function editClose(){editing=null;$("v-detail").classList.remove("editing");requestAnimationFrame(()=>{map.invalidateSize();drawRoute(current.pts,true)});$("edit").hidden=true;$("d-actions").hidden=false;showStats(current);drawRoute(current.pts,true);drawProfile(current.pts)}
+function editClose(){if(draw)drawStop();editing=null;$("v-detail").classList.remove("editing");requestAnimationFrame(()=>{map.invalidateSize();drawRoute(current.pts,true)});$("edit").hidden=true;$("d-actions").hidden=false;showStats(current);drawRoute(current.pts,true);drawProfile(current.pts)}
 $("e-cancel").onclick=editClose;
 $("e-save").onclick=async()=>{
   const r=current,n=editing.pts.length;
@@ -1022,7 +1071,7 @@ $("sh-link").onclick=async()=>{
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Link gekopieerd. Plak hem in WhatsApp.")}catch{toast("Delen lukte niet")}
 };
-$("sh-gpx").onclick=async()=>{$("share").close();await shareOrDownload(gpxFile(current),current.name,"GPX opgeslagen in Downloads. Stuur hem in WhatsApp via 📎 → Document.")};
+$("sh-gpx").onclick=async()=>{$("share").close();if(IOS){download(gpxFile(current),safeName(current.name)+".gpx");toast("Tik op het deel-icoon en kies WhatsApp, ELEMNT of Garmin Connect",5000);return}await shareOrDownload(gpxFile(current),current.name,"GPX opgeslagen in Downloads. Stuur hem in WhatsApp via 📎 → Document.")};
 $("sh-img").onclick=async()=>{$("share").close();toast("Plaatje maken…",8000);
   try{const blob=await mapImage(current);$("toast").hidden=true;await shareOrDownload(new File([blob],safeName(current.name)+".png",{type:"image/png"}),current.name,"Plaatje opgeslagen")}
   catch{toast("Plaatje maken lukte niet")}};
@@ -1274,7 +1323,7 @@ $("videodlg").addEventListener("close",()=>{try{$("video").pause()}catch{}});
 const APPURL="https://samvijverberg-sudo.github.io/kaartenbak/routes/";
 $("m-invite").onclick=async()=>{
   $("menu").close();
-  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Met één tik naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL;
+  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Via GPX openen / delen naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL;
   try{if(navigator.share){await navigator.share({title:"Routebak",text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Uitnodiging gekopieerd. Plak hem in WhatsApp.",3500)}catch{prompt("Kopieer deze uitnodiging:",text)}
 };
