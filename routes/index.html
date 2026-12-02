@@ -506,8 +506,8 @@ details.more .btns{justify-content:center;margin-top:6px}
   <p>Vink aan wat je wilt sturen. Je vriend zet het bestand in zijn Routebak met <b>Route plakken</b> of <b>Bestand kiezen</b>; het werkt ook in andere apps die GPX lezen.</p>
   <div class="btns" style="margin-bottom:8px"><button class="btn ghost small" type="button" id="ss-all">Alles</button><button class="btn ghost small" type="button" id="ss-none">Niets</button></div>
   <ul class="list" id="ss-list" style="max-height:42vh;overflow:auto;margin-bottom:10px"></ul>
-  <label style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><input type="checkbox" id="ss-notime" checked style="width:auto">Tijden en datums weglaten (aanbevolen)</label>
-  <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px" id="ss-placeswrap"><input type="checkbox" id="ss-places" checked style="width:auto">Vaste plekken meesturen (<span id="ss-placenames"></span>)</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><input type="checkbox" id="ss-notime" checked style="width:auto"><span>Tijden en datums weglaten (aanbevolen)</span></label>
+  <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px" id="ss-placeswrap"><input type="checkbox" id="ss-places" checked style="width:auto"><span>Vaste plekken meesturen (<span id="ss-placenames"></span>)</span></label>
   <div class="btns"><button class="btn" type="button" id="ss-go">Delen</button></div>
 </dialog>
 
@@ -522,7 +522,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up. De Routebak is een hobbyproject en wordt nog regelmatig bijgewerkt.</p>
   <div class="menu">
     <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
-    <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 2,5 minuut zie je hoe alles werkt (met uitleg in gesproken Nederlands)</span></button>
+    <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 3 minuten zie je hoe alles werkt (met uitleg in gesproken Nederlands)</span></button>
     <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
@@ -911,7 +911,7 @@ function renderList(){
   if(!routes.length){const li=document.createElement("li");li.className="empty";
     li.innerHTML="<div>Nog geen routes. Voeg een GPX-, FIT- of TCX-bestand toe, of plak een Strava-link.</div>";
     const b=document.createElement("button");b.className="btn";b.style.flex="0 0 auto";b.textContent="Route toevoegen";b.onclick=()=>$("add").showModal();
-    const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (2,5 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
+    const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (3 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
   if(!list.length){const li=document.createElement("li");li.className="empty";li.textContent="Geen routes gevonden.";ul.append(li);return}
   if(filter==="all"&&groups.length>1){
     for(const g of groups){const rs=list.filter(r=>(r.kind||"none")===g);if(!rs.length)continue;
