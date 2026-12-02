@@ -195,6 +195,10 @@ details.more .btns{justify-content:center;margin-top:6px}
 #sapi-list .item.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 #ak-list button.guess{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 #ak-list button.guess span{color:var(--accent);font-weight:600}
+.sortrow{display:flex;gap:8px}
+.sortrow #search{flex:1}
+.sortrow select{width:auto;flex:0 0 auto;max-width:55%}
+.sortrow #search[hidden]+select{margin-left:auto}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
@@ -218,7 +222,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     </div>
   </header>
   <div class="chips" id="chips"></div>
-  <input id="search" type="search" placeholder="Zoek een route" hidden>
+  <div class="sortrow" id="sortrow" hidden><input id="search" type="search" placeholder="Zoek een route" hidden><select id="sort" aria-label="Sorteren"><option value="new">Nieuwste eerst</option><option value="long">Langste eerst</option><option value="short">Kortste eerst</option><option value="climb">Meeste hoogtemeters</option><option value="name">Op naam (A–Z)</option></select></div>
   <div class="banner" id="bk-banner" hidden style="display:flex;flex-direction:column;gap:8px">
     <div><b>💾 Tijd voor een back-up?</b> <span id="bk-text"></span></div>
     <div class="btns"><button class="btn small" type="button" id="bk-now">Back-up maken</button><button class="btn ghost small" type="button" id="bk-later">Later</button></div>
@@ -899,6 +903,10 @@ function attachSwipe(li,a){
   a.addEventListener("pointerup",end);a.addEventListener("pointercancel",end);
 }
 document.addEventListener("pointerdown",e=>{if(swOpen&&!swOpen.contains(e.target))closeSwipe()},true);
+let sortBy="new";try{sortBy=localStorage.getItem("routebak-sort")||"new"}catch{}
+function sortFn(){const st=r=>r._s||(r._s=stats(r.pts));
+  return{new:(a,b)=>(st(b).start||b.createdAt)-(st(a).start||a.createdAt),long:(a,b)=>st(b).dist-st(a).dist,short:(a,b)=>st(a).dist-st(b).dist,
+    climb:(a,b)=>(st(b).gain||0)-(st(a).gain||0),name:(a,b)=>a.name.localeCompare(b.name,"nl",{sensitivity:"base"})}[sortBy]||((a,b)=>b.createdAt-a.createdAt)}
 function renderList(){
   const counts={all:routes.length,none:0};routes.forEach(r=>{const k=r.kind||"none";counts[k]=(counts[k]||0)+1});
   if(filter!=="all"&&!counts[filter])filter="all";
@@ -908,9 +916,9 @@ function renderList(){
     const b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("aria-pressed",filter===k);b.textContent=l;
     if(k!=="all"&&k!=="none")b.style.setProperty("--kc",kindColor(k));
     const c=document.createElement("span");c.textContent=counts[k];b.append(c);b.onclick=()=>{filter=k;renderList()};ch.append(b)});
-  $("search").hidden=routes.length<6;
+  $("search").hidden=routes.length<6;$("sortrow").hidden=routes.length<2;
   const q=$("search").value.trim().toLowerCase();
-  const list=routes.filter(r=>(filter==="all"||(r.kind||"none")===filter)&&(!q||r.name.toLowerCase().includes(q)||(r.note||"").toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt);
+  const list=routes.filter(r=>(filter==="all"||(r.kind||"none")===filter)&&(!q||r.name.toLowerCase().includes(q)||(r.note||"").toLowerCase().includes(q))).sort(sortFn());
   const ul=$("list");ul.textContent="";
   if(!routes.length){const li=document.createElement("li");li.className="empty";
     li.innerHTML="<div>Nog geen routes. Voeg een GPX-, FIT- of TCX-bestand toe, of plak een Strava-link.</div>";
@@ -927,6 +935,7 @@ function renderList(){
   }else list.forEach(r=>ul.append(routeItem(r)));
 }
 $("search").oninput=renderList;
+$("sort").value=sortBy;$("sort").onchange=e=>{sortBy=e.target.value;try{localStorage.setItem("routebak-sort",sortBy)}catch{}renderList()};
 
 /* ---------- Kaart ---------- */
 let map,layers;
