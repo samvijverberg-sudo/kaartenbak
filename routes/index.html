@@ -504,6 +504,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <label style="display:block;font-weight:600;margin-bottom:4px">Eind</label>
   <select id="sr-end" style="margin-bottom:12px"><option value="same">Zelfde als start (rondje)</option><option value="map">Kies op de kaart</option></select>
   <div class="btns" style="margin:-4px 0 12px"><button class="btn ghost small" type="button" id="sr-addplace">＋ Vaste plek toevoegen (bijv. Het Hof 🍻)</button></div>
+  <div class="banner" id="sr-abnote" hidden style="margin-bottom:12px;font-size:.88rem">Let op: <b>Eind</b> staat niet op ‘Zelfde als start’. Dit wordt dus <b>geen rondje</b>, maar een route van A naar B.</div>
   <div id="sr-mapwrap" hidden style="margin-bottom:12px"><div class="status" id="sr-maphint" style="margin-bottom:6px"></div><div class="btns" id="sr-savepl" hidden style="margin:0 0 8px"><button class="btn ghost small" type="button" id="sr-savestart">📍 Start bewaren als vaste plek</button><button class="btn ghost small" type="button" id="sr-saveend">📍 Eind bewaren als vaste plek</button></div><div id="sr-map" style="height:240px;border-radius:12px;border:1px solid var(--line)"></div></div>
   <div class="status" id="sr-status"></div>
   <div class="btns"><button class="btn" type="button" id="sr-go">Verras me</button></div>
@@ -1427,6 +1428,7 @@ function srFillPlaces(){
 }
 function srPlacePt(v){if(!v||!v.startsWith("place:"))return null;const p=places()[+v.slice(6)];return p?[p.lat,p.lng]:null}
 function srUpdateMap(){
+  $("sr-abnote").hidden=$("sr-end").value==="same";
   const sm=$("sr-start").value==="map",em=$("sr-end").value==="map";$("sr-mapwrap").hidden=!(sm||em||srAdding);if(!(sm||em||srAdding))return;
   if(!srMap){srMap=L.map("sr-map",{zoomControl:true,attributionControl:false});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(srMap);srLayer=L.layerGroup().addTo(srMap);
     srMap.on("click",ev=>{const p=[ev.latlng.lat,ev.latlng.lng];if(srAdding){const a=places();a.push({name:srAdding,lat:p[0],lng:p[1]});savePlaces(a);const nm=srAdding;srAdding=null;srFillPlaces();$("sr-start").value="place:"+(a.length-1);$("sr-end").value="same";srUpdateMap();toast(`“${nm}” opgeslagen als vaste plek`);return}const sm=$("sr-start").value==="map",em=$("sr-end").value==="map";
@@ -1448,6 +1450,26 @@ function srSavePick(which){const pt=srPick[which];if(!pt)return;const n=(prompt(
 $("sr-savestart").onclick=()=>srSavePick("start");$("sr-saveend").onclick=()=>srSavePick("end");
 $("sr-addplace").onclick=()=>{const n=(prompt("Naam van de vaste plek:","Het Hof 🍻")||"").trim().slice(0,40);if(!n)return;srAdding=n;srUpdateMap()};
 // route van A naar B (niet rond)
+function makeArc(net,start,end,target){
+  const A0=net.nodes.get(start),B0=net.nodes.get(end),kx=111320*Math.cos(A0.la*RAD),ky=110540;
+  const ax=A0.lo*kx,ay=A0.la*ky,bx=B0.lo*kx,by=B0.la*ky,D=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/D,uy=(by-ay)/D,nx=-uy,ny=ux;
+  let best=null,scale=1;const good=[];
+  for(let attempt=0;attempt<24;attempt++){
+    const side=Math.random()<.5?1:-1,nW=2+(Math.random()<.5?1:0);
+    // boog: hoogte zo dat de lengte ongeveer klopt (halve ellips)
+    const extra=Math.max(0,target*1.0-D);const H=Math.max(300,extra/2.3)*scale*(0.85+Math.random()*0.3);
+    const wps=[start];
+    for(let k=1;k<=nW;k++){const t=(k+(Math.random()-.5)*.4)/(nW+1),h=H*Math.sin(Math.PI*t)*side;const key=nearestKey(net,[(ay+uy*D*t+ny*h)/ky,(ax+ux*D*t+nx*h)/kx]);if(key&&key!==wps[wps.length-1])wps.push(key)}
+    wps.push(end);
+    const used=new Set();let full=[start],ok=true;
+    for(let i=1;i<wps.length;i++){const seg=dijkstra(net,wps[i-1],wps[i],used);if(!seg){ok=false;break}for(let j=1;j<seg.length;j++){const a=seg[j-1],b=seg[j];used.add(a<b?a+"|"+b:b+"|"+a)}full=full.concat(seg.slice(1))}
+    if(!ok)continue;const pr=prunePath(net,full),L2=pr.len;if(L2<200)continue;
+    let reuse=0;const seenE=new Set();for(let i=1;i<pr.full.length;i++){const a=pr.full[i-1],b=pr.full[i],ek=a<b?a+"|"+b:b+"|"+a;if(seenE.has(ek))reuse+=net.adj.get(a).get(b).d;seenE.add(ek)}
+    const score=Math.abs(L2-target)/target+reuse/target*2;const cand={full:pr.full,len:L2,score,reuse};if(!best||score<best.score)best=cand;
+    if(score<0.15)good.push(cand);scale*=Math.max(.6,Math.min(1.6,target/L2));if(good.length>=4)break;
+  }
+  return good.length?good[Math.floor(Math.random()*good.length)]:best;
+}
 function makePath(net,start,end,target){
   let best=null;const E=net.nodes.get(end),EP=[E.la,E.lo];
   for(let attempt=0;attempt<40;attempt++){
@@ -1479,14 +1501,15 @@ async function surpriseGo(){
   const net=buildNet(only);const nearNode=pt=>{let k=null,d=Infinity;for(const n of net.nodes.values()){const x=hav(pt,[n.la,n.lo]);if(x<d&&net.adj.get(n.k).size){d=x;k=n.k}}return[k,d]};
   let[sk,sd]=nearNode(from);let ek=sk,ed=0;if(endMap){[ek,ed]=nearNode(srPick.end);if(!ek||ed>3000){st.classList.add("err");st.textContent="Er ligt geen route binnen 3 km van je eindpunt.";return}}
   if(!sk||sd>3000){st.classList.add("err");st.textContent=only?`Er ligt geen ${kindLabel(only)}-route binnen 3 km van je startpunt. Kies ‘Alles’, of start bij je nieuwste route.`:"Er ligt geen route van je binnen 3 km van je startpunt.";return}
-  let res=endMap&&ek!==sk?makePath(net,sk,ek,target):makeRound(net,sk,target);
+  let res=endMap&&ek!==sk?makeArc(net,sk,ek,target):makeRound(net,sk,target);
+  if(endMap&&ek!==sk){const alt=makePath(net,sk,ek,target);if(!res||(alt&&alt.score<res.score*0.6))res=alt}
   if(!(endMap&&ek!==sk)){const alt=makeLoop(net,sk,target);if(!res||(alt&&alt.score<res.score*0.6))res=alt}
   if(res&&endMap&&ek!==sk&&!res.full.length){}
   if(!res||res.len<target*0.4){st.classList.add("err");st.textContent="Ik kon hier geen rondje van die lengte maken. Probeer een kortere afstand.";return}
   const pts=res.full.map(k=>{const n=net.nodes.get(k);return[n.la,n.lo,null,null]});
   // hoogte overnemen van dichtstbijzijnde routepunt
   lastSurprise={target:$("sr-km").value,start:$("sr-start").value};
-  const r={id:"verrassing",name:`Verrassing${only?" "+kindLabel(only):""} ${nf0.format(res.len/1000)} km`,kind:only||"",note:[sd>200?`Start ${nf0.format(sd)} m van je gekozen startpunt.`:"",endMap&&ed>200?`Eind ${nf0.format(ed)} m van je gekozen eindpunt.`:"",res.len<target*0.85?`Korter dan gevraagd (${nf0.format(target/1000)} km): met je routes hier lukte niet meer zonder veel dubbel te rijden.`:"",res.reuse>500?`Bevat ${nf0.format(res.reuse/1000*10)/10} km dubbel gereden stuk.`:""].filter(Boolean).join(" "),format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:true};
+  const r={id:"verrassing",name:`Verrassing${only?" "+kindLabel(only):""} ${nf0.format(res.len/1000)} km`,kind:only||"",note:[endMap&&ek!==sk?`Route van A naar B (geen rondje): eind is ${$("sr-end").selectedOptions[0].text.replace(/^📍 /,"")}.`:"",sd>200?`Start ${nf0.format(sd)} m van je gekozen startpunt.`:"",endMap&&ed>200?`Eind ${nf0.format(ed)} m van je gekozen eindpunt.`:"",res.len<target*0.85?`Korter dan gevraagd (${nf0.format(target/1000)} km): met je routes hier lukte niet meer zonder veel dubbel te rijden.`:"",res.reuse>500?`Bevat ${nf0.format(res.reuse/1000*10)/10} km dubbel gereden stuk.`:""].filter(Boolean).join(" "),format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:true};
   st.textContent="";$("surprise").close();cameFromList=false;showDetail(r,true);
 }
 $("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";
