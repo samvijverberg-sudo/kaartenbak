@@ -440,7 +440,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <details><summary>Te veel weggehaald, of ander begin- of eindpunt?</summary><div>Open de route → <b>Bewerken</b> → <b>📍 Beginpunt kiezen</b> (of Eindpunt) en tik op de kaart: <b>op de route</b> = daar afknippen; <b>op het grijze stippelstuk</b> (het origineel) = dat weggehaalde stuk terugzetten tot daar; <b>ergens anders</b> = nieuw beginpunt met een rechte lijn erheen. Tik op <b>Klaar</b> en <b>Opslaan</b>. Alles kwijt? <b>Origineel terugzetten</b> haalt de route terug zoals je hem binnenhaalde.</div></details>
     <details><summary>Hoe werkt de verrassingsroute?</summary><div>Kies <b>+ → 🎲 Verrassingsroute</b>, stel het aantal km in, kies eventueel soort, start en eind (bijv. <b>Kies op de kaart</b>, of een vaste plek zoals <b>Het Hof 🍻</b> via <b>＋ Vaste plek toevoegen</b>) en tik op <b>Verras me</b>. De Routebak legt al je routes over elkaar, zoekt de plekken waar ze elkaar raken en knoopt stukken aan elkaar tot een rondje vanaf je locatie. Stukken uit MTB- en gravelroutes krijgen voorrang; kies bij <b>Soort</b> bijvoorbeeld <b>MTB</b> om alleen je MTB-routes te gebruiken. Hoe meer routes je hebt, hoe leuker de verrassing. Het rondje gaat alleen over paden die in je eigen routes zitten; of iets écht onverhard of toegankelijk is, weet de app niet. Bevalt hij? <b>Opslaan</b>. Anders: <b>Andere verrassing</b>.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
-    <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → Routebak delen met een vriend</b>. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
+    <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → 👋 Nodig een vriend uit</b>. In het bericht staat ook dat het een hobbyproject is dat nog regelmatig wordt bijgewerkt. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
     <details><summary>Moet mijn vriend de app hebben om een gedeelde route te zien?</summary><div>Nee. Deel als <b>Link met kaart</b>: je vriend ziet de route direct in de browser en kan hem opslaan, als GPX downloaden of naar Wahoo of Garmin sturen.</div></details>
     <details><summary>Waarom zie ik geen kaart onder mijn route?</summary><div>De kaart wordt van internet geladen. Zonder verbinding zie je wel de route, afstand en het hoogteprofiel, maar geen straten. Rechtsboven op de kaart kies je tussen gewone kaart, fietskaart met paden en hoogtelijnen.</div></details>
@@ -492,11 +492,11 @@ details.more .btns{justify-content:center;margin-top:6px}
 
 <dialog id="menu">
   <h3>Routebak</h3>
-  <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up.</p>
+  <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up. De Routebak is een hobbyproject en wordt nog regelmatig bijgewerkt.</p>
   <div class="menu">
     <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
     <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 2,5 minuut zie je hoe alles werkt (met uitleg in gesproken Nederlands)</span></button>
-    <button type="button" id="m-invite"><b>Routebak delen met een vriend</b><span>Stuur de link met een korte uitleg, bijv. via WhatsApp</span></button>
+    <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes</span></button>
@@ -1576,7 +1576,17 @@ $("videodlg").addEventListener("close",()=>{try{$("video").pause()}catch{}});
 const APPURL="https://samvijverberg-sudo.github.io/kaartenbak/routes/";
 $("m-invite").onclick=async()=>{
   $("menu").close();
-  const text="Probeer de Routebak eens: een gratis appje voor je fietsroutes 🚵\n\n• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt GPX)\n• Route op de kaart zien vóór je hem deelt\n• Stukken eraf knippen zonder dat hij naar een fietspad springt\n• Via GPX openen / delen naar je Wahoo of Garmin\n• Delen via WhatsApp\n\nGeen account nodig. Zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm). Uitleg en filmpje staan in het menu •••.\n\n"+APPURL+"\n\niPhone: installeer ook de opdracht ‘Naar Routebak’ (één tik), dan deel je routes uit WhatsApp zo naar de app:\nhttps://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6";
+  const text="Hé! Probeer de Routebak eens: een gratis appje voor je fiets- en MTB-routes 🚵\n\n"+
+"• GPX-, Wahoo- en Garmin-bestanden bewaren (FIT wordt vanzelf GPX)\n"+
+"• Route op de kaart zien vóór je hem deelt\n"+
+"• Inkorten, omleiden en tekenen zonder dat hij naar een fietspad springt\n"+
+"• Verrassingsroute van je eigen paden\n"+
+"• Via GPX openen / delen naar je Wahoo of Garmin\n\n"+
+"Geen account nodig, alles blijft op je eigen telefoon.\n\n"+
+"Let op: het is een hobbyproject van een vriend, geen officiële app. Hij wordt nog regelmatig bijgewerkt, dus soms verandert er iets of werkt iets even niet. Maak af en toe een back-up (menu •••). Gebruik op eigen risico 🙂\n"+
+"Strava koppelen werkt nog niet voor iedereen (Strava moet het eerst goedkeuren); Link plakken werkt wel.\n\n"+
+"Open de link en zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm):\n"+APPURL+
+"\n\niPhone: installeer ook de opdracht ‘Naar Routebak’ (één tik), dan deel je routes uit WhatsApp zo naar de app:\nhttps://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6\n\nUitleg en filmpje staan in het menu •••.";
   try{if(navigator.share){await navigator.share({title:"Routebak",text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Uitnodiging gekopieerd. Plak hem in WhatsApp.",3500)}catch{prompt("Kopieer deze uitnodiging:",text)}
 };
