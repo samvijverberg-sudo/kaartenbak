@@ -219,6 +219,10 @@ details.more .btns{justify-content:center;margin-top:6px}
   </header>
   <div class="chips" id="chips"></div>
   <input id="search" type="search" placeholder="Zoek een route" hidden>
+  <div class="banner" id="bk-banner" hidden style="display:flex;flex-direction:column;gap:8px">
+    <div><b>💾 Tijd voor een back-up?</b> <span id="bk-text"></span></div>
+    <div class="btns"><button class="btn small" type="button" id="bk-now">Back-up maken</button><button class="btn ghost small" type="button" id="bk-later">Later</button></div>
+  </div>
   <ul class="list" id="list"></ul>
 </section>
 
@@ -425,7 +429,7 @@ details.more .btns{justify-content:center;margin-top:6px}
   <h3>Veelgestelde vragen</h3>
   <div class="faq">
     <details><summary>Hoe zet ik de Routebak op mijn beginscherm?</summary><div><b>iPhone:</b> open de link in Safari → tik op <b>Deel</b> → <b>Zet op beginscherm</b> → <b>Voeg toe</b>.<br><b>Android:</b> open de link in Chrome → <b>⋮</b> → <b>App installeren</b>.<br>Dan opent hij als een gewone app en werkt hij ook zonder internet.</div></details>
-    <details><summary>Waar staan mijn routes? Kan ik ze kwijtraken?</summary><div>Je routes staan alleen op je eigen telefoon, in de opslag van je browser. Wis je de websitegegevens van Safari of Chrome, of verwijder je de app, dan zijn ze weg. Maak daarom af en toe een back-up: <b>••• → Back-up maken</b>. Op een nieuwe telefoon zet je die terug met <b>Back-up terugzetten</b>.</div></details>
+    <details><summary>Waar staan mijn routes? Kan ik ze kwijtraken?</summary><div>Je routes staan alleen op je eigen telefoon, in de opslag van de app. Wis je de websitegegevens van Safari of Chrome, of verwijder je de app, dan zijn ze weg. Maak daarom af en toe een back-up: <b>••• → Back-up maken</b>. Op een iPhone kies je dan <b>Bewaar in Bestanden → iCloud Drive</b> (bijv. een map ‘Routebak’); dan staat hij veilig, ook als je telefoon kwijt is. De app herinnert je eens per maand. Op een nieuwe telefoon: <b>••• → Back-up terugzetten</b> en kies het bestand uit Bestanden.</div></details>
     <details><summary>Hoe zet ik een Wahoo- of Garmin-bestand om naar GPX?</summary><div>Kies <b>+ → Bestand kiezen</b> en selecteer het .fit- of .tcx-bestand. De app vraagt of hij het moet omzetten; tik op <b>Ja, omzetten</b>. Daarna kun je de GPX bekijken, bewerken en doorsturen.</div></details>
     <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>iPhone:</b> installeer eenmalig de <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener">opdracht ‘Naar Routebak’</a> (één tik, <b>Voeg opdracht toe</b>). Daarna: tik in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>. Een GPX-bestand kan ook met <b>Kopieer</b>. Kies in de Routebak <b>+ → Route plakken</b> en tik op <b>Plakken</b> (of houd je vinger in het vak en kies Plak).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
     <details><summary>iPhone: plakken van een FIT-bestand lukt niet</summary><div><b>Makkelijkst:</b> installeer de kant-en-klare opdracht met één tik: <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener"><b>Opdracht ‘Naar Routebak’ installeren</b></a> en kies <b>Voeg opdracht toe</b>. Daarna: in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>, en in de Routebak <b>+ → Route plakken</b>.<br><br><i>Liever zelf maken?</i> De iPhone geeft een gekopieerd FIT-bestand niet door aan web apps (een GPX-bestand soms wel). Maak daarom één keer een opdracht in de app <b>Opdrachten</b>:<br>
@@ -527,7 +531,7 @@ details.more .btns{justify-content:center;margin-top:6px}
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
     <button type="button" id="m-sharesel"><b>📤 Routes delen</b><span>Kies welke routes je naar een vriend stuurt (één bestand)</span></button>
-    <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes</span></button>
+    <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes. iPhone: kies Bewaar in Bestanden → iCloud Drive</span></button>
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg routes toe uit een back-upbestand</span></button>
     <button hidden type="button" id="m-close"><b>Sluiten</b></button>
   </div>
@@ -1000,7 +1004,7 @@ function showDetail(r,isShared){
   showStats(r);window.scrollTo(0,0);
   requestAnimationFrame(()=>{ensureMap();map.invalidateSize();drawRoute(r.pts,true);drawProfile(r.pts)});
 }
-function showList(){current=shared=null;editing=null;$("v-detail").hidden=true;$("v-list").hidden=false;renderList()}
+function showList(){current=shared=null;editing=null;$("v-detail").hidden=true;$("v-list").hidden=false;renderList();backupCheck()}
 function go(h){if(location.hash===h)router();else location.hash=h}
 function router(){
   const h=location.hash;
@@ -1710,10 +1714,26 @@ $("m-invite").onclick=async()=>{
 $("m-faq").onclick=()=>{$("menu").close();$("faq").showModal()};$("faq-close").onclick=()=>$("faq").close();
 $("m-help").onclick=()=>{$("menu").close();$("help").showModal()};
 $("h-close").onclick=()=>$("help").close();
+function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+// Maandelijkse herinnering voor een back-up
+function backupCheck(){
+  const b=$("bk-banner");if(!b)return;const now=Date.now(),last=+lsGet("routebak-lastbackup")||0,snooze=+lsGet("routebak-bksnooze")||0;
+  const oldest=routes.reduce((m,r)=>Math.min(m,r.createdAt||now),now);
+  const due=routes.length>=3&&now>snooze&&(last?now-last>30*864e5:now-oldest>7*864e5);
+  b.hidden=!due;if(!due)return;
+  $("bk-text").textContent=(last?`Je laatste back-up is ${Math.round((now-last)/864e5)} dagen oud.`:"Je hebt nog nooit een back-up gemaakt.")+` Je ${routes.length} routes staan alleen op deze telefoon. Bewaar de back-up in Bestanden → iCloud Drive.`;
+}
+$("bk-later").onclick=()=>{lsSet("routebak-bksnooze",String(Date.now()+7*864e5));backupCheck()};
+$("bk-now").onclick=()=>$("m-export").onclick();
 $("m-export").onclick=async()=>{
   const data=JSON.stringify({app:"routebak",version:1,exported:new Date().toISOString(),routes:routes.map(({_s,...r})=>r)});
   const file=new File([data],"routebak-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"});
-  $("menu").close();await shareOrDownload(file,"Routebak back-up","Back-up opgeslagen");
+  $("menu").close();
+  let shared=false;try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Routebak back-up"});shared=true}}catch(e){if(e.name==="AbortError")return}
+  if(!shared){download(file,file.name);toast(IOS?"Tik op het deel-icoon → Bewaar in Bestanden → iCloud Drive":"Back-up opgeslagen in Downloads",5000)}
+  else toast("Back-up gemaakt. Bewaard in Bestanden of iCloud Drive? Dan staat hij veilig.",4000);
+  lsSet("routebak-lastbackup",String(Date.now()));backupCheck();
 };
 $("m-import").onclick=()=>$("importfile").click();
 $("importfile").onchange=async e=>{
