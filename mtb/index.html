@@ -351,7 +351,7 @@ render();
 // Onderdeel van de Kaartenbak: één app, één offline cache.
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (r.scope.endsWith("/mtb/")) r.unregister(); })).catch(() => {});
-  navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+  navigator.serviceWorker.register("../sw.js", { scope: "../", updateViaCache: "none" }).catch(() => {});
 }
 </script>
 </body>
