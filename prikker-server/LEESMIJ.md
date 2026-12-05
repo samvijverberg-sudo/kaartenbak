@@ -21,4 +21,6 @@ Gratis bij Cloudflare. Je gebruikt hetzelfde account als voor de Strava-koppelin
 Bovenaan de Worker staat een adres als **`https://mtb-prikker.<jouw-naam>.workers.dev`**. Open het: je moet `{"ok":true,"app":"mtb-prikker"}` zien.
 Dat adres komt in `routes/mtb/index.html` bij `CONFIG.api`. Het adres is niet geheim.
 
+**Staat aan:** https://mtb-prikker.samvijverberg.workers.dev (KV-opslag `mtb-prikker`).
+
 Gratis limiet: 1.000 keer opslaan en 100.000 keer ophalen per dag. Ruim genoeg voor een groep.
