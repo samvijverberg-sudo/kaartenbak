@@ -42,4 +42,5 @@ Prik je dagen voor de MTB-trip met de mannen: alle maandagen, dinsdagen en donde
 - Vul je naam in en tik je dagen aan: één keer = kan, twee keer = misschien, drie keer = wissen. Of tik **Hele week kan**.
 - **Stuur naar de groep**: de link gaat via WhatsApp en bevat alle antwoorden die jij kent. Wie hem opent, krijgt die antwoorden erbij en prikt zelf.
 - **Overzicht**: de beste weken (wie kan ma, di en do) en per dag wie kan.
+- Rechtsboven staat een knop terug naar de Kaartenbak.
 - Periode aanpassen: `CONFIG` bovenin het script in `mtb/index.html`.

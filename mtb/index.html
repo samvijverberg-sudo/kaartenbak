@@ -39,6 +39,8 @@ button,input{font-family:inherit;font-size:inherit}
 
 .hero{position:relative;height:min(58vw,340px);min-height:230px;background:#0E4E86 url(hero.jpg) center 38%/cover no-repeat;color:#fff}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,28,48,.35) 0%,rgba(8,28,48,0) 35%,rgba(8,28,48,.15) 55%,rgba(8,28,48,.85) 100%)}
+.home{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(8,28,48,.55);color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25)}
+.home img{width:26px;height:26px;border-radius:8px;display:block}
 .hero-in{position:absolute;left:0;right:0;bottom:0;z-index:1;max-width:640px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 18px}
 .kicker{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:6px}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.05;margin:8px 0 2px;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.35)}
@@ -112,6 +114,7 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 </head>
 <body>
 <header class="hero">
+  <a class="home" href="../" aria-label="Naar de Kaartenbak"><img src="../icon-192.png" alt="">Kaartenbak</a>
   <div class="hero-in">
     <span class="kicker">Datumprikker</span>
     <h1>MTB-trip met de mannen</h1>
