@@ -1,5 +1,5 @@
 // Kaartenbak offline cache. Verhoog VERSION bij elke nieuwe versie van de app.
-const VERSION = "kaartenbak-v3";
+const VERSION = "kaartenbak-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png",
   "mtb/", "mtb/index.html", "mtb/hero.jpg"];
 self.addEventListener("install", e => {
