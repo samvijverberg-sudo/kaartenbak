@@ -1,5 +1,5 @@
 // Routebak offline cache. Verhoog VERSION bij elke nieuwe versie van de app.
-const VERSION = "routebak-v70";
+const VERSION = "routebak-v71";
 const FILES = ["./", "index.html", "leaflet.js", "leaflet.css", "manifest.webmanifest", "icon.svg", "hero.jpg", "uitleg-poster.jpg", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "images/layers.png", "images/layers-2x.png",
   "mtb/", "mtb/index.html", "mtb/hero.jpg"];
 self.addEventListener("install", e => {
