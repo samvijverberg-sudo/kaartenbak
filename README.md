@@ -42,6 +42,7 @@ Onderdeel van de Kaartenbak: onderin wissel je tussen **Kaarten** en **MTB-trip*
 **Direct openen:** https://samvijverberg-sudo.github.io/kaartenbak/mtb/
 
 - Vul je naam in en tik je dagen aan: één keer = kan, twee keer = misschien, drie keer = wissen. Of tik **Hele week kan**.
+- **+ Dag toevoegen**: zet er een andere dag bij (bijv. een woensdag of vrijdag). Die dag gaat mee in de link, zodat iedereen hem ziet.
 - **Stuur naar de groep**: de link gaat via WhatsApp en bevat alle antwoorden die jij kent. Wie hem opent, krijgt die antwoorden erbij en prikt zelf.
 - **Overzicht**: de beste weken (wie kan ma, di en do) en per dag wie kan.
 - Periode aanpassen: `CONFIG` bovenin het script in `mtb/index.html`.
