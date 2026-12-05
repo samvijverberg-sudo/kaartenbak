@@ -46,8 +46,6 @@ button{font-family:inherit}
 .wrap{max-width:720px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 header .r{display:flex;gap:8px}
-.back{display:inline-flex;align-items:center;gap:2px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.88rem;margin:0 0 4px -4px;padding:2px 4px}
-.back svg{width:16px;height:16px}
 h1{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;margin:0;letter-spacing:-.02em}
 .sub{color:var(--muted);margin:4px 0 0;font-size:.92rem}
 .iconbtn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
@@ -60,7 +58,6 @@ h1{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;m
   background-size:100% 100%,100% 100%,100% 100%,cover;background-position:0 0,0 0,0 0,center 40%}}
 .hero h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .hero .sub{color:rgba(255,255,255,.88)}
-.hero .back{color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:4px 10px 4px 6px;margin-left:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hero .iconbtn:not(.primary){background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hero .iconbtn.primary{background:#fff;color:#1F5C8A;border-color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -216,7 +213,6 @@ details.more .btns{justify-content:center;margin-top:6px}
 <section id="v-list" class="wrap" style="padding:0">
   <header class="hero">
     <div>
-      <a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Kaartenbak</a>
       <h1>Routebak</h1>
       <p class="sub">Je routes bewaren, bekijken en delen.</p>
     </div>

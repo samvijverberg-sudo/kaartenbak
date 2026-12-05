@@ -10,8 +10,6 @@ Al je klantenkaarten op je telefoon. Werkt offline, zonder account. Je kaarten b
 
 # Wensenlijst
 
-Ook te openen vanuit de Kaartenbak (tegel **Wensenlijst**); linksboven gaat het terug.
-
 Je wensenlijstjes (Sam, Sandra, Jeff, Raf, Lois) als losse app. Werkt offline, zonder account; alles blijft op je eigen toestel.
 
 **Open de app:** https://samvijverberg-sudo.github.io/kaartenbak/wensenlijst/
@@ -22,8 +20,6 @@ Je wensenlijstjes (Sam, Sandra, Jeff, Raf, Lois) als losse app. Werkt offline, z
 - Menu (•••): back-up maken en terugzetten.
 
 # Routebak
-
-Ook te openen vanuit de Kaartenbak (tegel **Routebak**); linksboven gaat het terug.
 
 Je routes (MTB, racefiets, gravel, hardlopen, wandelen of een eigen soort) op je telefoon, gegroepeerd per soort. Werkt zonder account; je routes blijven op je eigen toestel.
 
@@ -41,12 +37,11 @@ Je routes (MTB, racefiets, gravel, hardlopen, wandelen of een eigen soort) op je
 
 Prik je dagen voor de MTB-trip met de mannen: alle maandagen, dinsdagen en donderdagen van 7 december 2026 t/m 4 maart 2027. Werkt zonder account.
 
-Onderdeel van de Kaartenbak: tik in de Kaartenbak op de tegel **MTB-trip**.
+Onderdeel van de Kaartenbak: onderin wissel je tussen **Kaarten** en **MTB-trip**.
 
 **Direct openen:** https://samvijverberg-sudo.github.io/kaartenbak/mtb/
 
 - Vul je naam in en tik je dagen aan: één keer = kan, twee keer = misschien, drie keer = wissen. Of tik **Hele week kan**.
 - **Stuur naar de groep**: de link gaat via WhatsApp en bevat alle antwoorden die jij kent. Wie hem opent, krijgt die antwoorden erbij en prikt zelf.
 - **Overzicht**: de beste weken (wie kan ma, di en do) en per dag wie kan.
-- Rechtsboven op de foto staat de knop terug naar de Kaartenbak.
 - Periode aanpassen: `CONFIG` bovenin het script in `mtb/index.html`.
