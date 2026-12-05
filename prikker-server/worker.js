@@ -19,6 +19,7 @@ const ALLOWED_ORIGINS = [
 ];
 const TRIP_RE = /^[a-z0-9-]{1,40}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ID_RE = /^[a-z0-9]{1,16}$/;
 const ARCHIVE_DAYS = 14;
 const DAY = 864e5;
@@ -87,12 +88,14 @@ function publicMeta(m) { if (!m) return null; const { ownerHash, ...rest } = m; 
 // Agenda-bestand (hele dagen)
 function ics(trip, m) {
   const d = s => s.replace(/-/g, "");
+  const tm = m.fixed.from === m.fixed.to && m.times && m.times[m.fixed.from];   // één dag met een tijd: afspraak van 2 uur
   const end = new Date(m.fixed.to + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + 1);
   const esc = s => String(s).replace(/[\\,;]/g, c => "\\" + c).replace(/\n/g, "\\n");
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Routebak//Datumprikker//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT", `UID:${trip}-${d(m.fixed.from)}@routebak`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-    `DTSTART;VALUE=DATE:${d(m.fixed.from)}`, `DTEND;VALUE=DATE:${end.toISOString().slice(0, 10).replace(/-/g, "")}`,
+    ...(tm ? [`DTSTART:${d(m.fixed.from)}T${tm.replace(":", "")}00`, `DURATION:PT2H`]
+          : [`DTSTART;VALUE=DATE:${d(m.fixed.from)}`, `DTEND;VALUE=DATE:${end.toISOString().slice(0, 10).replace(/-/g, "")}`]),
     `SUMMARY:${esc(m.name)}`, `DESCRIPTION:${esc("Datumprikker: https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/?t=" + trip)}`,
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
@@ -127,11 +130,16 @@ export default {
     if (url.pathname === "/trips" && M === "POST") {
       let b; try { b = await request.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
       const name = str(b.name, 60); if (!name) return json({ error: "name" }, 400, origin);
+      // losse datums (zelf gekozen in de kalender), eventueel met een tijd
+      const dates = Array.isArray(b.dates) ? [...new Set(b.dates.filter(isDate))].sort().slice(0, 150) : [];
+      const times = {};
+      if (b.times && typeof b.times === "object") for (const d of dates) if (typeof b.times[d] === "string" && TIME_RE.test(b.times[d])) times[d] = b.times[d];
+      if (dates.length) { b.start = dates[0]; b.end = dates.at(-1); }
       if (!isDate(b.start) || !isDate(b.end) || b.end < b.start) return json({ error: "dates" }, 400, origin);
       const weekdays = Array.isArray(b.weekdays) ? [...new Set(b.weekdays.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
-      if (!weekdays.length) return json({ error: "weekdays" }, 400, origin);
+      if (!weekdays.length && !dates.length) return json({ error: "weekdays" }, 400, origin);
       const id = rid(8), token = rid(24);
-      const m = { id, name, start: b.start, end: b.end, weekdays, created: Date.now(), ownerName: cleanName(b.ownerName), ownerHash: await sha(token), img: 0, fixed: null, archived: null, routes: {} };
+      const m = { id, name, start: b.start, end: b.end, weekdays, ...(dates.length ? { dates, times } : {}), created: Date.now(), ownerName: cleanName(b.ownerName), ownerHash: await sha(token), img: 0, fixed: null, archived: null, routes: {} };
       await putMeta(kv, id, m);
       return json({ id, token, meta: publicMeta(m) }, 200, origin);
     }

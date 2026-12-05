@@ -192,6 +192,23 @@ details.archbox[open] summary{margin-bottom:10px}
 .wdpick button,.perpick button{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:10px 0;font-weight:800;cursor:pointer;text-transform:uppercase;font-size:.85rem}
 .wdpick button.on,.perpick button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .perpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.perpick .wide{grid-column:1/-1;text-transform:none;font-size:.95rem}
+.cal{border:1.5px solid var(--line);border-radius:16px;padding:10px;background:var(--bg)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h b{font-size:1rem;text-transform:capitalize}
+.cal-h button{border:0;background:var(--soft);color:var(--blue);font-size:1.4rem;font-weight:800;width:40px;height:40px;border-radius:12px;cursor:pointer}
+.cal-h button:disabled{opacity:.35}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-g .wh{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;padding:2px 0}
+.cal-g button{border:0;background:none;color:var(--fg);font-weight:700;font-size:.98rem;aspect-ratio:1;border-radius:50%;cursor:pointer}
+.cal-g button.on{background:var(--blue);color:#fff}
+.cal-g button:disabled{color:var(--line);cursor:default}
+.cal-g button.today{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.selrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.selrow b{flex:1;font-size:.95rem}
+.selrow input{border:1.5px solid var(--line);border-radius:10px;padding:7px 8px;font:inherit;font-size:.9rem;background:var(--bg);color:var(--fg);width:108px}
+.selrow button{border:0;background:var(--no-bg);color:var(--red);font-weight:800;border-radius:10px;width:34px;height:34px;cursor:pointer}
+.day .tm,.dt .tm{display:block;font-size:.68rem;font-weight:700;opacity:.8}
 .perpick button{text-transform:none;font-size:.9rem}
 .preview{font-size:.88rem;color:var(--muted)}
 
@@ -358,9 +375,17 @@ dialog::backdrop{background:rgba(8,20,32,.5)}
 <dialog id="newDlg"><div class="dlg">
   <div class="dlg-h"><h2>Nieuwe prikker</h2><button class="x" type="button" data-close>×</button></div>
   <div class="field"><label for="nName">Naam</label><input class="inp" id="nName" maxlength="60" placeholder="Bijv. Weekendje Ardennen"></div>
-  <div class="field"><label>Welke dagen?</label><div class="wdpick" id="nDays"></div>
+  <div class="field" id="nDaysF"><label>Welke dagen?</label><div class="wdpick" id="nDays"></div>
     <div class="tpl" style="margin-top:8px"><button type="button" data-preset="5,6,0">Weekend</button><button type="button" data-preset="1,2,3,4,5">Doordeweeks</button><button type="button" data-preset="0,1,2,3,4,5,6">Elke dag</button></div></div>
-  <div class="field"><label>Hoe ver vooruit?</label><div class="perpick" id="nPer"><button type="button" data-m="1">1 maand</button><button type="button" data-m="3" class="on">3 maanden</button><button type="button" data-m="6">6 maanden</button></div></div>
+  <div class="field"><label>Hoe ver vooruit?</label><div class="perpick" id="nPer"><button type="button" data-m="1">1 maand</button><button type="button" data-m="3" class="on">3 maanden</button><button type="button" data-m="6">6 maanden</button><button type="button" data-m="0" class="wide">📅 Zelf datums kiezen</button></div></div>
+  <div class="field" id="nCalF" hidden>
+    <div class="cal">
+      <div class="cal-h"><button type="button" id="calPrev" aria-label="Vorige maand">‹</button><b id="calT"></b><button type="button" id="calNext" aria-label="Volgende maand">›</button></div>
+      <div class="cal-g" id="calG"></div>
+    </div>
+    <p class="hint">Tik de dagen aan die je wilt voorstellen. Je kunt door de maanden bladeren.</p>
+    <div id="calSel"></div>
+  </div>
   <div class="field"><label for="nMe">Jouw naam</label><input class="inp" id="nMe" maxlength="30" placeholder="Je naam"></div>
   <div class="field"><label for="nImg">Foto (mag ook later)</label><input id="nImg" type="file" accept="image/*"></div>
   <p class="preview" id="nPrev"></p>
@@ -445,7 +470,9 @@ function datesFrom(start, end, weekdays){ const out = []; const d = parse(start)
 function weekNo(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
 const short = s => { const d = parse(s); return `${d.getDate()} ${MON_S[d.getMonth()]}`; };
 function spanTxt(a, b){ const x = parse(a), y = parse(b); if (a === b) return `${WD[x.getDay()]} ${short(a)}`; return x.getMonth() === y.getMonth() ? `${WD[x.getDay()]} ${x.getDate()} – ${WD[y.getDay()]} ${y.getDate()} ${MON_S[y.getMonth()]}` : `${WD[x.getDay()]} ${short(a)} – ${WD[y.getDay()]} ${short(b)}`; }
-const span = w => { const a = parse(w.dates[0]), b = parse(w.dates.at(-1)); return a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON_S[b.getMonth()]}` : `${short(w.dates[0])} – ${short(w.dates.at(-1))}`; };
+const LOOSE = () => !!(META && Array.isArray(META.dates) && META.dates.length);   // zelf gekozen losse datums
+const TM = d => (META && META.times && META.times[d]) || "";
+const span = w => { const a = parse(w.dates[0]), b = parse(w.dates.at(-1)); return w.dates.length === 1 ? short(w.dates[0]) : a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON_S[b.getMonth()]}` : `${short(w.dates[0])} – ${short(w.dates.at(-1))}`; };
 const daysUntil = d => Math.round((parse(d) - parse(TODAY)) / 864e5);
 const daysList = wds => { const s = [1,2,3,4,5,6,0].filter(d => wds.includes(d)).map(d => WD[d]); return s.length > 1 ? s.slice(0,-1).join(", ") + " en " + s.at(-1) : (s[0] || ""); };
 
@@ -542,27 +569,48 @@ $("#alist").addEventListener("click", async e => {
 
 // ---- nieuwe prikker ----
 function setupNew(){
-  let days = new Set(), months = 3;
+  let days = new Set(), months = 3, picked = new Map(), calM = new Date(); calM.setDate(1);
+  const calDraw = () => {
+    const y = calM.getFullYear(), m = calM.getMonth(), now = new Date(); now.setDate(1);
+    $("#calT").textContent = `${MONTHS[m]} ${y}`;
+    $("#calPrev").disabled = y === now.getFullYear() && m === now.getMonth();
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+    let h = ["ma","di","wo","do","vr","za","zo"].map(w => `<span class="wh">${w}</span>`).join("") + "<span></span>".repeat(first);
+    for (let d = 1; d <= n; d++) { const k = iso(new Date(y, m, d)); h += `<button type="button" data-cd="${k}" class="${picked.has(k) ? "on" : ""}${k === TODAY ? " today" : ""}" ${k < TODAY ? "disabled" : ""}>${d}</button>`; }
+    $("#calG").innerHTML = h;
+    const ks = [...picked.keys()].sort();
+    $("#calSel").innerHTML = ks.map(k => { const x = parse(k); return `<div class="selrow"><b>${WD_LONG[x.getDay()]} ${short(k)}</b><input type="time" data-tm="${k}" value="${picked.get(k) || ""}" aria-label="Tijd (mag leeg)"><button type="button" data-un="${k}" aria-label="Weghalen">×</button></div>`; }).join("");
+  };
+  $("#calPrev").onclick = () => { calM.setMonth(calM.getMonth() - 1); calDraw(); };
+  $("#calNext").onclick = () => { calM.setMonth(calM.getMonth() + 1); calDraw(); };
+  $("#calG").onclick = e => { const b = e.target.closest("[data-cd]"); if (!b || b.disabled) return; const k = b.dataset.cd; picked.has(k) ? picked.delete(k) : picked.set(k, ""); calDraw(); draw(); };
+  $("#calSel").onclick = e => { const b = e.target.closest("[data-un]"); if (b) { picked.delete(b.dataset.un); calDraw(); draw(); } };
+  $("#calSel").oninput = e => { const i = e.target.closest("[data-tm]"); if (i) picked.set(i.dataset.tm, i.value); };
   $("#nDays").innerHTML = [1,2,3,4,5,6,0].map(d => `<button type="button" data-d="${d}">${WD[d]}</button>`).join("");
   const draw = () => {
     document.querySelectorAll("#nDays button").forEach(b => b.classList.toggle("on", days.has(+b.dataset.d)));
     document.querySelectorAll("#nPer button").forEach(b => b.classList.toggle("on", +b.dataset.m === months));
+    $("#nDaysF").hidden = months === 0; $("#nCalF").hidden = months !== 0;
+    if (months === 0) { const ks = [...picked.keys()].sort(); $("#nPrev").textContent = ks.length ? `${ks.length} ${ks.length === 1 ? "datum" : "datums"} om te prikken, ${short(ks[0])}${ks.length > 1 ? ` t/m ${short(ks.at(-1))}` : ""}. Een tijd erbij is niet verplicht.` : "Tik in de kalender de dagen aan."; return; }
     const { start, end } = period(months); const n = days.size ? datesFrom(start, end, [...days]).length : 0;
     $("#nPrev").textContent = days.size ? `${n} dagen om te prikken: ${daysList([...days])}, ${short(start)} t/m ${short(end)} ${parse(end).getFullYear()}.` : "Kies minstens één dag.";
   };
   $("#nDays").onclick = e => { const b = e.target.closest("button"); if (!b) return; const d = +b.dataset.d; days.has(d) ? days.delete(d) : days.add(d); draw(); };
   document.querySelectorAll("#newDlg [data-preset]").forEach(b => b.onclick = () => { days = new Set(b.dataset.preset.split(",").map(Number)); draw(); });
-  $("#nPer").onclick = e => { const b = e.target.closest("button"); if (!b) return; months = +b.dataset.m; draw(); };
+  $("#nPer").onclick = e => { const b = e.target.closest("button"); if (!b) return; months = +b.dataset.m; if (!months) calDraw(); draw(); };
   $("#newBtn").onclick = () => { $("#nMe").value = globalMe(); draw(); $("#newDlg").showModal(); };
   $("#nGo").onclick = async () => {
     const name = $("#nName").value.trim(), me = $("#nMe").value.trim();
     if (!name) { toast("Geef de prikker een naam"); $("#nName").focus(); return; }
-    if (!days.size) { toast("Kies minstens één dag"); return; }
+    if (months && !days.size) { toast("Kies minstens één dag"); return; }
+    if (!months && !picked.size) { toast("Tik minstens één datum aan"); return; }
     if (!me) { toast("Vul je naam in"); $("#nMe").focus(); return; }
     const b = $("#nGo"); b.disabled = true; b.textContent = "Bezig…";
     try {
       const { start, end } = period(months);
-      const r = await call("POST", "/trips", { name, start, end, weekdays:[...days], ownerName: me });
+      const body = months ? { name, start, end, weekdays:[...days], ownerName: me }
+        : { name, dates: [...picked.keys()].sort(), times: Object.fromEntries([...picked].filter(([, t]) => t)), weekdays: [], ownerName: me };
+      const r = await call("POST", "/trips", body);
       setOwner(r.id, r.token); LS.set("prikker-me", me);
       const f = $("#nImg").files[0];
       if (f) { try { await call("PUT", `/trip/${r.id}/img`, await shrink(f), { owner: r.token }); } catch { toast("Foto lukte niet; kan later via Beheer"); } }
@@ -606,11 +654,11 @@ function startTrip(id){
 function applyMeta(){
   document.title = `${META.name} · Datumprikker`;
   $("#tname").textContent = META.name;
-  BASE = datesFrom(META.start, META.end, META.weekdays || [1,2,4]);
+  BASE = Array.isArray(META.dates) && META.dates.length ? [...META.dates] : datesFrom(META.start, META.end, META.weekdays || [1,2,4]);
   DATES = [...new Set([...BASE, ...S.extra])].sort();
   WEEKS = weeks();
-  $("#range").textContent = META.fixed ? `🗓️ ${spanTxt(META.fixed.from, META.fixed.to)} ${parse(META.fixed.to).getFullYear()}` : `${daysList(META.weekdays || [])} · ${short(META.start)} t/m ${short(META.end)} ${parse(META.end).getFullYear()}`.replace(/^./, c => c.toUpperCase());
-  $("#best-h").textContent = `Beste weken (${daysList(META.weekdays || [])})`;
+  $("#range").textContent = META.fixed ? `🗓️ ${spanTxt(META.fixed.from, META.fixed.to)} ${parse(META.fixed.to).getFullYear()}` : `${LOOSE() ? `${BASE.length} ${BASE.length === 1 ? "datum" : "datums"}` : daysList(META.weekdays || [])} · ${short(META.start)}${META.start !== META.end ? ` t/m ${short(META.end)}` : ""} ${parse(META.end).getFullYear()}`.replace(/^./, c => c.toUpperCase());
+  $("#best-h").textContent = LOOSE() ? "Beste dagen" : `Beste weken (${daysList(META.weekdays || [])})`;
   const bg = META.img ? `url('${imgUrl(T, META.img)}')` : T === CONFIG.defaultTrip ? "url('hero.jpg')" : "";
   $("#hero").style.backgroundImage = bg;
   $("#ownerBtn").hidden = false; document.querySelectorAll("#ownDlg .own").forEach(b => b.hidden = !OWNER); $("#ownH").textContent = OWNER ? "Beheer" : "Opties";
@@ -716,7 +764,7 @@ function buildPick(){
     const open = w.dates.some(d => d >= TODAY);
     html += `<div class="week"><div class="week-h"><b>Week ${w.no}<small>${span(w)}</small></b>${open ? `<button class="allbtn" data-week="${w.key}"></button>` : ""}</div><div class="days" style="grid-template-columns:repeat(${Math.max(3, w.dates.length)},minmax(0,1fr))">`;
     for (const d of w.dates) { const dt = parse(d); const past = d < TODAY;
-      html += `<button class="day" data-d="${d}" ${past?"disabled":""}><span class="wd">${WD[dt.getDay()]}</span><span class="dn">${dt.getDate()}</span><span class="st">${past?"voorbij":""}</span>${BASE.includes(d) ? "" : `<span class="x">+</span>`}</button>`; }
+      html += `<button class="day" data-d="${d}" ${past?"disabled":""}><span class="wd">${WD[dt.getDay()]}</span><span class="dn">${dt.getDate()}</span>${TM(d) ? `<span class="tm">${TM(d)}</span>` : ""}<span class="st">${past?"voorbij":""}</span>${BASE.includes(d) ? "" : `<span class="x">+</span>`}</button>`; }
     html += `</div></div>`;
   }
   const sig = html; if ($("#weeks")._sig !== sig) { $("#weeks").innerHTML = html; $("#weeks")._sig = sig; }
@@ -743,14 +791,20 @@ function renderSum(){
   if (!ps.length) { $("#best").innerHTML = `<div class="empty">Nog niemand heeft geprikt.</div>`; $("#grid").innerHTML = ""; }
   else {
     const scored = scoredWeeks(ps).filter(x => x.pts > 0).sort((a,b) => b.full.length - a.full.length || b.almost.length - a.almost.length || b.pts - a.pts).slice(0, 3);
+    if (LOOSE()) {
+      const top = DATES.filter(d => d >= TODAY).map(d => ({ d, yes: ps.filter(p => p.v[d] === 2), may: ps.filter(p => p.v[d] === 1) }))
+        .filter(x => x.yes.length || x.may.length).sort((a,b) => b.yes.length - a.yes.length || b.may.length - a.may.length || a.d.localeCompare(b.d)).slice(0, 3);
+      $("#best").innerHTML = top.length ? top.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">${WD_LONG[parse(x.d).getDay()]} ${short(x.d)}${TM(x.d) ? ` · ${TM(x.d)}` : ""}</div><div class="s">${x.yes.length} van ${ps.length} kan${x.yes.length ? `: ${x.yes.map(p => esc(p.n)).join(", ")}` : ""}${x.may.length ? ` · misschien: ${x.may.map(p => esc(p.n)).join(", ")}` : ""}</div></div>${OWNER ? `<button class="fixbtn" data-fix="d:${x.d}">${META.fixed && META.fixed.from === x.d && META.fixed.to === x.d ? "✓ Vast" : "Vastzetten"}</button>` : ""}</div>`).join("") : `<div class="empty">Nog geen dag waar iemand kan.</div>`;
+    } else
     $("#best").innerHTML = scored.length ? scored.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">Week ${x.w.no} · ${span(x.w)}</div><div class="s">${x.full.length} van ${ps.length} kan alle dagen${x.full.length ? `: ${x.full.map(p => esc(p.n)).join(", ")}` : ""}${x.almost.length ? ` · misschien: ${x.almost.map(p => esc(p.n)).join(", ")}` : ""}</div></div>${fixBtn(x.w)}</div>`).join("") : `<div class="empty">Nog geen week waar iemand kan.</div>`;
     const ds = DATES.filter(d => d >= TODAY);
-    let t = `<table><thead><tr><th class="nm"></th>${ds.map(d => { const x = parse(d); return `<th class="dt">${WD[x.getDay()]}<b>${x.getDate()}</b>${x.getDate()<=7 && x.getDay()===1 || d===ds[0] ? MON_S[x.getMonth()] : ""}</th>`; }).join("")}</tr></thead><tbody>`;
+    let t = `<table><thead><tr><th class="nm"></th>${ds.map(d => { const x = parse(d); return `<th class="dt">${WD[x.getDay()]}<b>${x.getDate()}</b>${x.getDate()<=7 && x.getDay()===1 || d===ds[0] || LOOSE() ? MON_S[x.getMonth()] : ""}${TM(d) ? `<span class="tm">${TM(d)}</span>` : ""}</th>`; }).join("")}</tr></thead><tbody>`;
     for (const p of ps) t += `<tr><th class="nm">${esc(p.n)}${OWNER || idOf(p.n) === idOf(S.me) ? `<button class="del" data-del="${esc(idOf(p.n))}" aria-label="${esc(p.n)} verwijderen">×</button>` : ""}</th>${ds.map(d => { const k = p.v[d]||0; return `<td class="c ${k===2?"y":k===1?"m":""}">${k===2?"✓":k===1?"?":""}</td>`; }).join("")}</tr>`;
     t += `<tr class="tot"><th class="nm">Kan</th>${ds.map(d => `<td>${ps.filter(p => p.v[d]===2).length || ""}</td>`).join("")}</tr></tbody></table>`;
     $("#grid").innerHTML = t;
   }
-  if (OWNER) $("#fixSel").innerHTML = `<option value="">Andere week kiezen…</option>` + WEEKS.filter(w => w.dates.at(-1) >= TODAY).map(w => `<option value="${w.key}">Week ${w.no} · ${span(w)}</option>`).join("");
+  if (OWNER && LOOSE()) $("#fixSel").innerHTML = `<option value="">Andere dag kiezen…</option>` + DATES.filter(d => d >= TODAY).map(d => `<option value="d:${d}">${WD[parse(d).getDay()]} ${short(d)}${TM(d) ? " · " + TM(d) : ""}</option>`).join("");
+  else if (OWNER) $("#fixSel").innerHTML = `<option value="">Andere week kiezen…</option>` + WEEKS.filter(w => w.dates.at(-1) >= TODAY).map(w => `<option value="${w.key}">Week ${w.no} · ${span(w)}</option>`).join("");
 }
 function renderQ(){
   const qs = S.questions || [], me = mine(), ps = people();
@@ -770,14 +824,16 @@ function fixedDays(){
   if (inR.length) return inR;
   const out = []; const d = parse(META.fixed.from); while (iso(d) <= META.fixed.to) { out.push(iso(d)); d.setDate(d.getDate()+1); } return out;
 }
+function gTime(d, t, plusH){ const x = parse(d); const [h, m] = t.split(":").map(Number); x.setHours(h + plusH, m); return `${iso(x).replace(/-/g,"")}T${String(x.getHours()).padStart(2,"0")}${String(x.getMinutes()).padStart(2,"0")}00`; }
 function renderTrip(){
   if (!META.fixed) return;
   const f = META.fixed, n = daysUntil(f.from);
-  $("#fixDate").textContent = `${spanTxt(f.from, f.to)} ${parse(f.to).getFullYear()}`;
+  const ft = f.from === f.to ? TM(f.from) : "";
+  $("#fixDate").textContent = `${spanTxt(f.from, f.to)} ${parse(f.to).getFullYear()}${ft ? " · " + ft : ""}`;
   $("#countdown").textContent = n > 1 ? `Nog ${n} dagen!` : n === 1 ? "Morgen is het zover!" : n === 0 ? "Vandaag is het zover!" : f.to >= TODAY ? "We zijn onderweg 🚵" : "Dit was een mooie trip.";
   $("#icsLink").href = `${API}/trip/${T}/ics`;
   const end = parse(f.to); end.setDate(end.getDate() + 1);
-  $("#gcalLink").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(META.name)}&dates=${f.from.replace(/-/g,"")}/${iso(end).replace(/-/g,"")}&details=${encodeURIComponent(link())}`;
+  $("#gcalLink").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(META.name)}&dates=${ft ? gTime(f.from, ft, 0) + "/" + gTime(f.from, ft, 2) + "&ctz=Europe/Amsterdam" : f.from.replace(/-/g,"") + "/" + iso(end).replace(/-/g,"")}&details=${encodeURIComponent(link())}`;
   const me = mine(), ps = people();
   $("#goYes").classList.toggle("on", me?.go === 1); $("#goNo").classList.toggle("on", me?.go === 0);
   const yes = ps.filter(p => p.go === 1), no = ps.filter(p => p.go === 0), open = ps.filter(p => p.go !== 1 && p.go !== 0);
@@ -786,7 +842,7 @@ function renderTrip(){
     + (open.length ? `<div><b>Nog niet gereageerd (${open.length}):</b> <span class="n">${open.map(p => esc(p.n)).join(", ")}</span></div>` : "");
   const routes = META.routes || {};
   $("#dayplan").innerHTML = fixedDays().map(d => { const x = parse(d), r = routes[d];
-    return `<div class="dp"><div class="dd"><small>${WD[x.getDay()]}</small><b>${x.getDate()}</b></div><div class="info">${r ? `<div class="rn">${esc(r.name)}</div><div class="rs">${r.km ? r.km.toLocaleString("nl-NL",{maximumFractionDigits:1}) + " km" : ""}${r.hm ? " · " + Math.round(r.hm) + " hm" : ""}</div>` : `<div class="rs">${OWNER ? "Nog geen route" : "Route volgt"}</div>`}</div>
+    return `<div class="dp"><div class="dd"><small>${WD[x.getDay()]}</small><b>${x.getDate()}</b>${TM(d) ? `<small>${TM(d)}</small>` : ""}</div><div class="info">${r ? `<div class="rn">${esc(r.name)}</div><div class="rs">${r.km ? r.km.toLocaleString("nl-NL",{maximumFractionDigits:1}) + " km" : ""}${r.hm ? " · " + Math.round(r.hm) + " hm" : ""}</div>` : `<div class="rs">${OWNER ? "Nog geen route" : "Route volgt"}</div>`}</div>
       <div class="acts">${r ? `<a href="${esc(r.link)}">Bekijk</a>` : ""}${OWNER ? `<button data-route="${d}">${r ? "Wijzig" : "Kies"}</button>` : ""}</div></div>`; }).join("");
   $("#routeHint").textContent = OWNER ? "Kies per dag een route uit je Routebak. Iedereen kan hem bekijken en naar zijn Wahoo of Garmin sturen." : "Tik op Bekijk om de route op de kaart te zien en naar je Wahoo of Garmin te sturen.";
 }
@@ -859,13 +915,16 @@ async function patch(body, msg){
   catch { toast("Dat lukte niet. Probeer het zo nog eens."); return false; }
 }
 function fixWeek(key){
+  if (key.startsWith("d:")) { const d = key.slice(2); if (META.fixed && META.fixed.from === d && META.fixed.to === d) return;
+    if (!confirm(`De datum vastzetten op ${WD_LONG[parse(d).getDay()]} ${short(d)}${TM(d) ? " om " + TM(d) : ""}? Iedereen ziet dan de datum, de agenda-knop en kan zich aanmelden.`)) return;
+    patch({ fixed: { from: d, to: d } }).then(okk => { if (okk) { show("trip"); ok("Datum staat vast!", "Iedereen kan zich nu aanmelden en het in zijn agenda zetten."); } }); return; }
   const w = WEEKS.find(x => x.key === key); if (!w) return;
   if (META.fixed && META.fixed.from === w.dates[0]) return;
   if (!confirm(`De datum vastzetten op week ${w.no} (${span(w)})? Iedereen ziet dan de datum, de agenda-knop en kan zich aanmelden.`)) return;
   patch({ fixed: { from: w.dates[0], to: w.dates.at(-1) } }).then(okk => { if (okk) { show("trip"); ok("Datum staat vast!", "Iedereen kan zich nu aanmelden en de trip in zijn agenda zetten."); } });
 }
 $("#best").onclick = e => { const b = e.target.closest("[data-fix]"); if (b) fixWeek(b.dataset.fix); };
-$("#fixGo").onclick = () => { const k = $("#fixSel").value; if (k) fixWeek(k); else toast("Kies eerst een week"); };
+$("#fixGo").onclick = () => { const k = $("#fixSel").value; if (k) fixWeek(k); else toast(LOOSE() ? "Kies eerst een dag" : "Kies eerst een week"); };
 $("#ownerBtn").onclick = () => { $("#oUnfix").hidden = !OWNER || !META.fixed; $("#ownDlg").showModal(); };
 $("#oHide").onclick = () => { if (hideTrip(T, META.name)) location.href = "./?lijst"; };
 $("#oName").onclick = () => { const n = prompt("Nieuwe naam", META.name); if (n && n.trim()) { $("#ownDlg").close(); patch({ name: n.trim() }, "Naam gewijzigd"); } };
