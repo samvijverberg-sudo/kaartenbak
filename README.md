@@ -35,11 +35,11 @@ Je routes (MTB, racefiets, gravel, hardlopen, wandelen of een eigen soort) op je
 
 # MTB-trip datumprikker
 
-Prik je dagen voor de MTB-trip met de mannen: alle maandagen, dinsdagen en woensdagen van 7 december 2026 t/m 3 maart 2027. Werkt zonder account.
+Prik je dagen voor de MTB-trip met de mannen: alle maandagen, dinsdagen en donderdagen van 7 december 2026 t/m 4 maart 2027. Werkt zonder account.
 
 **Open de app:** https://samvijverberg-sudo.github.io/kaartenbak/mtb/
 
 - Vul je naam in en tik je dagen aan: één keer = kan, twee keer = misschien, drie keer = wissen. Of tik **Hele week kan**.
 - **Stuur naar de groep**: de link gaat via WhatsApp en bevat alle antwoorden die jij kent. Wie hem opent, krijgt die antwoorden erbij en prikt zelf.
-- **Overzicht**: de beste weken (wie kan ma t/m wo) en per dag wie kan.
+- **Overzicht**: de beste weken (wie kan ma, di en do) en per dag wie kan.
 - Periode aanpassen: `CONFIG` bovenin het script in `mtb/index.html`.
