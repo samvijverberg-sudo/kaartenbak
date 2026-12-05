@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MTB-trip · Datumprikker</title>
-<meta name="description" content="Prik je dagen voor de MTB-trip met de mannen: maandag, dinsdag en donderdag, de komende drie maanden.">
-<meta property="og:title" content="MTB-trip met de mannen · prik je dagen">
-<meta property="og:description" content="Welke ma, di en do kun jij? Tik je dagen aan en stuur het terug in de groep.">
+<title>Datumprikker · Routebak</title>
+<meta name="description" content="Plan samen een datum: prik je dagen, beantwoord vragen en zie wie meegaat.">
+<meta property="og:title" content="Datumprikker · prik je dagen">
+<meta property="og:description" content="Welke dagen kun jij? Tik je dagen aan en druk op Opslaan.">
 <meta property="og:image" content="https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/og.jpg">
 <meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 :root{
   --bg:#EEF3F8; --card:#FFFFFF; --fg:#13202C; --muted:#5B6B7A; --line:#D8E1EA;
   --blue:#1673C4; --blue-d:#0E4E86; --red:#D9362B; --soft:#E3EDF7;
-  --yes:#1F9D55; --yes-bg:#DDF3E6; --maybe:#C98A06; --maybe-bg:#FBEFCF;
+  --yes:#1F9D55; --yes-bg:#DDF3E6; --maybe:#C98A06; --maybe-bg:#FBEFCF; --no-bg:#F8E1DF;
   --display:ui-rounded,"SF Pro Rounded","Segoe UI Variable Display",system-ui,-apple-system,sans-serif;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
@@ -28,40 +28,53 @@
 @media (prefers-color-scheme:dark){:root{
   --bg:#0D141B; --card:#16202A; --fg:#E6EDF3; --muted:#93A3B2; --line:#26323E;
   --blue:#5AA8EE; --blue-d:#0E4E86; --red:#F06A5F; --soft:#1B2A38;
-  --yes:#4CCB84; --yes-bg:#173726; --maybe:#F0BC48; --maybe-bg:#3A2F12;
+  --yes:#4CCB84; --yes-bg:#173726; --maybe:#F0BC48; --maybe-bg:#3A2F12; --no-bg:#3A1D1B;
   color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;min-height:100vh}
-button,input{font-family:inherit;font-size:inherit}
+button,input,textarea,select{font-family:inherit;font-size:inherit}
 [hidden]{display:none!important}
+a{color:var(--blue)}
 
-.hero{position:relative;height:min(58vw,340px);min-height:230px;background:#0E4E86 url(hero.jpg) center 38%/cover no-repeat;color:#fff}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,28,48,.35) 0%,rgba(8,28,48,0) 35%,rgba(8,28,48,.15) 55%,rgba(8,28,48,.85) 100%)}
+/* ---------- kop met foto ---------- */
+.hero{position:relative;height:min(58vw,340px);min-height:230px;background:linear-gradient(135deg,#0E4E86,#1673C4 60%,#3E9BE8) center 38%/cover no-repeat;color:#fff}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,28,48,.4) 0%,rgba(8,28,48,0) 35%,rgba(8,28,48,.15) 55%,rgba(8,28,48,.85) 100%)}
 .hero-in{position:absolute;left:0;right:0;bottom:0;z-index:1;max-width:640px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 18px}
+.hero-top{position:absolute;z-index:2;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;padding:0 max(14px,env(safe-area-inset-left,0px))}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(8,28,48,.5);color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+.pill svg{width:18px;height:18px}
+.pill.round{padding:7px 10px}
 .kicker{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:6px}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.05;margin:8px 0 2px;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .hero p{margin:0;opacity:.92;font-size:.95rem;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 
 .wrap{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(170px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+.col{display:flex;flex-direction:column;gap:16px}
 
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 6px;margin:-16px 0 -6px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;padding:10px 8px;border-radius:10px;cursor:pointer}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;padding:10px 4px;border-radius:10px;cursor:pointer;white-space:nowrap;font-size:.95rem}
 .seg button[aria-selected="true"]{background:var(--blue);color:#fff}
-.seg .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--soft);color:var(--blue);font-size:.8rem}
+.seg .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:5px;border-radius:999px;background:var(--soft);color:var(--blue);font-size:.78rem}
 .seg button[aria-selected="true"] .badge{background:rgba(255,255,255,.22);color:#fff}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.name-card label{display:block;font-weight:700;margin-bottom:6px}
-.name-card input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);outline:none}
-.name-card input:focus{border-color:var(--blue)}
+.name-card label,.field>label{display:block;font-weight:700;margin-bottom:6px}
+.inp,.name-card input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);outline:none}
+.inp:focus,.name-card input:focus{border-color:var(--blue)}
+textarea.inp{min-height:110px;resize:vertical}
 .hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:14px;height:14px;border-radius:4px;display:inline-block;border:1.5px solid var(--line)}
 .dot.y{background:var(--yes);border-color:var(--yes)} .dot.m{background:var(--maybe);border-color:var(--maybe)}
+h2{font-family:var(--display);font-size:1.1rem;margin:0 0 10px}
+.empty{color:var(--muted);text-align:center;padding:22px 10px}
+.syncline{margin:8px 0 0;font-size:.85rem;font-weight:600;color:var(--muted)}
+.syncline.ok{color:var(--yes)} .syncline.err{color:var(--red)}
 
+/* ---------- dagen prikken ---------- */
 .month{font-family:var(--display);font-weight:800;font-size:1.15rem;margin:6px 2px -6px;text-transform:capitalize}
 .week{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px}
 .week-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -69,37 +82,35 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,7vw,2.3rem)
 .week-h small{color:var(--muted);font-weight:600;margin-left:6px}
 .allbtn{border:1px solid var(--line);background:transparent;color:var(--blue);font-weight:700;font-size:.82rem;padding:5px 10px;border-radius:999px;cursor:pointer}
 .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-html:not(.has-sync) .sync, html.has-sync .nosync{display:none!important}
-.syncline{margin:8px 0 0;font-size:.85rem;font-weight:600;color:var(--muted)}
-.syncline.ok{color:var(--yes)} .syncline.err{color:var(--red)}
-.addday{display:flex;flex-direction:column;gap:10px}
-.addday .row{display:flex;gap:8px}
-.addday input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
-.addday .go{border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;padding:0 16px;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);color:var(--fg);border-radius:999px;padding:4px 6px 4px 11px;font-size:.85rem;font-weight:600}
-.chip button{border:0;background:transparent;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;padding:2px 5px}
-.linkbtn{align-self:flex-start;border:1.5px dashed var(--line);background:transparent;color:var(--blue);font-weight:700;padding:9px 14px;border-radius:12px;cursor:pointer}
-.day .x{position:absolute;top:4px;right:6px;font-size:.62rem;font-weight:800;color:var(--blue)}
-.day{position:relative}
-.day{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .08s}
+.day{position:relative;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .08s}
 .day:active{transform:scale(.96)}
 .day .wd{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .day .dn{font-family:var(--display);font-size:1.35rem;font-weight:800;line-height:1.1}
 .day .st{font-size:.75rem;font-weight:700;min-height:1.1em;color:var(--muted)}
+.day .x{position:absolute;top:4px;right:6px;font-size:.62rem;font-weight:800;color:var(--blue)}
 .day.y{background:var(--yes-bg);border-color:var(--yes)} .day.y .st{color:var(--yes)}
 .day.m{background:var(--maybe-bg);border-color:var(--maybe)} .day.m .st{color:var(--maybe)}
 .day[disabled]{opacity:.4;cursor:default}
+.addday{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+.addday input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+.go{border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;padding:11px 16px;cursor:pointer}
+.go.ghost{background:var(--soft);color:var(--blue)}
+.go.red{background:var(--no-bg);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);color:var(--fg);border-radius:999px;padding:4px 6px 4px 11px;font-size:.85rem;font-weight:600}
+.chip button{border:0;background:transparent;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;padding:2px 5px}
+.linkbtn{align-self:flex-start;border:1.5px dashed var(--line);background:transparent;color:var(--blue);font-weight:700;padding:9px 14px;border-radius:12px;cursor:pointer}
 
-.best{display:flex;flex-direction:column;gap:10px}
+/* ---------- overzicht ---------- */
+.best{display:flex;flex-direction:column;gap:12px}
 .best-item{display:flex;gap:12px;align-items:center}
 .rank{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--blue)}
 .best-item:first-child .rank{background:var(--red);color:#fff}
 .best-item .t{font-weight:700}
 .best-item .s{color:var(--muted);font-size:.88rem}
-h2{font-family:var(--display);font-size:1.1rem;margin:0 0 10px}
-.empty{color:var(--muted);text-align:center;padding:22px 10px}
-
+.best-item>div:nth-child(2){flex:1;min-width:0}
+.fixbtn{flex:0 0 auto;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:.82rem;padding:8px 10px;cursor:pointer}
 .grid{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
 table{border-collapse:separate;border-spacing:3px;font-size:.82rem}
 th{font-weight:700;color:var(--muted);white-space:nowrap}
@@ -111,41 +122,142 @@ td.c.y{background:var(--yes);color:#fff} td.c.m{background:var(--maybe);color:#f
 tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 .del{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px;font-size:1rem}
 
+/* ---------- trip (vaste datum) ---------- */
+.banner{background:linear-gradient(135deg,#0E4E86,#1673C4);color:#fff;border:0}
+.banner .k{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.banner .d{font-family:var(--display);font-size:1.6rem;font-weight:800;line-height:1.15;margin:4px 0 2px}
+.banner .c{font-weight:700;opacity:.92}
+.banner .row{margin-top:12px;flex-wrap:wrap}
+.banner a.go{background:rgba(255,255,255,.18);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.gobtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gobtn{border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:14px;padding:14px 8px;font-weight:800;cursor:pointer;font-size:1rem}
+.gobtn.on.yes{background:var(--yes);border-color:var(--yes);color:#fff}
+.gobtn.on.no{background:var(--red);border-color:var(--red);color:#fff}
+.who{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.who b{font-weight:800}
+.who .n{color:var(--muted)}
+.dayplan{display:flex;flex-direction:column;gap:10px}
+.dp{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.dp .dd{flex:0 0 auto;width:48px;text-align:center}
+.dp .dd small{display:block;font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase}
+.dp .dd b{font-family:var(--display);font-size:1.4rem;line-height:1}
+.dp .info{flex:1;min-width:0}
+.dp .info .rn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp .info .rs{font-size:.85rem;color:var(--muted)}
+.dp .acts{display:flex;gap:6px;flex:0 0 auto}
+.dp .acts a,.dp .acts button{border:0;border-radius:10px;background:var(--soft);color:var(--blue);font-weight:700;font-size:.82rem;padding:8px 10px;cursor:pointer;text-decoration:none}
+
+/* ---------- vragen ---------- */
+.q h3{margin:0;font-size:1.05rem;font-family:var(--display)}
+.q .qm{font-size:.8rem;color:var(--muted);margin:2px 0 10px;display:flex;justify-content:space-between;gap:8px}
+.opt{position:relative;display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;overflow:hidden}
+.opt .fill{position:absolute;left:0;top:0;bottom:0;background:var(--soft);z-index:0;transition:width .2s}
+.opt .lab{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.opt .nm{position:relative;z-index:1;display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.opt.on{border-color:var(--blue)}
+.opt.on .lab::before{content:"✓ ";color:var(--blue)}
+.tpl{display:flex;flex-wrap:wrap;gap:6px}
+.tpl button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:7px 12px;font-weight:600;font-size:.88rem;cursor:pointer}
+.check{display:flex;align-items:center;gap:8px;font-weight:600}
+.check input{width:20px;height:20px}
+
+/* ---------- lijst ---------- */
+.lhead{max-width:640px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lhead h1{color:var(--fg);text-shadow:none;margin:0}
+.lhead p{margin:4px 0 0;color:var(--muted)}
+.newbtn{flex:0 0 auto;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;padding:11px 16px;cursor:pointer}
+.tlist{display:flex;flex-direction:column;gap:10px;list-style:none;margin:0;padding:0}
+.titem{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-decoration:none;color:var(--fg)}
+.thumb{flex:0 0 auto;width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#0E4E86,#3E9BE8) center/cover;display:grid;place-items:center;color:#fff}
+.thumb svg{width:30px;height:30px;opacity:.9}
+.titem .tt{flex:1;min-width:0}
+.titem .tn{font-weight:800;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titem .ts{font-size:.86rem;color:var(--muted);margin-top:2px}
+.titem .ts b{color:var(--yes)}
+.titem .chev{color:var(--muted);flex:0 0 auto}
+.arch{opacity:.8}
+.arch .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.arch .acts button{border:0;border-radius:10px;background:var(--soft);color:var(--blue);font-weight:700;font-size:.82rem;padding:7px 10px;cursor:pointer}
+.arch .acts button.red{background:var(--no-bg);color:var(--red)}
+details.archbox summary{cursor:pointer;font-weight:800;color:var(--muted);padding:6px 2px;list-style:none}
+details.archbox summary::-webkit-details-marker{display:none}
+details.archbox[open] summary{margin-bottom:10px}
+.wdpick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wdpick button,.perpick button{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:10px 0;font-weight:800;cursor:pointer;text-transform:uppercase;font-size:.85rem}
+.wdpick button.on,.perpick button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.perpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.perpick button{text-transform:none;font-size:.9rem}
+.preview{font-size:.88rem;color:var(--muted)}
+
+/* ---------- vensters ---------- */
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 40px);background:var(--card);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,20,32,.5)}
+.dlg{padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg-h h2{margin:0;font-size:1.25rem}
+.x{border:0;background:var(--soft);color:var(--fg);border-radius:999px;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:13px 14px;font-weight:700;cursor:pointer}
+.menu button small{display:block;color:var(--muted);font-weight:500;font-size:.82rem}
+.menu button.red{color:var(--red)}
+.rpick{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto}
+.rpick button{display:flex;justify-content:space-between;gap:10px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:11px 12px;cursor:pointer}
+.rpick button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpick button span{color:var(--muted);font-size:.85rem;flex:0 0 auto}
+
+/* ---------- onderbalk ---------- */
 .bar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:10;padding:12px max(16px,env(safe-area-inset-left,0px)) 10px;background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 30%)}
 .bar-in{max-width:640px;margin:0 auto;display:flex;gap:10px}
 .btn{flex:1;border:0;border-radius:14px;padding:15px 16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.primary{background:#25D366;color:#073B1C;box-shadow:0 6px 18px rgba(37,211,102,.35)}
-.btn.ghost{flex:0 0 auto;background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .btn svg{width:20px;height:20px}
+.btn.wa{flex:0 0 auto;background:var(--card);color:#1FA855;border:1px solid var(--line)}
 .btn.save{background:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(22,115,196,.35);font-size:1.05rem}
 .btn.save.done{background:var(--yes);box-shadow:0 6px 18px rgba(31,157,85,.3)}
 .btn.save.off{background:var(--line);color:var(--muted);box-shadow:none}
 .btn.save.todo{animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-html.has-sync #share{flex:0 0 auto;background:var(--card);color:#1FA855;border:1px solid var(--line);box-shadow:none;padding:15px 16px}
-html.has-sync #share span{display:none}
-html.has-sync #copy{display:none}
-html:not(.has-sync) #savebtn{display:none}
 .saved{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(8,20,32,.45);padding:24px}
 .saved>div{background:var(--card);border-radius:22px;padding:26px 24px;text-align:center;max-width:320px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .saved .ok{width:64px;height:64px;border-radius:50%;background:var(--yes);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
 .saved .ok svg{width:34px;height:34px}
 .saved h3{font-family:var(--display);font-size:1.4rem;margin:0 0 6px}
 .saved p{margin:0;color:var(--muted)}
-
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:8px;background:var(--card);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
 .tabbar a{flex:0 1 160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.75rem}
 .tabbar a svg{width:24px;height:24px}
 .tabbar a[aria-current="page"]{color:var(--blue)}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-<header class="hero">
+
+<!-- ================= LIJST ================= -->
+<section id="listView" hidden>
+  <div class="lhead">
+    <div><h1>Datumprikker</h1><p>Plan samen een datum.</p></div>
+    <button class="newbtn" id="newBtn" type="button">+ Nieuw</button>
+  </div>
+  <div class="wrap" style="padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))">
+    <ul class="tlist" id="tlist"></ul>
+    <details class="archbox" id="archBox" hidden>
+      <summary id="archSum">Archief</summary>
+      <ul class="tlist" id="alist"></ul>
+      <p class="hint">Gearchiveerde prikkers worden na 14 dagen vanzelf verwijderd.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= PRIKKER ================= -->
+<section id="tripView" hidden>
+<header class="hero" id="hero">
+  <div class="hero-top">
+    <a class="pill" href="./?lijst" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Alle prikkers</a>
+    <button class="pill round" id="ownerBtn" type="button" hidden aria-label="Beheer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
   <div class="hero-in">
     <span class="kicker">Datumprikker</span>
-    <h1>MTB-trip met de mannen</h1>
+    <h1 id="tname">…</h1>
     <p id="range"></p>
   </div>
 </header>
@@ -153,222 +265,415 @@ html:not(.has-sync) #savebtn{display:none}
 <main class="wrap">
   <div class="tabs">
     <div class="seg" role="tablist">
-      <button role="tab" id="tab-pick" aria-selected="true">Mijn dagen</button>
+      <button role="tab" id="tab-trip" aria-selected="false" hidden>Trip</button>
+      <button role="tab" id="tab-pick" aria-selected="true">Dagen</button>
+      <button role="tab" id="tab-q" aria-selected="false">Vragen<span class="badge" id="qcount">0</span></button>
       <button role="tab" id="tab-sum" aria-selected="false">Overzicht<span class="badge" id="count">0</span></button>
     </div>
   </div>
 
-  <section id="view-pick" class="wrap" style="padding:0">
-    <div class="card name-card">
-      <label for="me">Wie ben jij?</label>
-      <input id="me" autocomplete="given-name" placeholder="Je naam" maxlength="30">
-      <p class="hint">Tik een dag één keer voor <b>kan</b>, nog een keer voor <b>misschien</b>, nog een keer om te wissen. <span class="nosync">Klaar? Stuur het terug in de groep.</span><span class="sync">Klaar? Druk onderin op <b>Opslaan</b>.</span></p>
-      <p class="syncline sync" id="syncline"></p>
+  <div class="card name-card">
+    <label for="me">Wie ben jij?</label>
+    <input id="me" autocomplete="given-name" placeholder="Je naam" maxlength="30">
+    <p class="syncline" id="syncline"></p>
+  </div>
+
+  <!-- trip -->
+  <section id="view-trip" class="col" hidden>
+    <div class="card banner">
+      <div class="k">🗓️ De datum staat vast</div>
+      <div class="d" id="fixDate"></div>
+      <div class="c" id="countdown"></div>
+      <div class="row">
+        <a class="go" id="icsLink" href="#" target="_blank" rel="noopener">＋ Agenda (iPhone)</a>
+        <a class="go" id="gcalLink" href="#" target="_blank" rel="noopener">＋ Google Agenda</a>
+      </div>
     </div>
+    <div class="card">
+      <h2>Ga jij mee?</h2>
+      <div class="gobtns">
+        <button class="gobtn yes" id="goYes" type="button">✓ Ik ga mee</button>
+        <button class="gobtn no" id="goNo" type="button">✗ Ik kan niet</button>
+      </div>
+      <div class="who" id="goWho"></div>
+    </div>
+    <div class="card">
+      <h2>Routes per dag</h2>
+      <div class="dayplan" id="dayplan"></div>
+      <p class="hint" id="routeHint"></p>
+    </div>
+  </section>
+
+  <!-- dagen -->
+  <section id="view-pick" class="col">
+    <p class="hint" style="margin:0">Tik een dag één keer voor <b>kan</b>, nog een keer voor <b>misschien</b>, nog een keer om te wissen. Klaar? Druk onderin op <b>Opslaan</b>.</p>
     <div class="legend"><span><i class="dot y"></i>Kan</span><span><i class="dot m"></i>Misschien</span><span><i class="dot"></i>Kan niet</span></div>
     <button class="linkbtn" id="addToggle" type="button">+ Dag toevoegen</button>
     <div class="card addday" id="addPanel" hidden>
       <b>Andere dag erbij</b>
       <div class="row"><input type="date" id="addDate" aria-label="Datum"><button class="go" id="addGo" type="button">Toevoegen</button></div>
       <div class="chips" id="extraList"></div>
-      <p class="hint" style="margin:0"><span class="nosync">Een toegevoegde dag gaat mee in de link, zodat de rest hem ook ziet en kan prikken.</span><span class="sync">Een toegevoegde dag ziet iedereen meteen.</span></p>
+      <p class="hint" style="margin:0">Een toegevoegde dag ziet iedereen meteen.</p>
     </div>
-    <div id="weeks" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div id="weeks" class="col" style="gap:12px"></div>
   </section>
 
-  <section id="view-sum" hidden style="display:flex;flex-direction:column;gap:16px">
+  <!-- vragen -->
+  <section id="view-q" class="col" hidden>
+    <button class="linkbtn" id="addQ" type="button">+ Vraag stellen</button>
+    <div id="qlist" class="col"></div>
+  </section>
+
+  <!-- overzicht -->
+  <section id="view-sum" class="col" hidden>
     <div class="card">
       <h2 id="best-h">Beste weken</h2>
       <div class="best" id="best"></div>
+      <div id="fixOther" hidden style="margin-top:14px">
+        <div class="row"><select class="inp" id="fixSel" aria-label="Week kiezen"></select><button class="go" id="fixGo" type="button">Vastzetten</button></div>
+      </div>
     </div>
     <div class="card">
       <h2>Per dag</h2>
       <div class="grid" id="grid"></div>
-      <p class="hint"><span class="nosync">Antwoorden komen binnen als iemand zijn link in de groep zet en jij hem opent.</span><span class="sync">Dit overzicht werkt zichzelf bij.</span></p>
+      <p class="hint">Dit overzicht werkt zichzelf bij.</p>
     </div>
   </section>
 </main>
 
 <div class="bar"><div class="bar-in">
-  <button class="btn ghost" id="copy" aria-label="Link kopiëren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
-  <button class="btn primary" id="share"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg><span class="nosync">Stuur naar de groep</span><span class="sync">Nodig de groep uit</span></button>
+  <button class="btn wa" id="share" aria-label="Nodig de groep uit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg></button>
   <button class="btn save off" id="savebtn" type="button">Opslaan</button>
 </div></div>
+</section>
+
+<!-- ================= VENSTERS ================= -->
+<dialog id="newDlg"><div class="dlg">
+  <div class="dlg-h"><h2>Nieuwe prikker</h2><button class="x" type="button" data-close>×</button></div>
+  <div class="field"><label for="nName">Naam</label><input class="inp" id="nName" maxlength="60" placeholder="Bijv. Weekendje Ardennen"></div>
+  <div class="field"><label>Welke dagen?</label><div class="wdpick" id="nDays"></div>
+    <div class="tpl" style="margin-top:8px"><button type="button" data-preset="5,6,0">Weekend</button><button type="button" data-preset="1,2,3,4,5">Doordeweeks</button><button type="button" data-preset="0,1,2,3,4,5,6">Elke dag</button></div></div>
+  <div class="field"><label>Hoe ver vooruit?</label><div class="perpick" id="nPer"><button type="button" data-m="1">1 maand</button><button type="button" data-m="3" class="on">3 maanden</button><button type="button" data-m="6">6 maanden</button></div></div>
+  <div class="field"><label for="nMe">Jouw naam</label><input class="inp" id="nMe" maxlength="30" placeholder="Je naam"></div>
+  <div class="field"><label for="nImg">Foto (mag ook later)</label><input id="nImg" type="file" accept="image/*"></div>
+  <p class="preview" id="nPrev"></p>
+  <button class="btn save" id="nGo" type="button">Prikker maken</button>
+</div></dialog>
+
+<dialog id="qDlg"><div class="dlg">
+  <div class="dlg-h"><h2>Vraag stellen</h2><button class="x" type="button" data-close>×</button></div>
+  <div class="field"><label>Snel kiezen</label><div class="tpl" id="qTpl"></div></div>
+  <div class="field"><label for="qQ">Vraag</label><input class="inp" id="qQ" maxlength="120" placeholder="Bijv. Waar gaan we heen?"></div>
+  <div class="field"><label for="qO">Antwoorden (één per regel)</label><textarea class="inp" id="qO" placeholder="Ardennen&#10;Sauerland&#10;Veluwe"></textarea></div>
+  <label class="check"><input type="checkbox" id="qM"> Meerdere antwoorden mogen</label>
+  <button class="btn save" id="qGo" type="button">Vraag plaatsen</button>
+</div></dialog>
+
+<dialog id="ownDlg"><div class="dlg">
+  <div class="dlg-h"><h2>Beheer</h2><button class="x" type="button" data-close>×</button></div>
+  <div class="menu">
+    <button type="button" id="oName">Naam wijzigen</button>
+    <button type="button" id="oImg">Foto kiezen<small>Wordt de achtergrond bovenaan</small></button>
+    <button type="button" id="oUnfix" hidden>Datum loslaten<small>Terug naar prikken</small></button>
+    <button type="button" id="oLink">Beheer op ander toestel<small>Kopieert een geheime beheerlink. Deel hem niet met de groep.</small></button>
+    <button type="button" id="oArch" class="red">Archiveren<small>Verdwijnt uit de lijst. Binnen 14 dagen terug te zetten.</small></button>
+  </div>
+  <input id="oImgFile" type="file" accept="image/*" hidden>
+</div></dialog>
+
+<dialog id="rDlg"><div class="dlg">
+  <div class="dlg-h"><h2 id="rTitle">Route kiezen</h2><button class="x" type="button" data-close>×</button></div>
+  <div class="rpick" id="rList"></div>
+</div></dialog>
+
 <div class="toast" id="toast"></div>
 <div class="saved" id="saved" hidden role="alertdialog" aria-labelledby="savedT"><div>
   <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></div>
   <h3 id="savedT">Opgeslagen!</h3>
-  <p>Iedereen ziet nu jouw dagen. Je kunt de app gewoon afsluiten.</p>
+  <p id="savedP">Iedereen ziet nu jouw keuzes. Je kunt de app gewoon afsluiten.</p>
 </div></div>
 <nav class="tabbar" aria-label="Onderdelen">
   <a href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/></svg><span>Routes</span></a>
-  <a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l1.5 11M5.5 17 9 9h6l-4.5 8H5.5M9 9 8 6.5H6"/></svg><span>MTB-trip</span></a>
+  <a href="./?lijst" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 14l2.5 2.5L16 12"/></svg><span>Prikker</span></a>
 </nav>
 
-
 <script>
-// ===== Instellingen: pas hier de periode aan =====
+// ===== Instellingen =====
 const CONFIG = {
-  start: "2026-12-07",      // eerste maandag
-  end:   "2027-03-04",      // laatste donderdag
-  weekdays: [1, 2, 4],      // ma, di, do (0 = zondag)
   url: "https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/",
-  // Gedeelde opslag (prikker-server/worker.js). Leeg = alleen delen via links.
   api: "https://mtb-prikker.samvijverberg.workers.dev",
-  trip: "mtb-2027",
+  // De eerste prikker. Links zonder ?t= (ook de oude links in de groep) openen deze.
+  defaultTrip: "mtb-2027",
+  defaultMeta: { name:"MTB-trip met de mannen", start:"2026-12-07", end:"2027-03-04", weekdays:[1,2,4] },
 };
-const KEY = "mtb-prikker-v1";
+const API = CONFIG.api.replace(/\/$/, "");
 const WD = ["zo","ma","di","wo","do","vr","za"];
+const WD_LONG = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
 const MONTHS = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 const MON_S = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const LABEL = {2:"Kan", 1:"Misschien", 0:""};
+const TEMPLATES = [
+  { q:"Waar gaan we heen?", o:[], multi:true },
+  { q:"Wie rijdt er en hoeveel plekken heb je?", o:["Ik rij, 1 plek vrij","Ik rij, 2 plekken vrij","Ik rij, 3 plekken vrij","Ik rij, 4 plekken vrij","Ik rij mee met iemand"] },
+  { q:"Heb je een fietsdrager mee?", o:["Ja, voor 2 fietsen","Ja, voor 3 of 4 fietsen","Nee"] },
+  { q:"Budget per persoon?", o:["Tot €150","€150 – €300","€300 – €500","Maakt niet uit"] },
+  { q:"Huisje of hotel?", o:["Huisje","Hotel","B&B","Maakt niet uit"] },
+  { q:"Hoeveel km per dag?", o:["Tot 40 km","40 – 60 km","60 – 80 km","Meer dan 80 km"] },
+];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const idOf = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
+let tt; function toast(s, ms){ const t = $("#toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), ms || 2600); }
+function ok(title, text){ $("#savedT").textContent = title; $("#savedP").textContent = text; const o = $("#saved"); o.hidden = false; clearTimeout(o._t); o._t = setTimeout(() => o.hidden = true, 2600); }
+$("#saved").addEventListener("click", () => $("#saved").hidden = true);
+document.querySelectorAll("dialog [data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 
 // ---- datums ----
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
-function datesFrom(start, end, weekdays){
-  const out = []; const d = parse(start); const e = parse(end);
-  while (d <= e) { if (weekdays.includes(d.getDay())) out.push(iso(d)); d.setDate(d.getDate()+1); }
-  return out;
-}
-const DAYS_SHORT = CONFIG.weekdays.map(d => WD[d]);
-const DAYS_LONG = DAYS_SHORT.slice(0,-1).join(", ").replace(/^./, c => c.toUpperCase()) + " en " + DAYS_SHORT.at(-1);
-const BASE = datesFrom(CONFIG.start, CONFIG.end, CONFIG.weekdays);
-let DATES = BASE, WEEKS = [];
-const TODAY = iso(new Date());
-function weekNo(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
-function weeks(){
-  const map = new Map();
-  for (const s of DATES) {
-    const d = parse(s); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay()+6)%7));
-    const k = iso(mon); if (!map.has(k)) map.set(k, { key:k, no:weekNo(d), dates:[] });
-    map.get(k).dates.push(s);
-  }
-  return [...map.values()];
-}
-const short = s => { const d = parse(s); return `${d.getDate()} ${MON_S[d.getMonth()]}`; };
-const span = w => { const a = parse(w.dates[0]), b = parse(w.dates.at(-1)); return a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON_S[b.getMonth()]}` : `${short(w.dates[0])} – ${short(w.dates.at(-1))}`; };
-
-// ---- opslag ----
-// state = { me: "Sam", people: { "sam": { n:"Sam", t:<epoch-min>, v:{ "2026-12-07":2 } } } }
-let state = load();
-function load(){ let o; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {} o = o || { me:"", people:{} }; o.extra = Array.isArray(o.extra) ? o.extra : []; return o; }
 const isISO = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && iso(parse(d)) === d;
-// Alle dagen: de vaste dagen plus wat iemand erbij heeft gezet.
-function refreshDates(){ DATES = [...new Set([...BASE, ...state.extra])].sort(); WEEKS = weeks(); }
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
-const idOf = n => n.trim().toLowerCase();
-const now = () => Math.floor(Date.now()/60000);
-function mine(){ const id = idOf(state.me || ""); return id ? state.people[id] : null; }
+const TODAY = iso(new Date());
+function datesFrom(start, end, weekdays){ const out = []; const d = parse(start); const e = parse(end); while (d <= e) { if (weekdays.includes(d.getDay())) out.push(iso(d)); d.setDate(d.getDate()+1); } return out; }
+function weekNo(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+const short = s => { const d = parse(s); return `${d.getDate()} ${MON_S[d.getMonth()]}`; };
+function spanTxt(a, b){ const x = parse(a), y = parse(b); if (a === b) return `${WD[x.getDay()]} ${short(a)}`; return x.getMonth() === y.getMonth() ? `${WD[x.getDay()]} ${x.getDate()} – ${WD[y.getDay()]} ${y.getDate()} ${MON_S[y.getMonth()]}` : `${WD[x.getDay()]} ${short(a)} – ${WD[y.getDay()]} ${short(b)}`; }
+const span = w => { const a = parse(w.dates[0]), b = parse(w.dates.at(-1)); return a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON_S[b.getMonth()]}` : `${short(w.dates[0])} – ${short(w.dates.at(-1))}`; };
+const daysUntil = d => Math.round((parse(d) - parse(TODAY)) / 864e5);
+const daysList = wds => { const s = [1,2,3,4,5,6,0].filter(d => wds.includes(d)).map(d => WD[d]); return s.length > 1 ? s.slice(0,-1).join(", ") + " en " + s.at(-1) : (s[0] || ""); };
 
-// ---- links: alle antwoorden compact in de #hash ----
-// payload = { s:"<eerste datum>", w:[1,2,3], a:[[naam, tijd, "0212..."], ...] }
-function b64e(str){ const b = new TextEncoder().encode(str); let s=""; b.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
-function b64d(str){ const s = atob(str.replace(/-/g,"+").replace(/_/g,"/")); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); }
-function encode(){
-  const a = Object.values(state.people).filter(p => p.n).map(p => [p.n, p.t, DATES.map(d => p.v[d] || 0).join("")]);
-  return b64e(JSON.stringify({ s:CONFIG.start, e:CONFIG.end, w:CONFIG.weekdays, x:state.extra, a }));
-}
-function decode(h){
-  const o = JSON.parse(b64d(h));
-  const x = (Array.isArray(o.x) ? o.x : []).filter(isISO);
-  const dates = [...new Set([...datesFrom(o.s, o.e || CONFIG.end, o.w || CONFIG.weekdays), ...x])].sort();
-  const people = (o.a || []).map(([n, t, codes]) => {
-    const v = {}; [...String(codes)].forEach((c, i) => { const k = +c; if (dates[i] && (k===1 || k===2)) v[dates[i]] = k; });
-    return { n:String(n).slice(0,30), t:+t || 0, v };
-  });
-  return { people, extra:x };
-}
-function importHash(){
-  const m = location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/); if (!m) return;
-  let got; try { got = decode(m[1]); } catch { toast("Deze link kon ik niet lezen"); return; }
-  const list = got.people;
-  const newDays = got.extra.filter(d => !state.extra.includes(d) && !BASE.includes(d));
-  if (newDays.length) { state.extra.push(...newDays); refreshDates(); buildPick(); }
-  const myId = idOf(state.me || ""); let n = 0, last = "";
-  for (const p of list) {
-    const id = idOf(p.n); if (!id) continue;
-    const cur = state.people[id];
-    if (id === myId && cur) continue;                 // je eigen keuze overschrijven we nooit
-    if (!cur || p.t > cur.t) { state.people[id] = p; n++; last = p.n; }
-  }
-  if (API && (n || newDays.length)) state.synced = false;   // nieuwe antwoorden uit een oude link gaan mee naar de server
-  save(); history.replaceState(null, "", location.pathname + location.search);
-  if (newDays.length && n === 0) toast(newDays.length === 1 ? "Er is een dag bijgekomen" : `${newDays.length} dagen bijgekomen`); else
-  toast(n === 0 ? "Alles was al bijgewerkt" : n === 1 ? `Antwoord van ${last} binnengehaald` : `${n} antwoorden binnengehaald`);
-  if (state.me) show("sum");
-}
+// ---- opslag op dit toestel ----
+const LS = { get(k, f){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const owners = () => LS.get("prikker-owner", {});
+const ownerToken = id => owners()[id] || "";
+function setOwner(id, token){ const o = owners(); o[id] = token; LS.set("prikker-owner", o); }
+function globalMe(){ return LS.get("prikker-me", "") || (LS.get("mtb-prikker-v1", {}).me || ""); }
 
-// ---- gedeelde opslag ----
-const API = (CONFIG.api || "").replace(/\/$/, "");
-if (API) document.documentElement.classList.add("has-sync");
-const TRIP_URL = API ? `${API}/trip/${CONFIG.trip}` : "";
-function setSync(kind, text){ const el = $("#syncline"); if (!el) return; el.className = "syncline sync " + kind; el.textContent = text; }
-async function api(method, path, body, keepalive){
-  const r = await fetch(TRIP_URL + path, { method, cache:"no-store", keepalive: !!keepalive, headers: body ? { "Content-Type":"application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+// ---- server ----
+async function call(method, path, body, opts = {}){
+  const headers = {};
+  if (body !== undefined && !(body instanceof Blob)) headers["Content-Type"] = "application/json";
+  if (body instanceof Blob) headers["Content-Type"] = "image/jpeg";
+  if (opts.owner) headers["X-Owner"] = opts.owner;
+  const r = await fetch(API + path, { method, cache:"no-store", keepalive: !!opts.keepalive, headers, body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body) });
   if (!r.ok) throw new Error(r.status); return r.json();
 }
-let pulling = false;
-// Ophalen: de server is de baas, behalve je eigen keuze als die nog niet is opgeslagen.
-async function pull(){
-  if (!API || pulling) return; pulling = true;
-  try {
-    const o = await api("GET", "");
-    const server = {}; for (const p of o.people) server[idOf(p.n)] = p;
-    if (!state.synced) {                                  // eerste keer: wat je al had (uit links) gaat mee naar de server
-      for (const [id, p] of Object.entries(state.people)) if (!server[id] && p.n && Object.keys(p.v).length && id !== idOf(state.me || "")) { try { server[id] = (await api("PUT", "/person", { n:p.n, v:p.v })).person; } catch {} }
-      for (const d of state.extra) if (!o.extra.includes(d)) { try { await api("PUT", "/extra", { d }); o.extra.push(d); } catch {} }
-      state.synced = true; if (mine()) state.dirty = true;
-    }
-    const myId = idOf(state.me || "");
-    if (myId && state.dirty && state.people[myId]) server[myId] = state.people[myId];
-    state.people = server; state.extra = o.extra.filter(isISO);
-    save(); refreshDates(); buildPick(); renderSum();
-    updateSave();
-  } catch { setSync("err", "Geen verbinding. Je keuze staat op je telefoon en gaat later mee."); }
-  pulling = false;
-}
-// Wijzigen markeert alleen; opslaan gebeurt met de knop (en voor de zekerheid als je de app wegklikt).
-function schedulePush(){ if (!API) return; state.dirty = true; save(); updateSave(); }
-function updateSave(){
-  const b = $("#savebtn"); if (!b || !API) return;
-  const me = mine(); b.disabled = false;
-  if (!me) { b.className = "btn save off"; b.textContent = "Opslaan"; setSync("", ""); return; }
-  if (state.dirty) { b.className = "btn save todo"; b.textContent = "Opslaan"; setSync("", "Nog niet opgeslagen. Druk op Opslaan."); }
-  else { b.className = "btn save done"; b.textContent = "✓ Opgeslagen"; setSync("ok", "✓ Opgeslagen · iedereen ziet je keuze"); }
-}
-async function push(keepalive){
-  if (!API) return false; const me = mine(); if (!me) return false;
-  try {
-    const r = await api("PUT", "/person", { n:me.n, v:me.v, old: state.renamedFrom || "" }, keepalive);
-    state.renamedFrom = ""; if (mine() === me) { me.t = r.person.t; state.dirty = false; } save(); updateSave();
-    return true;
-  } catch { setSync("err", "Niet opgeslagen: geen verbinding. Probeer het zo nog eens."); return false; }
-}
-if (API) {
-  document.querySelector("#savebtn").addEventListener("click", async () => {
-    if (needName()) return;
-    if (!mine()) { toast("Tik eerst je dagen aan"); return; }
-    const b = document.querySelector("#savebtn"); b.disabled = true; b.className = "btn save"; b.textContent = "Opslaan…";
-    const ok = await push();
-    b.disabled = false; updateSave();
-    if (ok) { const o = document.querySelector("#saved"); o.hidden = false; clearTimeout(o._t); o._t = setTimeout(() => o.hidden = true, 2600); }
-    else toast("Niet opgeslagen: geen verbinding. Probeer het zo nog eens.");
-  });
-  document.querySelector("#saved").addEventListener("click", () => document.querySelector("#saved").hidden = true);
-  // Vangnet: app weggeklikt met wijzigingen? Dan toch even opslaan.
-  const flush = () => { if (state.dirty && mine()) push(true); };
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
-  window.addEventListener("pagehide", flush);
-}
-if (API) {
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
-  window.addEventListener("online", pull);
-  setInterval(() => { if (document.visibilityState === "visible") pull(); }, 45000);
+function imgUrl(id, v){ return `${API}/trip/${id}/img?v=${v}`; }
+async function shrink(file, max = 1400){
+  const bmp = await createImageBitmap(file).catch(() => null);
+  const img = bmp || await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const w = img.width, h = img.height, s = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement("canvas"); c.width = Math.round(w*s); c.height = Math.round(h*s);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(res, "image/jpeg", .82));
 }
 
+// ================= ROUTER =================
+const params = new URLSearchParams(location.search);
+// Beheerlink: ?t=<id>#owner=<token>
+{ const m = location.hash.match(/owner=([a-z0-9]+)/); const t = params.get("t") || CONFIG.defaultTrip; if (m) { setOwner(t, m[1]); history.replaceState(null, "", location.pathname + location.search); setTimeout(() => toast("Je bent nu beheerder van deze prikker op dit toestel", 3500), 300); } }
+const TRIP = params.get("t") || (params.has("lijst") ? null : CONFIG.defaultTrip);
+
+// ================= LIJST =================
+const BIKE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l1.5 11M5.5 17 9 9h6l-4.5 8H5.5M9 9 8 6.5H6"/></svg>`;
+async function startList(){
+  $("#listView").hidden = false; document.title = "Datumprikker · Routebak";
+  const cached = LS.get("prikker-list", null); if (cached) drawList(cached);
+  else $("#tlist").innerHTML = `<li class="empty">Even laden…</li>`;
+  try { const o = await call("GET", "/trips"); LS.set("prikker-list", o.trips); drawList(o.trips); }
+  catch { if (!cached) $("#tlist").innerHTML = `<li class="empty">Geen verbinding. Probeer het zo nog eens.</li>`; }
+  setupNew();
+}
+function tripStatus(t){
+  if (t.fixed) { const n = daysUntil(t.fixed.from); return `🗓️ <b>${esc(spanTxt(t.fixed.from, t.fixed.to))}</b> · ${n > 1 ? `nog ${n} dagen` : n === 1 ? "morgen!" : n === 0 ? "vandaag!" : t.fixed.to >= TODAY ? "nu bezig" : "geweest"}`; }
+  return `Kiezen · ${t.count || 0} ${t.count === 1 ? "reactie" : "reacties"}${t.owner ? ` · door ${esc(t.owner)}` : ""}`;
+}
+function thumb(t){ const u = t.img ? imgUrl(t.id, t.img) : t.id === CONFIG.defaultTrip ? "hero.jpg" : ""; return u ? `<div class="thumb" style="background-image:url('${u}')"></div>` : `<div class="thumb">${BIKE}</div>`; }
+function drawList(trips){
+  const live = trips.filter(t => !t.archived).sort((a,b) => (b.created||0) - (a.created||0));
+  const arch = trips.filter(t => t.archived);
+  $("#tlist").innerHTML = live.length ? live.map(t => `<li><a class="titem" href="./?t=${encodeURIComponent(t.id)}">${thumb(t)}<div class="tt"><div class="tn">${esc(t.name)}</div><div class="ts">${tripStatus(t)}</div></div><span class="chev">›</span></a></li>`).join("")
+    : `<li class="empty">Nog geen prikkers. Tik op <b>+ Nieuw</b>.</li>`;
+  $("#archBox").hidden = !arch.length; $("#archSum").textContent = `Archief (${arch.length})`;
+  $("#alist").innerHTML = arch.map(t => { const left = Math.max(0, 14 - Math.floor((Date.now() - t.archived) / 864e5)); const own = !!ownerToken(t.id);
+    return `<li class="titem arch">${thumb(t)}<div class="tt"><div class="tn">${esc(t.name)}</div><div class="ts">Wordt over ${left} ${left === 1 ? "dag" : "dagen"} verwijderd</div>${own ? `<div class="acts"><button data-restore="${esc(t.id)}">Terugzetten</button><button class="red" data-remove="${esc(t.id)}">Nu verwijderen</button></div>` : ""}</div></li>`; }).join("");
+}
+$("#alist").addEventListener("click", async e => {
+  const r = e.target.closest("[data-restore]"), d = e.target.closest("[data-remove]");
+  try {
+    if (r) { await call("PATCH", `/trip/${r.dataset.restore}/meta`, { archived:false }, { owner: ownerToken(r.dataset.restore) }); toast("Teruggezet"); }
+    if (d) { if (!confirm("Deze prikker en alle antwoorden definitief verwijderen? Dit kan niet ongedaan worden.")) return; await call("DELETE", `/trip/${d.dataset.remove}`, undefined, { owner: ownerToken(d.dataset.remove) }); toast("Verwijderd"); }
+    if (r || d) { const o = await call("GET", "/trips"); LS.set("prikker-list", o.trips); drawList(o.trips); }
+  } catch { toast("Dat lukte niet. Probeer het zo nog eens."); }
+});
+
+// ---- nieuwe prikker ----
+function setupNew(){
+  let days = new Set(), months = 3;
+  $("#nDays").innerHTML = [1,2,3,4,5,6,0].map(d => `<button type="button" data-d="${d}">${WD[d]}</button>`).join("");
+  const draw = () => {
+    document.querySelectorAll("#nDays button").forEach(b => b.classList.toggle("on", days.has(+b.dataset.d)));
+    document.querySelectorAll("#nPer button").forEach(b => b.classList.toggle("on", +b.dataset.m === months));
+    const { start, end } = period(months); const n = days.size ? datesFrom(start, end, [...days]).length : 0;
+    $("#nPrev").textContent = days.size ? `${n} dagen om te prikken: ${daysList([...days])}, ${short(start)} t/m ${short(end)} ${parse(end).getFullYear()}.` : "Kies minstens één dag.";
+  };
+  $("#nDays").onclick = e => { const b = e.target.closest("button"); if (!b) return; const d = +b.dataset.d; days.has(d) ? days.delete(d) : days.add(d); draw(); };
+  document.querySelectorAll("#newDlg [data-preset]").forEach(b => b.onclick = () => { days = new Set(b.dataset.preset.split(",").map(Number)); draw(); });
+  $("#nPer").onclick = e => { const b = e.target.closest("button"); if (!b) return; months = +b.dataset.m; draw(); };
+  $("#newBtn").onclick = () => { $("#nMe").value = globalMe(); draw(); $("#newDlg").showModal(); };
+  $("#nGo").onclick = async () => {
+    const name = $("#nName").value.trim(), me = $("#nMe").value.trim();
+    if (!name) { toast("Geef de prikker een naam"); $("#nName").focus(); return; }
+    if (!days.size) { toast("Kies minstens één dag"); return; }
+    if (!me) { toast("Vul je naam in"); $("#nMe").focus(); return; }
+    const b = $("#nGo"); b.disabled = true; b.textContent = "Bezig…";
+    try {
+      const { start, end } = period(months);
+      const r = await call("POST", "/trips", { name, start, end, weekdays:[...days], ownerName: me });
+      setOwner(r.id, r.token); LS.set("prikker-me", me);
+      const f = $("#nImg").files[0];
+      if (f) { try { await call("PUT", `/trip/${r.id}/img`, await shrink(f), { owner: r.token }); } catch { toast("Foto lukte niet; kan later via Beheer"); } }
+      location.href = `./?t=${r.id}&nieuw=1`;
+    } catch { toast("Maken lukte niet. Probeer het zo nog eens."); b.disabled = false; b.textContent = "Prikker maken"; }
+  };
+}
+function period(m){ const s = new Date(); s.setDate(s.getDate() + 1); const e = new Date(s); e.setMonth(e.getMonth() + m); return { start: iso(s), end: iso(e) }; }
+
+// ================= PRIKKER =================
+let T = null;            // id
+let META = null;         // gegevens van de prikker
+let BASE = [], DATES = [], WEEKS = [];
+let S = null;            // toestand op dit toestel: { me, people, extra, questions, dirty, renamedFrom, synced }
+let OWNER = false;
+const skey = id => "prikker-trip:" + id;
+function saveS(){ LS.set(skey(T), S); }
+function mine(){ const id = idOf(S.me); return id ? S.people[id] : null; }
+function people(){ return Object.values(S.people).filter(p => p.n).sort((a,b) => a.n.localeCompare(b.n, "nl")); }
+
+function startTrip(id){
+  T = id; $("#tripView").hidden = false; OWNER = !!ownerToken(id);
+  S = LS.get(skey(id), null);
+  if (!S && id === CONFIG.defaultTrip) {           // overzetten van de vorige versie van de app
+    const old = LS.get("mtb-prikker-v1", null);
+    if (old) S = { me: old.me || "", people: old.people || {}, extra: old.extra || [], dirty: !!old.dirty, synced: !!old.synced, renamedFrom: old.renamedFrom || "" };
+  }
+  S = Object.assign({ me: globalMe(), people:{}, extra:[], questions:[], dirty:false, synced:true, renamedFrom:"" }, S || {});
+  for (const p of Object.values(S.people)) { p.v = p.v || {}; p.a = p.a || {}; }
+  META = LS.get("prikker-meta:" + id, null) || (id === CONFIG.defaultTrip ? { id, ...CONFIG.defaultMeta } : null);
+  $("#me").value = S.me || "";
+  if (META) applyMeta();
+  importHash();
+  pull(true);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); else flush(); });
+  window.addEventListener("pagehide", flush);
+  window.addEventListener("online", () => pull());
+  setInterval(() => { if (document.visibilityState === "visible") pull(); }, 45000);
+  if (params.has("nieuw")) { history.replaceState(null, "", `./?t=${id}`); setTimeout(() => { toast("Prikker staat klaar! Tik je dagen aan en nodig de groep uit met het WhatsApp-knopje.", 4500); }, 400); }
+}
+function applyMeta(){
+  document.title = `${META.name} · Datumprikker`;
+  $("#tname").textContent = META.name;
+  BASE = datesFrom(META.start, META.end, META.weekdays || [1,2,4]);
+  DATES = [...new Set([...BASE, ...S.extra])].sort();
+  WEEKS = weeks();
+  $("#range").textContent = META.fixed ? `🗓️ ${spanTxt(META.fixed.from, META.fixed.to)} ${parse(META.fixed.to).getFullYear()}` : `${daysList(META.weekdays || [])} · ${short(META.start)} t/m ${short(META.end)} ${parse(META.end).getFullYear()}`.replace(/^./, c => c.toUpperCase());
+  $("#best-h").textContent = `Beste weken (${daysList(META.weekdays || [])})`;
+  const bg = META.img ? `url('${imgUrl(T, META.img)}')` : T === CONFIG.defaultTrip ? "url('hero.jpg')" : "";
+  $("#hero").style.backgroundImage = bg;
+  $("#ownerBtn").hidden = !OWNER;
+  $("#tab-trip").hidden = !META.fixed;
+  $("#fixOther").hidden = !OWNER;
+  const tv = $("#tripView");
+  if (!tv._shown) { tv._shown = true; show(META.fixed ? "trip" : "pick"); }
+  if (META.fixed && !tv._fixedSeen) { tv._fixedSeen = true; show("trip"); }   // datum staat vast: begin bij de trip
+  if (!META.fixed && $("#tab-trip").getAttribute("aria-selected") === "true") show("pick");
+  buildPick(); renderAll();
+}
+function weeks(){
+  const map = new Map();
+  for (const s of DATES) { const d = parse(s); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay()+6)%7)); const k = iso(mon); if (!map.has(k)) map.set(k, { key:k, no:weekNo(d), dates:[] }); map.get(k).dates.push(s); }
+  return [...map.values()];
+}
+
+// ---- oude links met antwoorden (#d=…) ----
+function b64d(str){ const s = atob(str.replace(/-/g,"+").replace(/_/g,"/")); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); }
+function importHash(){
+  const m = location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/); if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const o = JSON.parse(b64d(m[1]));
+    const x = (Array.isArray(o.x) ? o.x : []).filter(isISO);
+    const dates = [...new Set([...datesFrom(o.s, o.e, o.w), ...x])].sort();
+    let n = 0;
+    for (const [nm, t, codes] of (o.a || [])) {
+      const id = idOf(nm); if (!id || id === idOf(S.me)) continue;
+      const v = {}; [...String(codes)].forEach((c, i) => { const k = +c; if (dates[i] && (k===1 || k===2)) v[dates[i]] = k; });
+      if (!S.people[id] || (+t || 0) > (S.people[id].t || 0)) { S.people[id] = { n:String(nm).slice(0,30), t:+t||0, v, a:{} }; n++; }
+    }
+    for (const d of x) if (!S.extra.includes(d)) S.extra.push(d);
+    if (n || x.length) S.synced = false;
+    saveS();
+  } catch {}
+}
+
+// ---- ophalen en opslaan ----
+let pulling = false;
+async function pull(first){
+  if (pulling) return; pulling = true;
+  try {
+    const o = await call("GET", `/trip/${T}`, undefined, { owner: ownerToken(T) || undefined });
+    if (!o.meta && T !== CONFIG.defaultTrip) { $("#tname").textContent = "Deze prikker bestaat niet meer"; $("#range").textContent = ""; toast("Deze prikker is verwijderd", 4000); pulling = false; return; }
+    if (o.meta) { META = o.meta; LS.set("prikker-meta:" + T, META); }
+    OWNER = !!o.owner;
+    const server = {}; for (const p of o.people) server[idOf(p.n)] = { ...p, v: p.v || {}, a: p.a || {} };
+    if (!S.synced) {                       // antwoorden die alleen hier stonden (uit oude links) gaan mee naar de server
+      for (const [id, p] of Object.entries(S.people)) if (!server[id] && p.n && Object.keys(p.v || {}).length && id !== idOf(S.me)) { try { server[id] = (await call("PUT", `/trip/${T}/person`, { n:p.n, v:p.v })).person; } catch {} }
+      for (const d of S.extra) if (!o.extra.includes(d)) { try { await call("PUT", `/trip/${T}/extra`, { d }); o.extra.push(d); } catch {} }
+      S.synced = true;
+    }
+    const myId = idOf(S.me);
+    if (myId && S.dirty && S.people[myId]) server[myId] = S.people[myId];
+    S.people = server; S.extra = o.extra.filter(isISO); S.questions = o.questions || [];
+    saveS(); applyMeta(); updateSave();
+    if (META.archived && first) toast("Deze prikker is gearchiveerd", 3500);
+  } catch { if (first) setSync("err", "Geen verbinding. Je keuzes blijven op je telefoon tot je weer online bent."); }
+  pulling = false;
+}
+function setSync(kind, text){ const el = $("#syncline"); el.className = "syncline " + kind; el.textContent = text; }
+function markDirty(){ S.dirty = true; saveS(); updateSave(); }
+function updateSave(){
+  const b = $("#savebtn"); const me = mine(); b.disabled = false;
+  if (!me) { b.className = "btn save off"; b.textContent = "Opslaan"; setSync("", ""); return; }
+  if (S.dirty) { b.className = "btn save todo"; b.textContent = "Opslaan"; setSync("", "Nog niet opgeslagen. Druk op Opslaan."); }
+  else { b.className = "btn save done"; b.textContent = "✓ Opgeslagen"; setSync("ok", "✓ Opgeslagen · iedereen ziet je keuzes"); }
+}
+async function push(keepalive){
+  const me = mine(); if (!me) return false;
+  try {
+    const r = await call("PUT", `/trip/${T}/person`, { n:me.n, v:me.v, a:me.a || {}, go: me.go ?? null, old: S.renamedFrom || "" }, { keepalive });
+    S.renamedFrom = ""; if (mine() === me) { me.t = r.person.t; S.dirty = false; } saveS(); updateSave(); return true;
+  } catch { setSync("err", "Niet opgeslagen: geen verbinding. Probeer het zo nog eens."); return false; }
+}
+function flush(){ if (S && S.dirty && mine()) push(true); }
+$("#savebtn").addEventListener("click", async () => {
+  if (needName()) return;
+  if (!mine()) { toast("Tik eerst je dagen aan"); return; }
+  const b = $("#savebtn"); b.disabled = true; b.className = "btn save"; b.textContent = "Opslaan…";
+  const done = await push(); b.disabled = false; updateSave();
+  if (done) ok("Opgeslagen!", "Iedereen ziet nu jouw keuzes. Je kunt de app gewoon afsluiten.");
+  else toast("Niet opgeslagen: geen verbinding. Probeer het zo nog eens.");
+});
+function needName(){ if (S.me.trim()) return false; $("#me").focus(); toast("Vul eerst je naam in"); return true; }
+function meRec(){ const id = idOf(S.me); return S.people[id] || (S.people[id] = { n:S.me.trim(), t:0, v:{}, a:{}, go:null }); }
+$("#me").addEventListener("change", e => {
+  const n = e.target.value.trim(); const old = idOf(S.me); const nid = idOf(n);
+  if (old && nid !== old && S.people[old]) { const p = S.people[old]; delete S.people[old]; if (nid) S.people[nid] = { ...p, n }; S.renamedFrom = S.renamedFrom || old; }
+  else if (nid && S.people[nid]) S.people[nid].n = n;
+  S.me = n; LS.set("prikker-me", n); saveS(); renderAll();
+  if (mine() && old && nid !== old) markDirty(); else updateSave();
+});
+
 // ---- tekenen ----
-const $ = s => document.querySelector(s);
+function renderAll(){ renderPick(); renderSum(); renderQ(); renderTrip(); }
 function buildPick(){
   let html = "", lastMonth = -1;
   for (const w of WEEKS) {
@@ -376,143 +681,224 @@ function buildPick(){
     if (m !== lastMonth) { html += `<div class="month">${MONTHS[m]} ${parse(w.dates[0]).getFullYear()}</div>`; lastMonth = m; }
     const open = w.dates.some(d => d >= TODAY);
     html += `<div class="week"><div class="week-h"><b>Week ${w.no}<small>${span(w)}</small></b>${open ? `<button class="allbtn" data-week="${w.key}"></button>` : ""}</div><div class="days" style="grid-template-columns:repeat(${Math.max(3, w.dates.length)},minmax(0,1fr))">`;
-    for (const d of w.dates) {
-      const dt = parse(d); const past = d < TODAY;
-      html += `<button class="day" data-d="${d}" ${past?"disabled":""}><span class="wd">${WD[dt.getDay()]}</span><span class="dn">${dt.getDate()}</span><span class="st">${past?"voorbij":""}</span>${BASE.includes(d) ? "" : `<span class="x">+</span>`}</button>`;
-    }
+    for (const d of w.dates) { const dt = parse(d); const past = d < TODAY;
+      html += `<button class="day" data-d="${d}" ${past?"disabled":""}><span class="wd">${WD[dt.getDay()]}</span><span class="dn">${dt.getDate()}</span><span class="st">${past?"voorbij":""}</span>${BASE.includes(d) ? "" : `<span class="x">+</span>`}</button>`; }
     html += `</div></div>`;
   }
-  $("#weeks").innerHTML = html;
-  $("#extraList").innerHTML = state.extra.filter(d => d >= TODAY).sort().map(d => { const x = parse(d); return `<span class="chip">${WD[x.getDay()]} ${short(d)}<button data-rm="${d}" aria-label="${short(d)} weghalen">×</button></span>`; }).join("");
-  renderPick();
+  const sig = html; if ($("#weeks")._sig !== sig) { $("#weeks").innerHTML = html; $("#weeks")._sig = sig; }
+  $("#extraList").innerHTML = S.extra.filter(d => d >= TODAY).sort().map(d => `<span class="chip">${WD[parse(d).getDay()]} ${short(d)}<button data-rm="${d}" aria-label="${short(d)} weghalen">×</button></span>`).join("");
 }
-// Alleen klassen en teksten bijwerken: zo verdwijnt er nooit een knop onder je vinger.
 function renderPick(){
   const v = mine()?.v || {};
-  document.querySelectorAll("#weeks .day:not([disabled])").forEach(b => {
-    const k = v[b.dataset.d] || 0;
-    b.classList.toggle("y", k === 2); b.classList.toggle("m", k === 1);
-    b.querySelector(".st").textContent = LABEL[k];
-  });
-  document.querySelectorAll("#weeks .allbtn").forEach(b => {
-    const w = WEEKS.find(x => x.key === b.dataset.week);
-    b.textContent = w.dates.filter(d => d >= TODAY).every(d => v[d] === 2) ? "Wis week" : "Hele week kan";
-  });
+  document.querySelectorAll("#weeks .day:not([disabled])").forEach(b => { const k = v[b.dataset.d] || 0; b.classList.toggle("y", k === 2); b.classList.toggle("m", k === 1); b.querySelector(".st").textContent = LABEL[k]; });
+  document.querySelectorAll("#weeks .allbtn").forEach(b => { const w = WEEKS.find(x => x.key === b.dataset.week); b.textContent = w && w.dates.filter(d => d >= TODAY).every(d => v[d] === 2) ? "Wis week" : "Hele week kan"; });
 }
-function people(){ return Object.values(state.people).filter(p => p.n).sort((a,b) => a.n.localeCompare(b.n, "nl")); }
-function renderSum(){
-  const ps = people();
-  $("#count").textContent = ps.length;
-  if (!ps.length) { $("#best").innerHTML = `<div class="empty">Nog niemand heeft geprikt.<br>Vul je naam in en tik je dagen aan.</div>`; $("#grid").innerHTML = ""; return; }
-  // beste weken: wie kan alle drie de dagen, daarna punten (kan = 2, misschien = 1)
-  const scored = WEEKS.filter(w => w.dates.at(-1) >= TODAY).map(w => {
-    // "alle dagen" = de vaste tripdagen van die week; extra dagen tellen mee als punten
+function scoredWeeks(ps){
+  return WEEKS.filter(w => w.dates.at(-1) >= TODAY).map(w => {
     const core = w.dates.filter(d => BASE.includes(d)).length ? w.dates.filter(d => BASE.includes(d)) : w.dates;
     const full = ps.filter(p => core.every(d => p.v[d] === 2));
     const almost = ps.filter(p => !full.includes(p) && core.every(d => p.v[d] >= 1));
     const pts = ps.reduce((s,p) => s + w.dates.reduce((t,d) => t + (p.v[d] || 0), 0), 0);
     return { w, full, almost, pts };
-  }).filter(x => x.pts > 0).sort((a,b) => b.full.length - a.full.length || b.almost.length - a.almost.length || b.pts - a.pts).slice(0, 3);
-  $("#best").innerHTML = scored.length ? scored.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">Week ${x.w.no} · ${span(x.w)}</div><div class="s">${x.full.length} van ${ps.length} kan alle dagen${x.full.length ? `: ${x.full.map(p => esc(p.n)).join(", ")}` : ""}${x.almost.length ? ` · misschien: ${x.almost.map(p => esc(p.n)).join(", ")}` : ""}</div></div></div>`).join("")
-    : `<div class="empty">Nog geen week waar iemand kan.</div>`;
-  // tabel: mensen × datums
-  const ds = DATES.filter(d => d >= TODAY);
-  let t = `<table><thead><tr><th class="nm"></th>${ds.map(d => { const x = parse(d); return `<th class="dt">${WD[x.getDay()]}<b>${x.getDate()}</b>${x.getDate()<=7 && x.getDay()===1 || d===ds[0] ? MON_S[x.getMonth()] : ""}</th>`; }).join("")}</tr></thead><tbody>`;
-  for (const p of ps) t += `<tr><th class="nm">${esc(p.n)}<button class="del" data-del="${esc(idOf(p.n))}" aria-label="${esc(p.n)} verwijderen">×</button></th>${ds.map(d => { const k = p.v[d]||0; return `<td class="c ${k===2?"y":k===1?"m":""}">${k===2?"✓":k===1?"?":""}</td>`; }).join("")}</tr>`;
-  t += `<tr class="tot"><th class="nm">Kan</th>${ds.map(d => `<td>${ps.filter(p => p.v[d]===2).length || ""}</td>`).join("")}</tr></tbody></table>`;
-  $("#grid").innerHTML = t;
+  });
 }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function render(){ renderPick(); renderSum(); }
+function renderSum(){
+  const ps = people();
+  $("#count").textContent = ps.length;
+  const fixBtn = w => OWNER ? `<button class="fixbtn" data-fix="${w.key}">${META.fixed && META.fixed.from === w.dates[0] ? "✓ Vast" : "Vastzetten"}</button>` : "";
+  if (!ps.length) { $("#best").innerHTML = `<div class="empty">Nog niemand heeft geprikt.</div>`; $("#grid").innerHTML = ""; }
+  else {
+    const scored = scoredWeeks(ps).filter(x => x.pts > 0).sort((a,b) => b.full.length - a.full.length || b.almost.length - a.almost.length || b.pts - a.pts).slice(0, 3);
+    $("#best").innerHTML = scored.length ? scored.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">Week ${x.w.no} · ${span(x.w)}</div><div class="s">${x.full.length} van ${ps.length} kan alle dagen${x.full.length ? `: ${x.full.map(p => esc(p.n)).join(", ")}` : ""}${x.almost.length ? ` · misschien: ${x.almost.map(p => esc(p.n)).join(", ")}` : ""}</div></div>${fixBtn(x.w)}</div>`).join("") : `<div class="empty">Nog geen week waar iemand kan.</div>`;
+    const ds = DATES.filter(d => d >= TODAY);
+    let t = `<table><thead><tr><th class="nm"></th>${ds.map(d => { const x = parse(d); return `<th class="dt">${WD[x.getDay()]}<b>${x.getDate()}</b>${x.getDate()<=7 && x.getDay()===1 || d===ds[0] ? MON_S[x.getMonth()] : ""}</th>`; }).join("")}</tr></thead><tbody>`;
+    for (const p of ps) t += `<tr><th class="nm">${esc(p.n)}${OWNER || idOf(p.n) === idOf(S.me) ? `<button class="del" data-del="${esc(idOf(p.n))}" aria-label="${esc(p.n)} verwijderen">×</button>` : ""}</th>${ds.map(d => { const k = p.v[d]||0; return `<td class="c ${k===2?"y":k===1?"m":""}">${k===2?"✓":k===1?"?":""}</td>`; }).join("")}</tr>`;
+    t += `<tr class="tot"><th class="nm">Kan</th>${ds.map(d => `<td>${ps.filter(p => p.v[d]===2).length || ""}</td>`).join("")}</tr></tbody></table>`;
+    $("#grid").innerHTML = t;
+  }
+  if (OWNER) $("#fixSel").innerHTML = `<option value="">Andere week kiezen…</option>` + WEEKS.filter(w => w.dates.at(-1) >= TODAY).map(w => `<option value="${w.key}">Week ${w.no} · ${span(w)}</option>`).join("");
+}
+function renderQ(){
+  const qs = S.questions || [], me = mine(), ps = people();
+  $("#qcount").textContent = qs.length;
+  $("#qlist").innerHTML = qs.length ? qs.map(q => {
+    const mineA = me?.a?.[q.id] || [];
+    const votes = q.opts.map((_, i) => ps.filter(p => (p.a?.[q.id] || []).includes(i)));
+    const max = Math.max(1, ...votes.map(v => v.length));
+    const canDel = OWNER || (q.by && idOf(q.by) === idOf(S.me));
+    return `<div class="card q"><h3>${esc(q.q)}</h3><div class="qm"><span>${q.by ? "Gevraagd door " + esc(q.by) : ""}${q.multi ? " · meerdere antwoorden mogen" : ""}</span>${canDel ? `<button class="del" data-delq="${q.id}" aria-label="Vraag weghalen">×</button>` : ""}</div>
+      ${q.opts.map((o, i) => `<button class="opt ${mineA.includes(i) ? "on" : ""}" data-q="${q.id}" data-i="${i}"><span class="fill" style="width:${Math.round(votes[i].length / max * 100)}%"></span><span class="lab"><span>${esc(o)}</span><span>${votes[i].length || ""}</span></span>${votes[i].length ? `<span class="nm">${votes[i].map(p => esc(p.n)).join(", ")}</span>` : ""}</button>`).join("")}</div>`;
+  }).join("") : `<div class="empty">Nog geen vragen. Tik op <b>+ Vraag stellen</b>.</div>`;
+}
+function fixedDays(){
+  if (!META.fixed) return [];
+  const inR = DATES.filter(d => d >= META.fixed.from && d <= META.fixed.to);
+  if (inR.length) return inR;
+  const out = []; const d = parse(META.fixed.from); while (iso(d) <= META.fixed.to) { out.push(iso(d)); d.setDate(d.getDate()+1); } return out;
+}
+function renderTrip(){
+  if (!META.fixed) return;
+  const f = META.fixed, n = daysUntil(f.from);
+  $("#fixDate").textContent = `${spanTxt(f.from, f.to)} ${parse(f.to).getFullYear()}`;
+  $("#countdown").textContent = n > 1 ? `Nog ${n} dagen!` : n === 1 ? "Morgen is het zover!" : n === 0 ? "Vandaag is het zover!" : f.to >= TODAY ? "We zijn onderweg 🚵" : "Dit was een mooie trip.";
+  $("#icsLink").href = `${API}/trip/${T}/ics`;
+  const end = parse(f.to); end.setDate(end.getDate() + 1);
+  $("#gcalLink").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(META.name)}&dates=${f.from.replace(/-/g,"")}/${iso(end).replace(/-/g,"")}&details=${encodeURIComponent(link())}`;
+  const me = mine(), ps = people();
+  $("#goYes").classList.toggle("on", me?.go === 1); $("#goNo").classList.toggle("on", me?.go === 0);
+  const yes = ps.filter(p => p.go === 1), no = ps.filter(p => p.go === 0), open = ps.filter(p => p.go !== 1 && p.go !== 0);
+  $("#goWho").innerHTML = `<div><b>Gaan mee (${yes.length}):</b> <span class="n">${yes.map(p => esc(p.n)).join(", ") || "nog niemand"}</span></div>`
+    + (no.length ? `<div><b>Kunnen niet (${no.length}):</b> <span class="n">${no.map(p => esc(p.n)).join(", ")}</span></div>` : "")
+    + (open.length ? `<div><b>Nog niet gereageerd (${open.length}):</b> <span class="n">${open.map(p => esc(p.n)).join(", ")}</span></div>` : "");
+  const routes = META.routes || {};
+  $("#dayplan").innerHTML = fixedDays().map(d => { const x = parse(d), r = routes[d];
+    return `<div class="dp"><div class="dd"><small>${WD[x.getDay()]}</small><b>${x.getDate()}</b></div><div class="info">${r ? `<div class="rn">${esc(r.name)}</div><div class="rs">${r.km ? r.km.toLocaleString("nl-NL",{maximumFractionDigits:1}) + " km" : ""}${r.hm ? " · " + Math.round(r.hm) + " hm" : ""}</div>` : `<div class="rs">${OWNER ? "Nog geen route" : "Route volgt"}</div>`}</div>
+      <div class="acts">${r ? `<a href="${esc(r.link)}">Bekijk</a>` : ""}${OWNER ? `<button data-route="${d}">${r ? "Wijzig" : "Kies"}</button>` : ""}</div></div>`; }).join("");
+  $("#routeHint").textContent = OWNER ? "Kies per dag een route uit je Routebak. Iedereen kan hem bekijken en naar zijn Wahoo of Garmin sturen." : "Tik op Bekijk om de route op de kaart te zien en naar je Wahoo of Garmin te sturen.";
+}
 
-// ---- acties ----
-function needName(){ if (state.me.trim()) return false; $("#me").focus(); toast("Vul eerst je naam in"); show("pick"); return true; }
-function setDay(d, k){
-  if (needName()) return;
-  const id = idOf(state.me);
-  const p = state.people[id] || (state.people[id] = { n:state.me.trim(), t:0, v:{} });
-  if (k) p.v[d] = k; else delete p.v[d];
-  p.n = state.me.trim(); p.t = now(); save(); render(); schedulePush();
-}
+// ---- dagen prikken ----
+function setDay(d, k){ if (needName()) return; const p = meRec(); if (k) p.v[d] = k; else delete p.v[d]; p.n = S.me.trim(); saveS(); renderPick(); renderSum(); markDirty(); }
 $("#weeks").addEventListener("click", e => {
   const day = e.target.closest(".day"); const wk = e.target.closest(".allbtn");
   if (day && !day.disabled) { const cur = (mine()?.v || {})[day.dataset.d] || 0; setDay(day.dataset.d, cur === 0 ? 2 : cur === 2 ? 1 : 0); }
   if (wk) { const w = WEEKS.find(x => x.key === wk.dataset.week); const open = w.dates.filter(d => d >= TODAY); const all = open.every(d => (mine()?.v||{})[d] === 2); open.forEach(d => setDay(d, all ? 0 : 2)); }
 });
-$("#addToggle").addEventListener("click", () => {
-  const p = $("#addPanel"); p.hidden = !p.hidden;
-  if (!p.hidden) { $("#addDate").min = TODAY; $("#addDate").focus(); }
-});
-$("#addGo").addEventListener("click", () => {
+$("#addToggle").onclick = () => { const p = $("#addPanel"); p.hidden = !p.hidden; if (!p.hidden) { $("#addDate").min = TODAY; $("#addDate").focus(); } };
+$("#addGo").onclick = () => {
   const d = $("#addDate").value;
   if (!isISO(d)) { toast("Kies eerst een datum"); return; }
   if (d < TODAY) { toast("Die dag is al voorbij"); return; }
   if (DATES.includes(d)) { toast("Die dag staat er al in"); return; }
-  state.extra.push(d); save(); refreshDates(); buildPick(); renderSum();
-  if (API) api("PUT", "/extra", { d }).catch(() => toast("Geen verbinding: de dag staat alleen op je telefoon"));
-  $("#addDate").value = "";
-  const b = document.querySelector(`.day[data-d="${d}"]`); if (b) b.scrollIntoView({ block:"center", behavior:"smooth" });
-  toast(`${WD[parse(d).getDay()]} ${short(d)} toegevoegd. Stuur het naar de groep.`);
-});
-$("#extraList").addEventListener("click", e => {
+  S.extra.push(d); saveS(); applyMeta();
+  call("PUT", `/trip/${T}/extra`, { d }).catch(() => toast("Geen verbinding: de dag staat alleen op je telefoon"));
+  $("#addDate").value = ""; toast(`${WD[parse(d).getDay()]} ${short(d)} toegevoegd`);
+};
+$("#extraList").onclick = e => {
   const b = e.target.closest("[data-rm]"); if (!b) return; const d = b.dataset.rm;
-  const who = Object.values(state.people).filter(p => p.v[d]).map(p => p.n);
+  const who = Object.values(S.people).filter(p => p.v[d]).map(p => p.n);
   if (who.length && !confirm(`${who.join(", ")} ${who.length === 1 ? "heeft" : "hebben"} deze dag al geprikt. Toch weghalen?`)) return;
-  state.extra = state.extra.filter(x => x !== d); Object.values(state.people).forEach(p => delete p.v[d]);
-  save(); refreshDates(); buildPick(); renderSum();
-  if (API) api("DELETE", "/extra?d=" + d).catch(() => toast("Geen verbinding, probeer het later opnieuw"));
-  if (API && mine()) schedulePush();
-});
-$("#grid").addEventListener("click", e => {
-  const b = e.target.closest(".del"); if (!b) return;
-  const p = state.people[b.dataset.del]; if (!p) return;
-  if (!confirm(API ? `${p.n} uit het overzicht halen? Dat geldt voor iedereen.` : `${p.n} uit het overzicht halen? (alleen op dit toestel)`)) return;
-  delete state.people[b.dataset.del]; if (idOf(state.me) === b.dataset.del) { state.me = ""; state.dirty = false; } $("#me").value = state.me; save(); render();
-  if (API) api("DELETE", "/person?n=" + encodeURIComponent(p.n)).catch(() => toast("Geen verbinding, probeer het later opnieuw"));
-});
-$("#me").addEventListener("change", e => {
-  const n = e.target.value.trim(); const old = idOf(state.me || ""); const nid = idOf(n);
-  if (old && nid !== old && state.people[old]) { const p = state.people[old]; delete state.people[old]; if (nid) state.people[nid] = { ...p, n, t: now() }; }
-  else if (nid && state.people[nid]) state.people[nid].n = n;
-  if (API && old && nid !== old) state.renamedFrom = state.renamedFrom || old;
-  state.me = n; save(); render();
-  if (API && mine()) schedulePush(); else updateSave();
-});
-function link(){ return API ? CONFIG.url : CONFIG.url + "#d=" + encode(); }
-function message(){
-  const me = mine(); const yes = me ? DATES.filter(d => me.v[d] === 2 && d >= TODAY) : [];
-  const who = state.me.trim();
-  if (API) return `🚵 MTB-trip met de mannen\nPrik jouw dagen en zie meteen wie wanneer kan:\n${link()}`;
-  return `🚵 MTB-trip met de mannen\n${who} heeft geprikt${yes.length ? ` (${yes.length} dagen kan)` : ""}.\nPrik jouw ${DAYS_SHORT.join("/")} en zie wie wanneer kan:\n${link()}`;
+  S.extra = S.extra.filter(x => x !== d); const me = mine(); if (me && me.v[d]) { delete me.v[d]; markDirty(); }
+  saveS(); applyMeta(); call("DELETE", `/trip/${T}/extra?d=${d}`).catch(() => {});
+};
+$("#grid").onclick = e => {
+  const b = e.target.closest(".del"); if (!b) return; const p = S.people[b.dataset.del]; if (!p) return;
+  if (!confirm(`${p.n} uit deze prikker halen? Dat geldt voor iedereen.`)) return;
+  delete S.people[b.dataset.del]; if (idOf(S.me) === b.dataset.del) { S.dirty = false; } saveS(); renderAll(); updateSave();
+  call("DELETE", `/trip/${T}/person?n=${encodeURIComponent(p.n)}`).catch(() => toast("Geen verbinding, probeer het later opnieuw"));
+};
+
+// ---- vragen ----
+$("#qlist").onclick = e => {
+  const o = e.target.closest(".opt"), d = e.target.closest("[data-delq]");
+  if (d) { const q = S.questions.find(x => x.id === d.dataset.delq); if (!q || !confirm(`Vraag "${q.q}" weghalen?`)) return;
+    call("DELETE", `/trip/${T}/question?id=${q.id}&by=${encodeURIComponent(S.me)}`, undefined, { owner: ownerToken(T) || undefined }).then(() => { S.questions = S.questions.filter(x => x !== q); saveS(); renderQ(); }).catch(() => toast("Weghalen lukte niet")); return; }
+  if (!o || needName()) return;
+  const q = S.questions.find(x => x.id === o.dataset.q); if (!q) return; const i = +o.dataset.i;
+  const p = meRec(); const cur = p.a[q.id] || [];
+  p.a[q.id] = q.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]) : (cur.includes(i) ? [] : [i]);
+  if (!p.a[q.id].length) delete p.a[q.id];
+  saveS(); renderQ(); markDirty();
+};
+$("#qTpl").innerHTML = TEMPLATES.map((t, i) => `<button type="button" data-t="${i}">${esc(t.q)}</button>`).join("");
+$("#qTpl").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; const t = TEMPLATES[+b.dataset.t]; $("#qQ").value = t.q; $("#qO").value = t.o.join("\n"); $("#qM").checked = !!t.multi; (t.o.length ? $("#qGo") : $("#qO")).focus(); };
+$("#addQ").onclick = () => { if (needName()) return; $("#qQ").value = ""; $("#qO").value = ""; $("#qM").checked = false; $("#qDlg").showModal(); };
+$("#qGo").onclick = async () => {
+  const q = $("#qQ").value.trim(), opts = $("#qO").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (!q) { toast("Typ een vraag"); return; } if (opts.length < 2) { toast("Geef minstens twee antwoorden, elk op een eigen regel"); return; }
+  try { const r = await call("PUT", `/trip/${T}/question`, { q, opts, multi: $("#qM").checked, by: S.me }); S.questions.push(r.question); saveS(); renderQ(); $("#qDlg").close(); ok("Vraag geplaatst!", "Iedereen ziet de vraag nu bij Vragen."); }
+  catch { toast("Plaatsen lukte niet. Probeer het zo nog eens."); }
+};
+
+// ---- aanmelden ----
+async function setGo(v){
+  if (needName()) return; const p = meRec(); p.go = p.go === v ? null : v; saveS(); renderTrip();
+  const done = await push();
+  if (done) ok(p.go === 1 ? "Je bent aangemeld!" : p.go === 0 ? "Doorgegeven" : "Aanmelding ingetrokken", p.go === 1 ? "Iedereen ziet dat je meegaat. Je kunt de app gewoon afsluiten." : "Iedereen ziet het nu.");
+  else { markDirty(); toast("Niet opgeslagen: geen verbinding"); }
 }
-$("#share").addEventListener("click", async () => {
-  if (!API && needName()) return;
-  const text = message();
+$("#goYes").onclick = () => setGo(1); $("#goNo").onclick = () => setGo(0);
+
+// ---- beheer (alleen de maker) ----
+async function patch(body, msg){
+  try { const r = await call("PATCH", `/trip/${T}/meta`, body, { owner: ownerToken(T) }); META = r.meta; LS.set("prikker-meta:" + T, META); applyMeta(); if (msg) toast(msg); return true; }
+  catch { toast("Dat lukte niet. Probeer het zo nog eens."); return false; }
+}
+function fixWeek(key){
+  const w = WEEKS.find(x => x.key === key); if (!w) return;
+  if (META.fixed && META.fixed.from === w.dates[0]) return;
+  if (!confirm(`De datum vastzetten op week ${w.no} (${span(w)})? Iedereen ziet dan de datum, de agenda-knop en kan zich aanmelden.`)) return;
+  patch({ fixed: { from: w.dates[0], to: w.dates.at(-1) } }).then(okk => { if (okk) { show("trip"); ok("Datum staat vast!", "Iedereen kan zich nu aanmelden en de trip in zijn agenda zetten."); } });
+}
+$("#best").onclick = e => { const b = e.target.closest("[data-fix]"); if (b) fixWeek(b.dataset.fix); };
+$("#fixGo").onclick = () => { const k = $("#fixSel").value; if (k) fixWeek(k); else toast("Kies eerst een week"); };
+$("#ownerBtn").onclick = () => { $("#oUnfix").hidden = !META.fixed; $("#ownDlg").showModal(); };
+$("#oName").onclick = () => { const n = prompt("Nieuwe naam", META.name); if (n && n.trim()) { $("#ownDlg").close(); patch({ name: n.trim() }, "Naam gewijzigd"); } };
+$("#oImg").onclick = () => $("#oImgFile").click();
+$("#oImgFile").onchange = async () => {
+  const f = $("#oImgFile").files[0]; if (!f) return; $("#ownDlg").close(); toast("Foto uploaden…", 6000);
+  try { const r = await call("PUT", `/trip/${T}/img`, await shrink(f), { owner: ownerToken(T) }); META.img = r.img; LS.set("prikker-meta:" + T, META); applyMeta(); toast("Foto staat erin"); } catch { toast("Uploaden lukte niet"); }
+  $("#oImgFile").value = "";
+};
+$("#oUnfix").onclick = () => { if (confirm("De datum loslaten? Dan kan er weer geprikt worden. Aanmeldingen blijven bewaard.")) { $("#ownDlg").close(); patch({ fixed: null }, "Datum losgelaten"); show("pick"); } };
+$("#oLink").onclick = async () => { const l = `${CONFIG.url}?t=${T}#owner=${ownerToken(T)}`; try { await navigator.clipboard.writeText(l); toast("Beheerlink gekopieerd. Open hem op je andere toestel."); } catch { prompt("Kopieer deze beheerlink:", l); } };
+$("#oArch").onclick = async () => { if (!confirm("Archiveren? De prikker verdwijnt uit de lijst. Binnen 14 dagen kun je hem terugzetten; daarna wordt hij verwijderd.")) return; if (await patch({ archived: true })) location.href = "./?lijst"; };
+
+// ---- route per dag (uit de Routebak op dit toestel) ----
+function routesDB(){ return new Promise((res, rej) => { const r = indexedDB.open("routebak", 1); r.onupgradeneeded = () => r.result.createObjectStore("routes", { keyPath:"id" }); r.onsuccess = () => { const tx = r.result.transaction("routes", "readonly"); const g = tx.objectStore("routes").getAll(); g.onsuccess = () => res(g.result || []); g.onerror = () => rej(g.error); }; r.onerror = () => rej(r.error); }); }
+const RAD = Math.PI / 180;
+function hav(a,b){ const dLat=(b[0]-a[0])*RAD,dLon=(b[1]-a[1])*RAD; const s=Math.sin(dLat/2)**2+Math.cos(a[0]*RAD)*Math.cos(b[0]*RAD)*Math.sin(dLon/2)**2; return 12742017.6*Math.asin(Math.min(1,Math.sqrt(s))); }
+const routeKm = pts => { let m = 0; for (let i = 1; i < pts.length; i++) m += hav(pts[i-1], pts[i]); return m / 1000; };
+function eleGain(pts){ const e=pts.map(p=>p[2]).filter(v=>v!=null&&isFinite(v)); if(e.length<2)return 0; const w=2,sm=e.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-w);j<=Math.min(e.length-1,i+w);j++){s+=e[j];n++}return s/n}); let g=0,ref=sm[0]; for(const v of sm){if(v>ref+2){g+=v-ref;ref=v}else if(v<ref-2)ref=v} return g; }
+function simplify(pts,tol){ if(pts.length<3)return pts.slice(); const lat0=pts[0][0]*RAD,kx=111320*Math.cos(lat0),ky=110540; const X=pts.map(p=>p[1]*kx),Y=pts.map(p=>p[0]*ky),keep=new Uint8Array(pts.length); keep[0]=keep[pts.length-1]=1; const st=[[0,pts.length-1]];
+  while(st.length){const[a,b]=st.pop();let md=0,mi=-1;const dx=X[b]-X[a],dy=Y[b]-Y[a],L=dx*dx+dy*dy; for(let i=a+1;i<b;i++){let d;if(L===0)d=Math.hypot(X[i]-X[a],Y[i]-Y[a]);else{let u=((X[i]-X[a])*dx+(Y[i]-Y[a])*dy)/L;u=Math.max(0,Math.min(1,u));d=Math.hypot(X[i]-X[a]-u*dx,Y[i]-Y[a]-u*dy)}if(d>md){md=d;mi=i}} if(md>tol){keep[mi]=1;st.push([a,mi],[mi,b])}}
+  return pts.filter((_,i)=>keep[i]); }
+function b64u(bytes){ let s=""; for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function encPoly(pts){ let out="",pa=0,po=0,pe=0; const enc=v=>{v=v<0?~(v<<1):v<<1;let s="";while(v>=0x20){s+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5}return s+String.fromCharCode(v+63)}; for(const p of pts){const a=Math.round(p[0]*1e5),o=Math.round(p[1]*1e5),e=p[2]==null?pe:Math.round(p[2]);out+=enc(a-pa)+enc(o-po)+enc(e-pe);pa=a;po=o;pe=e} return out; }
+// Zelfde link als "Delen → als link" in de Routebak
+async function routeLink(r){
+  let tol=2, s=simplify(r.pts,tol); while(s.length>2500){tol*=1.6;s=simplify(r.pts,tol)}
+  const json=JSON.stringify({v:1,n:r.name,k:r.kind||"",e:r.pts.some(p=>p[2]!=null)?1:0,p:encPoly(s)});
+  let code; try { const z=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer(); code="z"+b64u(new Uint8Array(z)); } catch { code="u"+b64u(new TextEncoder().encode(json)); }
+  return new URL("../", location.href).href + "#r=" + code;
+}
+let routeDay = null, myRoutes = [];
+$("#dayplan").onclick = async e => {
+  const b = e.target.closest("[data-route]"); if (!b) return; routeDay = b.dataset.route;
+  $("#rTitle").textContent = `Route voor ${WD_LONG[parse(routeDay).getDay()]} ${short(routeDay)}`;
+  try { myRoutes = (await routesDB()).filter(r => r.pts && r.pts.length > 1); } catch { myRoutes = []; }
+  myRoutes.sort((a,b) => (/mtb/i.test(b.kind||"") - /mtb/i.test(a.kind||"")) || (b.createdAt||0) - (a.createdAt||0));
+  const has = (META.routes || {})[routeDay];
+  $("#rList").innerHTML = (has ? `<button data-ri="-1"><b>Geen route</b><span>weghalen</span></button>` : "")
+    + (myRoutes.length ? myRoutes.map((r, i) => `<button data-ri="${i}"><b>${esc(r.name)}</b><span>${(r.kind ? esc(r.kind) + " · " : "")}${routeKm(r.pts).toLocaleString("nl-NL",{maximumFractionDigits:1})} km</span></button>`).join("") : `<div class="empty">Geen routes in je Routebak op dit toestel. Zet ze eerst in de Routebak (tabblad Routes).</div>`);
+  $("#rDlg").showModal();
+};
+$("#rList").onclick = async e => {
+  const b = e.target.closest("[data-ri]"); if (!b) return; const i = +b.dataset.ri; $("#rDlg").close();
+  if (i < 0) { patch({ route: { d: routeDay, r: null } }, "Route weggehaald"); return; }
+  const r = myRoutes[i]; toast("Route klaarzetten…");
+  const info = { name: r.name, km: Math.round(routeKm(r.pts) * 10) / 10, hm: Math.round(r._s?.gain ?? eleGain(r.pts)), link: await routeLink(r) };
+  patch({ route: { d: routeDay, r: info } }, "Route staat erin");
+};
+
+// ---- uitnodigen ----
+function link(){ return T === CONFIG.defaultTrip ? CONFIG.url : `${CONFIG.url}?t=${T}`; }
+$("#share").onclick = async () => {
+  const text = META && META.fixed ? `🚵 ${META.name}\n🗓️ ${spanTxt(META.fixed.from, META.fixed.to)}\nMeld je aan en zet het in je agenda:\n${link()}` : `🚵 ${META ? META.name : "Datumprikker"}\nPrik jouw dagen en zie meteen wie wanneer kan:\n${link()}`;
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (err) { if (err.name === "AbortError") return; } }
   location.href = "https://wa.me/?text=" + encodeURIComponent(text);
-});
-$("#copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(link()); toast("Link gekopieerd"); } catch { prompt("Kopieer deze link:", link()); }
-});
-function show(which){
-  $("#tab-pick").setAttribute("aria-selected", which === "pick"); $("#tab-sum").setAttribute("aria-selected", which === "sum");
-  $("#view-pick").hidden = which !== "pick"; $("#view-sum").hidden = which !== "sum";
-}
-$("#tab-pick").onclick = () => show("pick");
-$("#tab-sum").onclick = () => show("sum");
-let tt; function toast(s){ const t = $("#toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
+};
 
-$("#best-h").textContent = `Beste weken (${DAYS_SHORT.join(", ")})`;
-$("#range").textContent = `${DAYS_LONG} · ${short(CONFIG.start)} t/m ${short(CONFIG.end)} ${parse(CONFIG.end).getFullYear()}`;
-$("#me").value = state.me || "";
-refreshDates();
-buildPick();
-importHash();
-window.addEventListener("hashchange", () => { importHash(); render(); pull(); });
-render();
-updateSave();
-pull();
-// Onderdeel van de Routebak: één app, één offline cache.
+// ---- tabbladen ----
+function show(which){
+  for (const k of ["trip","pick","q","sum"]) { $("#tab-" + k).setAttribute("aria-selected", which === k); $("#view-" + k).hidden = which !== k; }
+}
+$("#tab-trip").onclick = () => show("trip"); $("#tab-pick").onclick = () => show("pick"); $("#tab-q").onclick = () => show("q"); $("#tab-sum").onclick = () => show("sum");
+
+// ---- starten (onderaan, zodat alles hierboven klaarstaat) ----
+if (TRIP) startTrip(TRIP); else startList();
+
+// ---- offline ----
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (r.scope.endsWith("/mtb/")) r.unregister(); })).catch(() => {});
   navigator.serviceWorker.register("../sw.js", { scope: "../", updateViaCache: "none" }).catch(() => {});

@@ -33,16 +33,18 @@ Je routes (MTB, racefiets, gravel, hardlopen, wandelen of een eigen soort) op je
 - Bestand gekregen in WhatsApp (Android, app op beginscherm): houd het bestand ingedrukt → Delen → Routebak. Is het FIT of TCX, dan vraagt de app of hij het moet omzetten naar GPX. Op iPhone: Bewaar in Bestanden en kies het in de app.
 - Menu (•••): back-up maken en terugzetten.
 
-# MTB-trip datumprikker
+# Datumprikker
 
-Prik je dagen voor de MTB-trip met de mannen: alle maandagen, dinsdagen en donderdagen van 7 december 2026 t/m 4 maart 2027. Werkt zonder account.
+Plan samen een datum, zonder account. Onderdeel van de Routebak: onderin wissel je tussen **Routes** en **Prikker**.
 
-Onderdeel van de Routebak: onderin wissel je tussen **Routes** en **MTB-trip**.
+**MTB-trip (vaste link):** https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/
+**Alle prikkers:** https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/?lijst
 
-**Direct openen:** https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/
-
-- Vul je naam in en tik je dagen aan: één keer = kan, twee keer = misschien, drie keer = wissen. Of tik **Hele week kan**.
-- **+ Dag toevoegen**: zet er een andere dag bij (bijv. een woensdag of vrijdag). Die dag gaat mee in de link, zodat iedereen hem ziet.
-- **Stuur naar de groep**: de link gaat via WhatsApp en bevat alle antwoorden die jij kent. Wie hem opent, krijgt die antwoorden erbij en prikt zelf.
-- **Overzicht**: de beste weken (wie kan ma, di en do) en per dag wie kan.
-- Periode aanpassen: `CONFIG` bovenin het script in `routes/mtb/index.html`. Oude links naar `/mtb/` sturen door.
+- **Lijst**: al je prikkers met de naam die je ze geeft. **+ Nieuw** maakt er in een paar tikken een (naam, dagen, periode, foto).
+- **Dagen**: tik je dagen aan (kan / misschien) en druk op **Opslaan**.
+- **Vragen**: snelle polls, ook kant-en-klare (budget, slapen, niveau, vervoer…).
+- **Overzicht**: beste weken; de maker zet daar de datum vast.
+- **Trip** (zodra de datum vast staat): aftelteller, in je agenda zetten, **Ik ga mee / Ik kan niet**, en per dag een route uit je Routebak.
+- **Beheer (⋯)**, alleen voor de maker: naam/foto wijzigen, datum loslaten, beheerlink voor een ander toestel, archiveren. Gearchiveerde prikkers kun je terugzetten; na 14 dagen verdwijnen ze vanzelf, of je verwijdert ze meteen.
+- Oude links (ook naar `/mtb/` en met antwoorden in de link) werken nog.
+- Opslag: Cloudflare Worker, zie `prikker-server/LEESMIJ.md`.
