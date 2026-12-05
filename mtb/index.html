@@ -68,7 +68,17 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,7vw,2.3rem)
 .week-h b{font-size:.92rem}
 .week-h small{color:var(--muted);font-weight:600;margin-left:6px}
 .allbtn{border:1px solid var(--line);background:transparent;color:var(--blue);font-weight:700;font-size:.82rem;padding:5px 10px;border-radius:999px;cursor:pointer}
-.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.addday{display:flex;flex-direction:column;gap:10px}
+.addday .row{display:flex;gap:8px}
+.addday input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+.addday .go{border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;padding:0 16px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);color:var(--fg);border-radius:999px;padding:4px 6px 4px 11px;font-size:.85rem;font-weight:600}
+.chip button{border:0;background:transparent;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;padding:2px 5px}
+.linkbtn{align-self:flex-start;border:1.5px dashed var(--line);background:transparent;color:var(--blue);font-weight:700;padding:9px 14px;border-radius:12px;cursor:pointer}
+.day .x{position:absolute;top:4px;right:6px;font-size:.62rem;font-weight:800;color:var(--blue)}
+.day{position:relative}
 .day{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .08s}
 .day:active{transform:scale(.96)}
 .day .wd{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
@@ -137,6 +147,13 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
       <p class="hint">Tik een dag één keer voor <b>kan</b>, nog een keer voor <b>misschien</b>, nog een keer om te wissen. Klaar? Stuur het terug in de groep.</p>
     </div>
     <div class="legend"><span><i class="dot y"></i>Kan</span><span><i class="dot m"></i>Misschien</span><span><i class="dot"></i>Kan niet</span></div>
+    <button class="linkbtn" id="addToggle" type="button">+ Dag toevoegen</button>
+    <div class="card addday" id="addPanel" hidden>
+      <b>Andere dag erbij</b>
+      <div class="row"><input type="date" id="addDate" aria-label="Datum"><button class="go" id="addGo" type="button">Toevoegen</button></div>
+      <div class="chips" id="extraList"></div>
+      <p class="hint" style="margin:0">Een toegevoegde dag gaat mee in de link, zodat de rest hem ook ziet en kan prikken.</p>
+    </div>
     <div id="weeks" style="display:flex;flex-direction:column;gap:12px"></div>
   </section>
 
@@ -188,7 +205,8 @@ function datesFrom(start, end, weekdays){
 }
 const DAYS_SHORT = CONFIG.weekdays.map(d => WD[d]);
 const DAYS_LONG = DAYS_SHORT.slice(0,-1).join(", ").replace(/^./, c => c.toUpperCase()) + " en " + DAYS_SHORT.at(-1);
-const DATES = datesFrom(CONFIG.start, CONFIG.end, CONFIG.weekdays);
+const BASE = datesFrom(CONFIG.start, CONFIG.end, CONFIG.weekdays);
+let DATES = BASE, WEEKS = [];
 const TODAY = iso(new Date());
 function weekNo(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
 function weeks(){
@@ -200,14 +218,16 @@ function weeks(){
   }
   return [...map.values()];
 }
-const WEEKS = weeks();
 const short = s => { const d = parse(s); return `${d.getDate()} ${MON_S[d.getMonth()]}`; };
 const span = w => { const a = parse(w.dates[0]), b = parse(w.dates.at(-1)); return a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON_S[b.getMonth()]}` : `${short(w.dates[0])} – ${short(w.dates.at(-1))}`; };
 
 // ---- opslag ----
 // state = { me: "Sam", people: { "sam": { n:"Sam", t:<epoch-min>, v:{ "2026-12-07":2 } } } }
 let state = load();
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || { me:"", people:{} }; } catch { return { me:"", people:{} }; } }
+function load(){ let o; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {} o = o || { me:"", people:{} }; o.extra = Array.isArray(o.extra) ? o.extra : []; return o; }
+const isISO = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && iso(parse(d)) === d;
+// Alle dagen: de vaste dagen plus wat iemand erbij heeft gezet.
+function refreshDates(){ DATES = [...new Set([...BASE, ...state.extra])].sort(); WEEKS = weeks(); }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 const idOf = n => n.trim().toLowerCase();
 const now = () => Math.floor(Date.now()/60000);
@@ -219,19 +239,24 @@ function b64e(str){ const b = new TextEncoder().encode(str); let s=""; b.forEach
 function b64d(str){ const s = atob(str.replace(/-/g,"+").replace(/_/g,"/")); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); }
 function encode(){
   const a = Object.values(state.people).filter(p => p.n).map(p => [p.n, p.t, DATES.map(d => p.v[d] || 0).join("")]);
-  return b64e(JSON.stringify({ s:CONFIG.start, e:CONFIG.end, w:CONFIG.weekdays, a }));
+  return b64e(JSON.stringify({ s:CONFIG.start, e:CONFIG.end, w:CONFIG.weekdays, x:state.extra, a }));
 }
 function decode(h){
   const o = JSON.parse(b64d(h));
-  const dates = datesFrom(o.s, o.e || CONFIG.end, o.w || CONFIG.weekdays);
-  return (o.a || []).map(([n, t, codes]) => {
+  const x = (Array.isArray(o.x) ? o.x : []).filter(isISO);
+  const dates = [...new Set([...datesFrom(o.s, o.e || CONFIG.end, o.w || CONFIG.weekdays), ...x])].sort();
+  const people = (o.a || []).map(([n, t, codes]) => {
     const v = {}; [...String(codes)].forEach((c, i) => { const k = +c; if (dates[i] && (k===1 || k===2)) v[dates[i]] = k; });
     return { n:String(n).slice(0,30), t:+t || 0, v };
   });
+  return { people, extra:x };
 }
 function importHash(){
   const m = location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/); if (!m) return;
-  let list; try { list = decode(m[1]); } catch { toast("Deze link kon ik niet lezen"); return; }
+  let got; try { got = decode(m[1]); } catch { toast("Deze link kon ik niet lezen"); return; }
+  const list = got.people;
+  const newDays = got.extra.filter(d => !state.extra.includes(d) && !BASE.includes(d));
+  if (newDays.length) { state.extra.push(...newDays); refreshDates(); buildPick(); }
   const myId = idOf(state.me || ""); let n = 0, last = "";
   for (const p of list) {
     const id = idOf(p.n); if (!id) continue;
@@ -240,6 +265,7 @@ function importHash(){
     if (!cur || p.t > cur.t) { state.people[id] = p; n++; last = p.n; }
   }
   save(); history.replaceState(null, "", location.pathname + location.search);
+  if (newDays.length && n === 0) toast(newDays.length === 1 ? "Er is een dag bijgekomen" : `${newDays.length} dagen bijgekomen`); else
   toast(n === 0 ? "Alles was al bijgewerkt" : n === 1 ? `Antwoord van ${last} binnengehaald` : `${n} antwoorden binnengehaald`);
   if (state.me) show("sum");
 }
@@ -252,14 +278,16 @@ function buildPick(){
     const m = parse(w.dates[0]).getMonth();
     if (m !== lastMonth) { html += `<div class="month">${MONTHS[m]} ${parse(w.dates[0]).getFullYear()}</div>`; lastMonth = m; }
     const open = w.dates.some(d => d >= TODAY);
-    html += `<div class="week"><div class="week-h"><b>Week ${w.no}<small>${span(w)}</small></b>${open ? `<button class="allbtn" data-week="${w.key}"></button>` : ""}</div><div class="days">`;
+    html += `<div class="week"><div class="week-h"><b>Week ${w.no}<small>${span(w)}</small></b>${open ? `<button class="allbtn" data-week="${w.key}"></button>` : ""}</div><div class="days" style="grid-template-columns:repeat(${Math.max(3, w.dates.length)},minmax(0,1fr))">`;
     for (const d of w.dates) {
       const dt = parse(d); const past = d < TODAY;
-      html += `<button class="day" data-d="${d}" ${past?"disabled":""}><span class="wd">${WD[dt.getDay()]}</span><span class="dn">${dt.getDate()}</span><span class="st">${past?"voorbij":""}</span></button>`;
+      html += `<button class="day" data-d="${d}" ${past?"disabled":""}><span class="wd">${WD[dt.getDay()]}</span><span class="dn">${dt.getDate()}</span><span class="st">${past?"voorbij":""}</span>${BASE.includes(d) ? "" : `<span class="x">+</span>`}</button>`;
     }
     html += `</div></div>`;
   }
   $("#weeks").innerHTML = html;
+  $("#extraList").innerHTML = state.extra.filter(d => d >= TODAY).sort().map(d => { const x = parse(d); return `<span class="chip">${WD[x.getDay()]} ${short(d)}<button data-rm="${d}" aria-label="${short(d)} weghalen">×</button></span>`; }).join("");
+  renderPick();
 }
 // Alleen klassen en teksten bijwerken: zo verdwijnt er nooit een knop onder je vinger.
 function renderPick(){
@@ -281,8 +309,10 @@ function renderSum(){
   if (!ps.length) { $("#best").innerHTML = `<div class="empty">Nog niemand heeft geprikt.<br>Vul je naam in en tik je dagen aan.</div>`; $("#grid").innerHTML = ""; return; }
   // beste weken: wie kan alle drie de dagen, daarna punten (kan = 2, misschien = 1)
   const scored = WEEKS.filter(w => w.dates.at(-1) >= TODAY).map(w => {
-    const full = ps.filter(p => w.dates.every(d => p.v[d] === 2));
-    const almost = ps.filter(p => !full.includes(p) && w.dates.every(d => p.v[d] >= 1));
+    // "alle dagen" = de vaste tripdagen van die week; extra dagen tellen mee als punten
+    const core = w.dates.filter(d => BASE.includes(d)).length ? w.dates.filter(d => BASE.includes(d)) : w.dates;
+    const full = ps.filter(p => core.every(d => p.v[d] === 2));
+    const almost = ps.filter(p => !full.includes(p) && core.every(d => p.v[d] >= 1));
     const pts = ps.reduce((s,p) => s + w.dates.reduce((t,d) => t + (p.v[d] || 0), 0), 0);
     return { w, full, almost, pts };
   }).filter(x => x.pts > 0).sort((a,b) => b.full.length - a.full.length || b.almost.length - a.almost.length || b.pts - a.pts).slice(0, 3);
@@ -311,6 +341,27 @@ $("#weeks").addEventListener("click", e => {
   const day = e.target.closest(".day"); const wk = e.target.closest(".allbtn");
   if (day && !day.disabled) { const cur = (mine()?.v || {})[day.dataset.d] || 0; setDay(day.dataset.d, cur === 0 ? 2 : cur === 2 ? 1 : 0); }
   if (wk) { const w = WEEKS.find(x => x.key === wk.dataset.week); const open = w.dates.filter(d => d >= TODAY); const all = open.every(d => (mine()?.v||{})[d] === 2); open.forEach(d => setDay(d, all ? 0 : 2)); }
+});
+$("#addToggle").addEventListener("click", () => {
+  const p = $("#addPanel"); p.hidden = !p.hidden;
+  if (!p.hidden) { $("#addDate").min = TODAY; $("#addDate").focus(); }
+});
+$("#addGo").addEventListener("click", () => {
+  const d = $("#addDate").value;
+  if (!isISO(d)) { toast("Kies eerst een datum"); return; }
+  if (d < TODAY) { toast("Die dag is al voorbij"); return; }
+  if (DATES.includes(d)) { toast("Die dag staat er al in"); return; }
+  state.extra.push(d); save(); refreshDates(); buildPick(); renderSum();
+  $("#addDate").value = "";
+  const b = document.querySelector(`.day[data-d="${d}"]`); if (b) b.scrollIntoView({ block:"center", behavior:"smooth" });
+  toast(`${WD[parse(d).getDay()]} ${short(d)} toegevoegd. Stuur het naar de groep.`);
+});
+$("#extraList").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return; const d = b.dataset.rm;
+  const who = Object.values(state.people).filter(p => p.v[d]).map(p => p.n);
+  if (who.length && !confirm(`${who.join(", ")} ${who.length === 1 ? "heeft" : "hebben"} deze dag al geprikt. Toch weghalen?`)) return;
+  state.extra = state.extra.filter(x => x !== d); Object.values(state.people).forEach(p => delete p.v[d]);
+  save(); refreshDates(); buildPick(); renderSum();
 });
 $("#grid").addEventListener("click", e => {
   const b = e.target.closest(".del"); if (!b) return;
@@ -349,6 +400,7 @@ let tt; function toast(s){ const t = $("#toast"); t.textContent = s; t.classList
 $("#best-h").textContent = `Beste weken (${DAYS_SHORT.join(", ")})`;
 $("#range").textContent = `${DAYS_LONG} · ${short(CONFIG.start)} t/m ${short(CONFIG.end)} ${parse(CONFIG.end).getFullYear()}`;
 $("#me").value = state.me || "";
+refreshDates();
 buildPick();
 importHash();
 window.addEventListener("hashchange", () => { importHash(); render(); });
