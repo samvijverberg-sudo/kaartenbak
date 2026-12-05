@@ -32,3 +32,14 @@ Je routes (MTB, racefiets, gravel, hardlopen, wandelen of een eigen soort) op je
 - Delen via WhatsApp: als link (je vriend ziet de route meteen op de kaart en kan hem als GPX opslaan), als GPX-bestand of als kaartplaatje.
 - Bestand gekregen in WhatsApp (Android, app op beginscherm): houd het bestand ingedrukt → Delen → Routebak. Is het FIT of TCX, dan vraagt de app of hij het moet omzetten naar GPX. Op iPhone: Bewaar in Bestanden en kies het in de app.
 - Menu (•••): back-up maken en terugzetten.
+
+# MTB-trip datumprikker
+
+Prik je dagen voor de MTB-trip met de mannen: alle maandagen, dinsdagen en woensdagen van 7 december 2026 t/m 3 maart 2027. Werkt zonder account.
+
+**Open de app:** https://samvijverberg-sudo.github.io/kaartenbak/mtb/
+
+- Vul je naam in en tik je dagen aan: één keer = kan, twee keer = misschien, drie keer = wissen. Of tik **Hele week kan**.
+- **Stuur naar de groep**: de link gaat via WhatsApp en bevat alle antwoorden die jij kent. Wie hem opent, krijgt die antwoorden erbij en prikt zelf.
+- **Overzicht**: de beste weken (wie kan ma t/m wo) en per dag wie kan.
+- Periode aanpassen: `CONFIG` bovenin het script in `mtb/index.html`.
