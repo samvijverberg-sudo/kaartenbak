@@ -69,6 +69,9 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,7vw,2.3rem)
 .week-h small{color:var(--muted);font-weight:600;margin-left:6px}
 .allbtn{border:1px solid var(--line);background:transparent;color:var(--blue);font-weight:700;font-size:.82rem;padding:5px 10px;border-radius:999px;cursor:pointer}
 .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html:not(.has-sync) .sync, html.has-sync .nosync{display:none!important}
+.syncline{margin:8px 0 0;font-size:.85rem;font-weight:600;color:var(--muted)}
+.syncline.ok{color:var(--yes)} .syncline.err{color:var(--red)}
 .addday{display:flex;flex-direction:column;gap:10px}
 .addday .row{display:flex;gap:8px}
 .addday input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
@@ -144,7 +147,8 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
     <div class="card name-card">
       <label for="me">Wie ben jij?</label>
       <input id="me" autocomplete="given-name" placeholder="Je naam" maxlength="30">
-      <p class="hint">Tik een dag één keer voor <b>kan</b>, nog een keer voor <b>misschien</b>, nog een keer om te wissen. Klaar? Stuur het terug in de groep.</p>
+      <p class="hint">Tik een dag één keer voor <b>kan</b>, nog een keer voor <b>misschien</b>, nog een keer om te wissen. <span class="nosync">Klaar? Stuur het terug in de groep.</span><span class="sync">Alles wordt meteen opgeslagen; iedereen ziet het in het overzicht.</span></p>
+      <p class="syncline sync" id="syncline"></p>
     </div>
     <div class="legend"><span><i class="dot y"></i>Kan</span><span><i class="dot m"></i>Misschien</span><span><i class="dot"></i>Kan niet</span></div>
     <button class="linkbtn" id="addToggle" type="button">+ Dag toevoegen</button>
@@ -152,7 +156,7 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
       <b>Andere dag erbij</b>
       <div class="row"><input type="date" id="addDate" aria-label="Datum"><button class="go" id="addGo" type="button">Toevoegen</button></div>
       <div class="chips" id="extraList"></div>
-      <p class="hint" style="margin:0">Een toegevoegde dag gaat mee in de link, zodat de rest hem ook ziet en kan prikken.</p>
+      <p class="hint" style="margin:0"><span class="nosync">Een toegevoegde dag gaat mee in de link, zodat de rest hem ook ziet en kan prikken.</span><span class="sync">Een toegevoegde dag ziet iedereen meteen.</span></p>
     </div>
     <div id="weeks" style="display:flex;flex-direction:column;gap:12px"></div>
   </section>
@@ -165,14 +169,14 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
     <div class="card">
       <h2>Per dag</h2>
       <div class="grid" id="grid"></div>
-      <p class="hint">Antwoorden komen binnen als iemand zijn link in de groep zet en jij hem opent.</p>
+      <p class="hint"><span class="nosync">Antwoorden komen binnen als iemand zijn link in de groep zet en jij hem opent.</span><span class="sync">Dit overzicht werkt zichzelf bij.</span></p>
     </div>
   </section>
 </main>
 
 <div class="bar"><div class="bar-in">
   <button class="btn ghost" id="copy" aria-label="Link kopiëren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
-  <button class="btn primary" id="share"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>Stuur naar de groep</button>
+  <button class="btn primary" id="share"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg><span class="nosync">Stuur naar de groep</span><span class="sync">Nodig de groep uit</span></button>
 </div></div>
 <div class="toast" id="toast"></div>
 <nav class="tabbar" aria-label="Onderdelen">
@@ -188,6 +192,9 @@ const CONFIG = {
   end:   "2027-03-04",      // laatste donderdag
   weekdays: [1, 2, 4],      // ma, di, do (0 = zondag)
   url: "https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/",
+  // Gedeelde opslag (prikker-server/worker.js). Leeg = alleen delen via links.
+  api: "",
+  trip: "mtb-2027",
 };
 const KEY = "mtb-prikker-v1";
 const WD = ["zo","ma","di","wo","do","vr","za"];
@@ -264,10 +271,55 @@ function importHash(){
     if (id === myId && cur) continue;                 // je eigen keuze overschrijven we nooit
     if (!cur || p.t > cur.t) { state.people[id] = p; n++; last = p.n; }
   }
+  if (API && (n || newDays.length)) state.synced = false;   // nieuwe antwoorden uit een oude link gaan mee naar de server
   save(); history.replaceState(null, "", location.pathname + location.search);
   if (newDays.length && n === 0) toast(newDays.length === 1 ? "Er is een dag bijgekomen" : `${newDays.length} dagen bijgekomen`); else
   toast(n === 0 ? "Alles was al bijgewerkt" : n === 1 ? `Antwoord van ${last} binnengehaald` : `${n} antwoorden binnengehaald`);
   if (state.me) show("sum");
+}
+
+// ---- gedeelde opslag ----
+const API = (CONFIG.api || "").replace(/\/$/, "");
+if (API) document.documentElement.classList.add("has-sync");
+const TRIP_URL = API ? `${API}/trip/${CONFIG.trip}` : "";
+function setSync(kind, text){ const el = $("#syncline"); if (!el) return; el.className = "syncline sync " + kind; el.textContent = text; }
+async function api(method, path, body){
+  const r = await fetch(TRIP_URL + path, { method, cache:"no-store", headers: body ? { "Content-Type":"application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error(r.status); return r.json();
+}
+let pushTimer = null, pulling = false;
+// Ophalen: de server is de baas, behalve je eigen keuze als die nog niet is opgeslagen.
+async function pull(){
+  if (!API || pulling) return; pulling = true;
+  try {
+    const o = await api("GET", "");
+    const server = {}; for (const p of o.people) server[idOf(p.n)] = p;
+    if (!state.synced) {                                  // eerste keer: wat je al had (uit links) gaat mee naar de server
+      for (const [id, p] of Object.entries(state.people)) if (!server[id] && p.n && Object.keys(p.v).length && id !== idOf(state.me || "")) { try { server[id] = (await api("PUT", "/person", { n:p.n, v:p.v })).person; } catch {} }
+      for (const d of state.extra) if (!o.extra.includes(d)) { try { await api("PUT", "/extra", { d }); o.extra.push(d); } catch {} }
+      state.synced = true; if (mine()) state.dirty = true;
+    }
+    const myId = idOf(state.me || "");
+    if (myId && state.dirty && state.people[myId]) server[myId] = state.people[myId];
+    state.people = server; state.extra = o.extra.filter(isISO);
+    save(); refreshDates(); buildPick(); renderSum();
+    if (state.dirty) push(); else setSync("ok", mine() ? "✓ Opgeslagen · iedereen ziet je keuze" : "");
+  } catch { setSync("err", "Geen verbinding. Je keuze staat op je telefoon en gaat later mee."); }
+  pulling = false;
+}
+function schedulePush(){ if (!API) return; state.dirty = true; save(); setSync("", "Opslaan…"); clearTimeout(pushTimer); pushTimer = setTimeout(push, 900); }
+async function push(){
+  if (!API) return; const me = mine(); if (!me) return;
+  try {
+    const r = await api("PUT", "/person", { n:me.n, v:me.v, old: state.renamedFrom || "" });
+    state.renamedFrom = ""; if (mine() === me) { me.t = r.person.t; state.dirty = false; } save();
+    setSync("ok", "✓ Opgeslagen · iedereen ziet je keuze");
+  } catch { setSync("err", "Niet opgeslagen (geen verbinding). Ik probeer het straks opnieuw."); }
+}
+if (API) {
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
+  window.addEventListener("online", pull);
+  setInterval(() => { if (document.visibilityState === "visible") pull(); }, 45000);
 }
 
 // ---- tekenen ----
@@ -335,7 +387,7 @@ function setDay(d, k){
   const id = idOf(state.me);
   const p = state.people[id] || (state.people[id] = { n:state.me.trim(), t:0, v:{} });
   if (k) p.v[d] = k; else delete p.v[d];
-  p.n = state.me.trim(); p.t = now(); save(); render();
+  p.n = state.me.trim(); p.t = now(); save(); render(); schedulePush();
 }
 $("#weeks").addEventListener("click", e => {
   const day = e.target.closest(".day"); const wk = e.target.closest(".allbtn");
@@ -352,6 +404,7 @@ $("#addGo").addEventListener("click", () => {
   if (d < TODAY) { toast("Die dag is al voorbij"); return; }
   if (DATES.includes(d)) { toast("Die dag staat er al in"); return; }
   state.extra.push(d); save(); refreshDates(); buildPick(); renderSum();
+  if (API) api("PUT", "/extra", { d }).catch(() => toast("Geen verbinding: de dag staat alleen op je telefoon"));
   $("#addDate").value = "";
   const b = document.querySelector(`.day[data-d="${d}"]`); if (b) b.scrollIntoView({ block:"center", behavior:"smooth" });
   toast(`${WD[parse(d).getDay()]} ${short(d)} toegevoegd. Stuur het naar de groep.`);
@@ -362,26 +415,33 @@ $("#extraList").addEventListener("click", e => {
   if (who.length && !confirm(`${who.join(", ")} ${who.length === 1 ? "heeft" : "hebben"} deze dag al geprikt. Toch weghalen?`)) return;
   state.extra = state.extra.filter(x => x !== d); Object.values(state.people).forEach(p => delete p.v[d]);
   save(); refreshDates(); buildPick(); renderSum();
+  if (API) api("DELETE", "/extra?d=" + d).catch(() => toast("Geen verbinding, probeer het later opnieuw"));
+  if (API && mine()) schedulePush();
 });
 $("#grid").addEventListener("click", e => {
   const b = e.target.closest(".del"); if (!b) return;
   const p = state.people[b.dataset.del]; if (!p) return;
-  if (confirm(`${p.n} uit het overzicht halen? (alleen op dit toestel)`)) { delete state.people[b.dataset.del]; if (idOf(state.me) === b.dataset.del) state.me = ""; $("#me").value = state.me; save(); render(); }
+  if (!confirm(API ? `${p.n} uit het overzicht halen? Dat geldt voor iedereen.` : `${p.n} uit het overzicht halen? (alleen op dit toestel)`)) return;
+  delete state.people[b.dataset.del]; if (idOf(state.me) === b.dataset.del) { state.me = ""; state.dirty = false; } $("#me").value = state.me; save(); render();
+  if (API) api("DELETE", "/person?n=" + encodeURIComponent(p.n)).catch(() => toast("Geen verbinding, probeer het later opnieuw"));
 });
 $("#me").addEventListener("change", e => {
   const n = e.target.value.trim(); const old = idOf(state.me || ""); const nid = idOf(n);
   if (old && nid !== old && state.people[old]) { const p = state.people[old]; delete state.people[old]; if (nid) state.people[nid] = { ...p, n, t: now() }; }
   else if (nid && state.people[nid]) state.people[nid].n = n;
+  if (API && old && nid !== old) state.renamedFrom = state.renamedFrom || old;
   state.me = n; save(); render();
+  if (API && mine()) schedulePush();
 });
-function link(){ return CONFIG.url + "#d=" + encode(); }
+function link(){ return API ? CONFIG.url : CONFIG.url + "#d=" + encode(); }
 function message(){
   const me = mine(); const yes = me ? DATES.filter(d => me.v[d] === 2 && d >= TODAY) : [];
   const who = state.me.trim();
+  if (API) return `🚵 MTB-trip met de mannen\nPrik jouw dagen en zie meteen wie wanneer kan:\n${link()}`;
   return `🚵 MTB-trip met de mannen\n${who} heeft geprikt${yes.length ? ` (${yes.length} dagen kan)` : ""}.\nPrik jouw ${DAYS_SHORT.join("/")} en zie wie wanneer kan:\n${link()}`;
 }
 $("#share").addEventListener("click", async () => {
-  if (needName()) return;
+  if (!API && needName()) return;
   const text = message();
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (err) { if (err.name === "AbortError") return; } }
   location.href = "https://wa.me/?text=" + encodeURIComponent(text);
@@ -403,9 +463,10 @@ $("#me").value = state.me || "";
 refreshDates();
 buildPick();
 importHash();
-window.addEventListener("hashchange", () => { importHash(); render(); });
+window.addEventListener("hashchange", () => { importHash(); render(); pull(); });
 render();
-// Onderdeel van de Kaartenbak: één app, één offline cache.
+pull();
+// Onderdeel van de Routebak: één app, één offline cache.
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (r.scope.endsWith("/mtb/")) r.unregister(); })).catch(() => {});
   navigator.serviceWorker.register("../sw.js", { scope: "../", updateViaCache: "none" }).catch(() => {});
