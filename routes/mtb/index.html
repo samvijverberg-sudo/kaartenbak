@@ -117,6 +117,21 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 .btn.primary{background:#25D366;color:#073B1C;box-shadow:0 6px 18px rgba(37,211,102,.35)}
 .btn.ghost{flex:0 0 auto;background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .btn svg{width:20px;height:20px}
+.btn.save{background:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(22,115,196,.35);font-size:1.05rem}
+.btn.save.done{background:var(--yes);box-shadow:0 6px 18px rgba(31,157,85,.3)}
+.btn.save.off{background:var(--line);color:var(--muted);box-shadow:none}
+.btn.save.todo{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+html.has-sync #share{flex:0 0 auto;background:var(--card);color:#1FA855;border:1px solid var(--line);box-shadow:none;padding:15px 16px}
+html.has-sync #share span{display:none}
+html.has-sync #copy{display:none}
+html:not(.has-sync) #savebtn{display:none}
+.saved{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(8,20,32,.45);padding:24px}
+.saved>div{background:var(--card);border-radius:22px;padding:26px 24px;text-align:center;max-width:320px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.saved .ok{width:64px;height:64px;border-radius:50%;background:var(--yes);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
+.saved .ok svg{width:34px;height:34px}
+.saved h3{font-family:var(--display);font-size:1.4rem;margin:0 0 6px}
+.saved p{margin:0;color:var(--muted)}
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:8px;background:var(--card);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
 .tabbar a{flex:0 1 160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.75rem}
@@ -147,7 +162,7 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
     <div class="card name-card">
       <label for="me">Wie ben jij?</label>
       <input id="me" autocomplete="given-name" placeholder="Je naam" maxlength="30">
-      <p class="hint">Tik een dag één keer voor <b>kan</b>, nog een keer voor <b>misschien</b>, nog een keer om te wissen. <span class="nosync">Klaar? Stuur het terug in de groep.</span><span class="sync">Alles wordt meteen opgeslagen; iedereen ziet het in het overzicht.</span></p>
+      <p class="hint">Tik een dag één keer voor <b>kan</b>, nog een keer voor <b>misschien</b>, nog een keer om te wissen. <span class="nosync">Klaar? Stuur het terug in de groep.</span><span class="sync">Klaar? Druk onderin op <b>Opslaan</b>.</span></p>
       <p class="syncline sync" id="syncline"></p>
     </div>
     <div class="legend"><span><i class="dot y"></i>Kan</span><span><i class="dot m"></i>Misschien</span><span><i class="dot"></i>Kan niet</span></div>
@@ -177,8 +192,14 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 <div class="bar"><div class="bar-in">
   <button class="btn ghost" id="copy" aria-label="Link kopiëren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
   <button class="btn primary" id="share"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg><span class="nosync">Stuur naar de groep</span><span class="sync">Nodig de groep uit</span></button>
+  <button class="btn save off" id="savebtn" type="button">Opslaan</button>
 </div></div>
 <div class="toast" id="toast"></div>
+<div class="saved" id="saved" hidden role="alertdialog" aria-labelledby="savedT"><div>
+  <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></div>
+  <h3 id="savedT">Opgeslagen!</h3>
+  <p>Iedereen ziet nu jouw dagen. Je kunt de app gewoon afsluiten.</p>
+</div></div>
 <nav class="tabbar" aria-label="Onderdelen">
   <a href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/></svg><span>Routes</span></a>
   <a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l1.5 11M5.5 17 9 9h6l-4.5 8H5.5M9 9 8 6.5H6"/></svg><span>MTB-trip</span></a>
@@ -283,11 +304,11 @@ const API = (CONFIG.api || "").replace(/\/$/, "");
 if (API) document.documentElement.classList.add("has-sync");
 const TRIP_URL = API ? `${API}/trip/${CONFIG.trip}` : "";
 function setSync(kind, text){ const el = $("#syncline"); if (!el) return; el.className = "syncline sync " + kind; el.textContent = text; }
-async function api(method, path, body){
-  const r = await fetch(TRIP_URL + path, { method, cache:"no-store", headers: body ? { "Content-Type":"application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+async function api(method, path, body, keepalive){
+  const r = await fetch(TRIP_URL + path, { method, cache:"no-store", keepalive: !!keepalive, headers: body ? { "Content-Type":"application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw new Error(r.status); return r.json();
 }
-let pushTimer = null, pulling = false;
+let pulling = false;
 // Ophalen: de server is de baas, behalve je eigen keuze als die nog niet is opgeslagen.
 async function pull(){
   if (!API || pulling) return; pulling = true;
@@ -303,18 +324,42 @@ async function pull(){
     if (myId && state.dirty && state.people[myId]) server[myId] = state.people[myId];
     state.people = server; state.extra = o.extra.filter(isISO);
     save(); refreshDates(); buildPick(); renderSum();
-    if (state.dirty) push(); else setSync("ok", mine() ? "✓ Opgeslagen · iedereen ziet je keuze" : "");
+    updateSave();
   } catch { setSync("err", "Geen verbinding. Je keuze staat op je telefoon en gaat later mee."); }
   pulling = false;
 }
-function schedulePush(){ if (!API) return; state.dirty = true; save(); setSync("", "Opslaan…"); clearTimeout(pushTimer); pushTimer = setTimeout(push, 900); }
-async function push(){
-  if (!API) return; const me = mine(); if (!me) return;
+// Wijzigen markeert alleen; opslaan gebeurt met de knop (en voor de zekerheid als je de app wegklikt).
+function schedulePush(){ if (!API) return; state.dirty = true; save(); updateSave(); }
+function updateSave(){
+  const b = $("#savebtn"); if (!b || !API) return;
+  const me = mine(); b.disabled = false;
+  if (!me) { b.className = "btn save off"; b.textContent = "Opslaan"; setSync("", ""); return; }
+  if (state.dirty) { b.className = "btn save todo"; b.textContent = "Opslaan"; setSync("", "Nog niet opgeslagen. Druk op Opslaan."); }
+  else { b.className = "btn save done"; b.textContent = "✓ Opgeslagen"; setSync("ok", "✓ Opgeslagen · iedereen ziet je keuze"); }
+}
+async function push(keepalive){
+  if (!API) return false; const me = mine(); if (!me) return false;
   try {
-    const r = await api("PUT", "/person", { n:me.n, v:me.v, old: state.renamedFrom || "" });
-    state.renamedFrom = ""; if (mine() === me) { me.t = r.person.t; state.dirty = false; } save();
-    setSync("ok", "✓ Opgeslagen · iedereen ziet je keuze");
-  } catch { setSync("err", "Niet opgeslagen (geen verbinding). Ik probeer het straks opnieuw."); }
+    const r = await api("PUT", "/person", { n:me.n, v:me.v, old: state.renamedFrom || "" }, keepalive);
+    state.renamedFrom = ""; if (mine() === me) { me.t = r.person.t; state.dirty = false; } save(); updateSave();
+    return true;
+  } catch { setSync("err", "Niet opgeslagen: geen verbinding. Probeer het zo nog eens."); return false; }
+}
+if (API) {
+  document.querySelector("#savebtn").addEventListener("click", async () => {
+    if (needName()) return;
+    if (!mine()) { toast("Tik eerst je dagen aan"); return; }
+    const b = document.querySelector("#savebtn"); b.disabled = true; b.className = "btn save"; b.textContent = "Opslaan…";
+    const ok = await push();
+    b.disabled = false; updateSave();
+    if (ok) { const o = document.querySelector("#saved"); o.hidden = false; clearTimeout(o._t); o._t = setTimeout(() => o.hidden = true, 2600); }
+    else toast("Niet opgeslagen: geen verbinding. Probeer het zo nog eens.");
+  });
+  document.querySelector("#saved").addEventListener("click", () => document.querySelector("#saved").hidden = true);
+  // Vangnet: app weggeklikt met wijzigingen? Dan toch even opslaan.
+  const flush = () => { if (state.dirty && mine()) push(true); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("pagehide", flush);
 }
 if (API) {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
@@ -431,7 +476,7 @@ $("#me").addEventListener("change", e => {
   else if (nid && state.people[nid]) state.people[nid].n = n;
   if (API && old && nid !== old) state.renamedFrom = state.renamedFrom || old;
   state.me = n; save(); render();
-  if (API && mine()) schedulePush();
+  if (API && mine()) schedulePush(); else updateSave();
 });
 function link(){ return API ? CONFIG.url : CONFIG.url + "#d=" + encode(); }
 function message(){
@@ -465,6 +510,7 @@ buildPick();
 importHash();
 window.addEventListener("hashchange", () => { importHash(); render(); pull(); });
 render();
+updateSave();
 pull();
 // Onderdeel van de Routebak: één app, één offline cache.
 if ("serviceWorker" in navigator) {
