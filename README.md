@@ -40,7 +40,7 @@ Plan samen een datum, zonder account. Onderdeel van de Routebak: onderin wissel 
 **MTB-trip (vaste link):** https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/
 **Alle prikkers:** https://samvijverberg-sudo.github.io/kaartenbak/routes/mtb/?lijst
 
-- **Lijst**: al je prikkers met de naam die je ze geeft. **+ Nieuw** maakt er in een paar tikken een (naam, dagen, periode, foto).
+- **Lijst**: alleen jouw prikkers: die je zelf maakte of via een link opende. Met **Lijst aanpassen** (of ⋯ → **Uit mijn lijst halen**) haal je er een weg, alleen bij jou; via de link komt hij terug. **+ Nieuw** maakt er in een paar tikken een (naam, dagen, periode, foto).
 - **Dagen**: tik je dagen aan (kan / misschien) en druk op **Opslaan**.
 - **Vragen**: snelle polls, ook kant-en-klare (budget, slapen, niveau, vervoer…).
 - **Overzicht**: beste weken; de maker zet daar de datum vast.

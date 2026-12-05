@@ -109,13 +109,15 @@ export default {
     if (!kv) return json({ error: "not_configured" }, 500, origin);
     if (M !== "GET" && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin" }, 403, origin);
 
-    // ---- lijst van prikkers ----
+    // ---- lijst van prikkers: alleen de gevraagde (die iemand zelf kent) ----
     if (url.pathname === "/trips" && M === "GET") {
+      const want = new Set((url.searchParams.get("ids") || "").split(",").filter(id => TRIP_RE.test(id)).slice(0, 100));
       const keys = await listAll(kv, "meta:");
       const trips = [];
       for (const k of keys) {
         const id = k.name.slice(5); const s = k.metadata || {};
         if (s.archived && Date.now() - s.archived > ARCHIVE_DAYS * DAY) { await deleteTrip(kv, id); continue; }   // na 14 dagen archief: weg
+        if (!want.has(id)) continue;
         const people = await listAll(kv, id + ":p:");
         trips.push({ id, ...s, count: people.length });
       }

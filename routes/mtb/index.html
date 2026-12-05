@@ -176,6 +176,12 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 .titem .ts b{color:var(--yes)}
 .titem .chev{color:var(--muted);flex:0 0 auto}
 .arch{opacity:.8}
+.trow{position:relative;display:flex;align-items:center;gap:8px}
+.trow .titem{flex:1;min-width:0}
+.hidebtn{display:none;border:0;border-radius:12px;background:var(--no-bg);color:var(--red);font-weight:700;font-size:.85rem;padding:12px 12px;cursor:pointer;flex:0 0 auto}
+.editing .hidebtn{display:block}
+.editing .trow .chev{display:none}
+.linkbtn{display:block;margin:6px auto 14px;border:0;background:none;color:var(--blue);font-weight:700;font-size:.92rem;padding:8px 12px;cursor:pointer}
 .arch .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .arch .acts button{border:0;border-radius:10px;background:var(--soft);color:var(--blue);font-weight:700;font-size:.82rem;padding:7px 10px;cursor:pointer}
 .arch .acts button.red{background:var(--no-bg);color:var(--red)}
@@ -240,6 +246,7 @@ dialog::backdrop{background:rgba(8,20,32,.5)}
   </div>
   <div class="wrap" style="padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))">
     <ul class="tlist" id="tlist"></ul>
+    <button class="linkbtn" id="editList" type="button" hidden>Lijst aanpassen</button>
     <details class="archbox" id="archBox" hidden>
       <summary id="archSum">Archief</summary>
       <ul class="tlist" id="alist"></ul>
@@ -253,7 +260,7 @@ dialog::backdrop{background:rgba(8,20,32,.5)}
 <header class="hero" id="hero">
   <div class="hero-top">
     <a class="pill" href="./?lijst" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Alle prikkers</a>
-    <button class="pill round" id="ownerBtn" type="button" hidden aria-label="Beheer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <button class="pill round" id="ownerBtn" type="button" hidden aria-label="Opties"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="hero-in">
     <span class="kicker">Datumprikker</span>
@@ -370,13 +377,14 @@ dialog::backdrop{background:rgba(8,20,32,.5)}
 </div></dialog>
 
 <dialog id="ownDlg"><div class="dlg">
-  <div class="dlg-h"><h2>Beheer</h2><button class="x" type="button" data-close>×</button></div>
+  <div class="dlg-h"><h2 id="ownH">Beheer</h2><button class="x" type="button" data-close>×</button></div>
   <div class="menu">
-    <button type="button" id="oName">Naam wijzigen</button>
-    <button type="button" id="oImg">Foto kiezen<small>Wordt de achtergrond bovenaan</small></button>
+    <button type="button" class="own" id="oName">Naam wijzigen</button>
+    <button type="button" class="own" id="oImg">Foto kiezen<small>Wordt de achtergrond bovenaan</small></button>
     <button type="button" id="oUnfix" hidden>Datum loslaten<small>Terug naar prikken</small></button>
-    <button type="button" id="oLink">Beheer op ander toestel<small>Kopieert een geheime beheerlink. Deel hem niet met de groep.</small></button>
-    <button type="button" id="oArch" class="red">Archiveren<small>Verdwijnt uit de lijst. Binnen 14 dagen terug te zetten.</small></button>
+    <button type="button" class="own" id="oLink">Beheer op ander toestel<small>Kopieert een geheime beheerlink. Deel hem niet met de groep.</small></button>
+    <button type="button" class="own red" id="oArch">Archiveren<small>Voor iedereen weg. Binnen 14 dagen terug te zetten.</small></button>
+    <button type="button" id="oHide">Uit mijn lijst halen<small>Alleen bij jou. Voor de anderen blijft hij bestaan.</small></button>
   </div>
   <input id="oImgFile" type="file" accept="image/*" hidden>
 </div></dialog>
@@ -444,6 +452,20 @@ const daysList = wds => { const s = [1,2,3,4,5,6,0].filter(d => wds.includes(d))
 // ---- opslag op dit toestel ----
 const LS = { get(k, f){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const owners = () => LS.get("prikker-owner", {});
+// Mijn lijst: alleen prikkers die je zelf maakte of via een link opende. Weghalen geldt alleen voor jou.
+function myTrips(){
+  let m = LS.get("prikker-mine", null);
+  if (!m) {                                   // eerste keer: opbouwen uit wat er al op dit toestel staat
+    m = Object.keys(owners());
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("prikker-trip:")) m.push(k.slice(13)); }
+    if (localStorage.getItem("mtb-prikker-v1")) m.push(CONFIG.defaultTrip);
+    m = [...new Set(m)]; LS.set("prikker-mine", m);
+  }
+  return m;
+}
+function addMine(id){ const m = myTrips(); if (!m.includes(id)) { m.push(id); LS.set("prikker-mine", m); } }
+function dropMine(id){ LS.set("prikker-mine", myTrips().filter(x => x !== id)); LS.set("prikker-list", (LS.get("prikker-list", []) || []).filter(t => t.id !== id)); }
+const listTrips = async () => { const ids = myTrips(); return ids.length ? (await call("GET", "/trips?ids=" + ids.map(encodeURIComponent).join(","))).trips : []; };
 const ownerToken = id => owners()[id] || "";
 function setOwner(id, token){ const o = owners(); o[id] = token; LS.set("prikker-owner", o); }
 function globalMe(){ return LS.get("prikker-me", "") || (LS.get("mtb-prikker-v1", {}).me || ""); }
@@ -479,7 +501,7 @@ async function startList(){
   $("#listView").hidden = false; document.title = "Datumprikker · Routebak";
   const cached = LS.get("prikker-list", null); if (cached) drawList(cached);
   else $("#tlist").innerHTML = `<li class="empty">Even laden…</li>`;
-  try { const o = await call("GET", "/trips"); LS.set("prikker-list", o.trips); drawList(o.trips); }
+  try { const t = await listTrips(); LS.set("prikker-list", t); drawList(t); }
   catch { if (!cached) $("#tlist").innerHTML = `<li class="empty">Geen verbinding. Probeer het zo nog eens.</li>`; }
   setupNew();
 }
@@ -491,18 +513,30 @@ function thumb(t){ const u = t.img ? imgUrl(t.id, t.img) : t.id === CONFIG.defau
 function drawList(trips){
   const live = trips.filter(t => !t.archived).sort((a,b) => (b.created||0) - (a.created||0));
   const arch = trips.filter(t => t.archived);
-  $("#tlist").innerHTML = live.length ? live.map(t => `<li><a class="titem" href="./?t=${encodeURIComponent(t.id)}">${thumb(t)}<div class="tt"><div class="tn">${esc(t.name)}</div><div class="ts">${tripStatus(t)}</div></div><span class="chev">›</span></a></li>`).join("")
-    : `<li class="empty">Nog geen prikkers. Tik op <b>+ Nieuw</b>.</li>`;
+  $("#tlist").innerHTML = live.length ? live.map(t => `<li class="trow"><a class="titem" href="./?t=${encodeURIComponent(t.id)}">${thumb(t)}<div class="tt"><div class="tn">${esc(t.name)}</div><div class="ts">${tripStatus(t)}</div></div><span class="chev">›</span></a><button class="hidebtn" type="button" data-hide="${esc(t.id)}" aria-label="Uit mijn lijst halen">Weghalen</button></li>`).join("")
+    : `<li class="empty">Nog geen prikkers. Tik op <b>+ Nieuw</b>, of open een prikker via de link die je kreeg.</li>`;
+  $("#editList").hidden = !live.length && !arch.length;
   $("#archBox").hidden = !arch.length; $("#archSum").textContent = `Archief (${arch.length})`;
   $("#alist").innerHTML = arch.map(t => { const left = Math.max(0, 14 - Math.floor((Date.now() - t.archived) / 864e5)); const own = !!ownerToken(t.id);
-    return `<li class="titem arch">${thumb(t)}<div class="tt"><div class="tn">${esc(t.name)}</div><div class="ts">Wordt over ${left} ${left === 1 ? "dag" : "dagen"} verwijderd</div>${own ? `<div class="acts"><button data-restore="${esc(t.id)}">Terugzetten</button><button class="red" data-remove="${esc(t.id)}">Nu verwijderen</button></div>` : ""}</div></li>`; }).join("");
+    return `<li class="titem arch">${thumb(t)}<div class="tt"><div class="tn">${esc(t.name)}</div><div class="ts">Wordt over ${left} ${left === 1 ? "dag" : "dagen"} verwijderd</div><div class="acts">${own ? `<button data-restore="${esc(t.id)}">Terugzetten</button><button class="red" data-remove="${esc(t.id)}">Nu verwijderen</button>` : `<button data-hide="${esc(t.id)}">Uit mijn lijst</button>`}</div></div></li>`; }).join("");
 }
+function hideTrip(id, name){
+  if (!confirm(`"${name}" uit jouw lijst halen?\n\nAlleen bij jou: voor de anderen blijft de prikker gewoon bestaan. Via de link kun je hem altijd weer openen.`)) return false;
+  dropMine(id); toast("Uit je lijst gehaald"); return true;
+}
+document.addEventListener("click", e => {
+  const h = e.target.closest("[data-hide]"); if (!h) return;
+  const t = (LS.get("prikker-list", []) || []).find(x => x.id === h.dataset.hide);
+  if (hideTrip(h.dataset.hide, t ? t.name : "Deze prikker")) drawList(LS.get("prikker-list", []) || []);
+});
+$("#editList").onclick = () => { const on = $("#listView").classList.toggle("editing"); $("#editList").textContent = on ? "Klaar" : "Lijst aanpassen"; };
 $("#alist").addEventListener("click", async e => {
   const r = e.target.closest("[data-restore]"), d = e.target.closest("[data-remove]");
   try {
     if (r) { await call("PATCH", `/trip/${r.dataset.restore}/meta`, { archived:false }, { owner: ownerToken(r.dataset.restore) }); toast("Teruggezet"); }
     if (d) { if (!confirm("Deze prikker en alle antwoorden definitief verwijderen? Dit kan niet ongedaan worden.")) return; await call("DELETE", `/trip/${d.dataset.remove}`, undefined, { owner: ownerToken(d.dataset.remove) }); toast("Verwijderd"); }
-    if (r || d) { const o = await call("GET", "/trips"); LS.set("prikker-list", o.trips); drawList(o.trips); }
+    if (d) dropMine(d.dataset.remove);
+    if (r || d) { const t = await listTrips(); LS.set("prikker-list", t); drawList(t); }
   } catch { toast("Dat lukte niet. Probeer het zo nog eens."); }
 });
 
@@ -550,7 +584,7 @@ function mine(){ const id = idOf(S.me); return id ? S.people[id] : null; }
 function people(){ return Object.values(S.people).filter(p => p.n).sort((a,b) => a.n.localeCompare(b.n, "nl")); }
 
 function startTrip(id){
-  T = id; $("#tripView").hidden = false; OWNER = !!ownerToken(id);
+  T = id; $("#tripView").hidden = false; OWNER = !!ownerToken(id); addMine(id);
   S = LS.get(skey(id), null);
   if (!S && id === CONFIG.defaultTrip) {           // overzetten van de vorige versie van de app
     const old = LS.get("mtb-prikker-v1", null);
@@ -579,7 +613,7 @@ function applyMeta(){
   $("#best-h").textContent = `Beste weken (${daysList(META.weekdays || [])})`;
   const bg = META.img ? `url('${imgUrl(T, META.img)}')` : T === CONFIG.defaultTrip ? "url('hero.jpg')" : "";
   $("#hero").style.backgroundImage = bg;
-  $("#ownerBtn").hidden = !OWNER;
+  $("#ownerBtn").hidden = false; document.querySelectorAll("#ownDlg .own").forEach(b => b.hidden = !OWNER); $("#ownH").textContent = OWNER ? "Beheer" : "Opties";
   $("#tab-trip").hidden = !META.fixed;
   $("#fixOther").hidden = !OWNER;
   const tv = $("#tripView");
@@ -832,7 +866,8 @@ function fixWeek(key){
 }
 $("#best").onclick = e => { const b = e.target.closest("[data-fix]"); if (b) fixWeek(b.dataset.fix); };
 $("#fixGo").onclick = () => { const k = $("#fixSel").value; if (k) fixWeek(k); else toast("Kies eerst een week"); };
-$("#ownerBtn").onclick = () => { $("#oUnfix").hidden = !META.fixed; $("#ownDlg").showModal(); };
+$("#ownerBtn").onclick = () => { $("#oUnfix").hidden = !OWNER || !META.fixed; $("#ownDlg").showModal(); };
+$("#oHide").onclick = () => { if (hideTrip(T, META.name)) location.href = "./?lijst"; };
 $("#oName").onclick = () => { const n = prompt("Nieuwe naam", META.name); if (n && n.trim()) { $("#ownDlg").close(); patch({ name: n.trim() }, "Naam gewijzigd"); } };
 $("#oImg").onclick = () => $("#oImgFile").click();
 $("#oImgFile").onchange = async () => {
