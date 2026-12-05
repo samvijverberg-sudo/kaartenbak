@@ -9,14 +9,13 @@
 <meta property="og:description" content="Welke ma, di en do kun jij? Tik je dagen aan en stuur het terug in de groep.">
 <meta property="og:image" content="https://samvijverberg-sudo.github.io/kaartenbak/mtb/og.jpg">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0E4E86">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MTB-trip">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Kaartenbak">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
 <style>
 :root{
   --bg:#EEF3F8; --card:#FFFFFF; --fg:#13202C; --muted:#5B6B7A; --line:#D8E1EA;
@@ -40,6 +39,7 @@ button,input{font-family:inherit;font-size:inherit}
 .hero{position:relative;height:min(58vw,340px);min-height:230px;background:#0E4E86 url(hero.jpg) center 38%/cover no-repeat;color:#fff}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,28,48,.35) 0%,rgba(8,28,48,0) 35%,rgba(8,28,48,.15) 55%,rgba(8,28,48,.85) 100%)}
 .home{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(8,28,48,.55);color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25)}
+.home svg{width:18px;height:18px;margin-left:2px}
 .home img{width:26px;height:26px;border-radius:8px;display:block}
 .hero-in{position:absolute;left:0;right:0;bottom:0;z-index:1;max-width:640px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 18px}
 .kicker{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:6px}
@@ -114,7 +114,7 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 </head>
 <body>
 <header class="hero">
-  <a class="home" href="../" aria-label="Naar de Kaartenbak"><img src="../icon-192.png" alt="">Kaartenbak</a>
+  <a class="home" href="../" aria-label="Terug naar de Kaartenbak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><img src="../icon-192.png" alt="">Kaartenbak</a>
   <div class="hero-in">
     <span class="kicker">Datumprikker</span>
     <h1>MTB-trip met de mannen</h1>
@@ -348,7 +348,11 @@ buildPick();
 importHash();
 window.addEventListener("hashchange", () => { importHash(); render(); });
 render();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Onderdeel van de Kaartenbak: één app, één offline cache.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (r.scope.endsWith("/mtb/")) r.unregister(); })).catch(() => {});
+  navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+}
 </script>
 </body>
 </html>
