@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MTB-trip · Datumprikker</title>
-<meta name="description" content="Prik je dagen voor de MTB-trip met de mannen: maandag, dinsdag en woensdag, de komende drie maanden.">
+<meta name="description" content="Prik je dagen voor de MTB-trip met de mannen: maandag, dinsdag en donderdag, de komende drie maanden.">
 <meta property="og:title" content="MTB-trip met de mannen · prik je dagen">
-<meta property="og:description" content="Welke ma, di en wo kun jij? Tik je dagen aan en stuur het terug in de groep.">
+<meta property="og:description" content="Welke ma, di en do kun jij? Tik je dagen aan en stuur het terug in de groep.">
 <meta property="og:image" content="https://samvijverberg-sudo.github.io/kaartenbak/mtb/og.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0E4E86">
@@ -139,7 +139,7 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 
   <section id="view-sum" hidden style="display:flex;flex-direction:column;gap:16px">
     <div class="card">
-      <h2>Beste weken (ma–wo)</h2>
+      <h2 id="best-h">Beste weken</h2>
       <div class="best" id="best"></div>
     </div>
     <div class="card">
@@ -160,8 +160,8 @@ tr.tot td{font-weight:800;text-align:center;color:var(--blue)}
 // ===== Instellingen: pas hier de periode aan =====
 const CONFIG = {
   start: "2026-12-07",      // eerste maandag
-  end:   "2027-03-03",      // laatste woensdag
-  weekdays: [1, 2, 3],      // ma, di, wo (0 = zondag)
+  end:   "2027-03-04",      // laatste donderdag
+  weekdays: [1, 2, 4],      // ma, di, do (0 = zondag)
   url: "https://samvijverberg-sudo.github.io/kaartenbak/mtb/",
 };
 const KEY = "mtb-prikker-v1";
@@ -178,6 +178,8 @@ function datesFrom(start, end, weekdays){
   while (d <= e) { if (weekdays.includes(d.getDay())) out.push(iso(d)); d.setDate(d.getDate()+1); }
   return out;
 }
+const DAYS_SHORT = CONFIG.weekdays.map(d => WD[d]);
+const DAYS_LONG = DAYS_SHORT.slice(0,-1).join(", ").replace(/^./, c => c.toUpperCase()) + " en " + DAYS_SHORT.at(-1);
 const DATES = datesFrom(CONFIG.start, CONFIG.end, CONFIG.weekdays);
 const TODAY = iso(new Date());
 function weekNo(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
@@ -317,7 +319,7 @@ function link(){ return CONFIG.url + "#d=" + encode(); }
 function message(){
   const me = mine(); const yes = me ? DATES.filter(d => me.v[d] === 2 && d >= TODAY) : [];
   const who = state.me.trim();
-  return `🚵 MTB-trip met de mannen\n${who} heeft geprikt${yes.length ? ` (${yes.length} dagen kan)` : ""}.\nPrik jouw ma/di/wo en zie wie wanneer kan:\n${link()}`;
+  return `🚵 MTB-trip met de mannen\n${who} heeft geprikt${yes.length ? ` (${yes.length} dagen kan)` : ""}.\nPrik jouw ${DAYS_SHORT.join("/")} en zie wie wanneer kan:\n${link()}`;
 }
 $("#share").addEventListener("click", async () => {
   if (needName()) return;
@@ -336,7 +338,8 @@ $("#tab-pick").onclick = () => show("pick");
 $("#tab-sum").onclick = () => show("sum");
 let tt; function toast(s){ const t = $("#toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
 
-$("#range").textContent = `Ma, di en wo · ${short(CONFIG.start)} t/m ${short(CONFIG.end)} ${parse(CONFIG.end).getFullYear()}`;
+$("#best-h").textContent = `Beste weken (${DAYS_SHORT.join(", ")})`;
+$("#range").textContent = `${DAYS_LONG} · ${short(CONFIG.start)} t/m ${short(CONFIG.end)} ${parse(CONFIG.end).getFullYear()}`;
 $("#me").value = state.me || "";
 buildPick();
 importHash();

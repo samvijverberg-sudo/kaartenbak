@@ -1,5 +1,5 @@
 // MTB-trip datumprikker offline cache. Verhoog VERSION bij elke nieuwe versie van de app.
-const VERSION = "mtb-prikker-v1";
+const VERSION = "mtb-prikker-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "hero.jpg", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
