@@ -202,6 +202,13 @@ details.more .btns{justify-content:center;margin-top:6px}
 .help h4{margin:14px 0 4px;font-size:.95rem}
 .help p{margin:0}
 .toast{position:fixed;z-index:1000;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:16px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:800;display:flex;justify-content:center;gap:8px;background:var(--card);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar a{flex:0 1 160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.75rem}
+.tabbar a svg{width:24px;height:24px}
+.tabbar a[aria-current="page"]{color:var(--accent)}
+body:has(#v-list[hidden]) .tabbar{display:none}
+body:not(:has(#v-list[hidden])) .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .drop{position:fixed;inset:0;z-index:999;background:rgba(31,92,138,.25);display:grid;place-items:center;font:800 1.4rem var(--display);color:#fff;pointer-events:none}
 @media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}#map{height:46vh}}
 </style>
@@ -580,6 +587,10 @@ details.more .btns{justify-content:center;margin-top:6px}
   <div class="btns" id="draw-places" hidden></div>
   <div class="btns"><button class="btn ghost small" type="button" id="draw-undo">Laatste lijn weg</button><button class="btn ghost small" type="button" id="draw-cancel">Stoppen</button><button class="btn small" type="button" id="draw-done">Klaar</button></div>
 </div>
+<nav class="tabbar" aria-label="Onderdelen">
+  <a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/></svg><span>Routes</span></a>
+  <a href="mtb/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l1.5 11M5.5 17 9 9h6l-4.5 8H5.5M9 9 8 6.5H6"/></svg><span>MTB-trip</span></a>
+</nav>
 <div class="toast" id="toast" hidden></div>
 <div class="drop" id="drop" hidden>Laat los om toe te voegen</div>
 
