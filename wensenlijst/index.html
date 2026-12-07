@@ -38,7 +38,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;min-height:100vh}
 button{font-family:inherit}
 [hidden]{display:none!important}
-.wrap{max-width:640px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:640px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;margin:0;letter-spacing:-.02em}
 .sub{color:var(--muted);margin:4px 0 0;font-size:.92rem}
@@ -87,7 +87,20 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 .menu button{appearance:none;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
 .menu button b{display:block;font-weight:600}
 .menu button span{display:block;color:var(--muted);font-size:.85rem}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;font-weight:500;max-width:calc(100vw - 32px)}
+.view{display:flex;flex-direction:column;gap:18px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar button{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.75rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer;flex:1;max-width:200px}
+.tabbar svg{width:24px;height:24px}
+.tabbar button[aria-selected="true"]{color:var(--accent)}
+.tabbar .badge{font-variant-numeric:tabular-nums}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1}
+.addrow .btn{flex:0 0 auto}
+#v-todo{--cur:var(--accent)}
+#v-todo .item{grid-template-columns:auto 1fr auto;align-items:center}
+#v-todo .item .tick{margin:0}
+.todo-edit{width:100%;font:inherit;font-weight:600;padding:4px 8px}
 @media (max-width:380px){.person .dot{width:32px;height:32px;font-size:.95rem}.grid2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.item{animation:in .18s ease-out}@keyframes in{from{transform:translateY(3px)}to{transform:none}}}
 </style>
@@ -101,6 +114,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     </div>
     <button class="iconbtn" id="menubtn" type="button" aria-label="Meer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </header>
+  <section class="view" id="v-wensen">
   <nav class="people" id="people" role="tablist" aria-label="Kies een persoon"></nav>
   <div class="head"><h2 id="who"></h2><div class="r"><span class="meta" id="meta"></span><button class="iconbtn" id="sharebtn" type="button" aria-label="Lijst delen als tekst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div></div>
   <ul class="list" id="list"></ul>
@@ -117,15 +131,30 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     <div class="btns"><button class="btn ghost" type="button" id="cancel" hidden>Annuleren</button><button class="btn" type="submit" id="save">Toevoegen</button></div>
     <div class="status" id="status" role="status"></div>
   </form>
+  </section>
+  <section class="view" id="v-todo" hidden>
+    <form id="tform" autocomplete="off" class="addrow" style="flex-direction:row;padding:10px">
+      <input id="t-title" placeholder="Nieuwe taak" required maxlength="200" aria-label="Nieuwe taak">
+      <button class="btn" type="submit">Toevoegen</button>
+    </form>
+    <div class="head"><h2>Te doen</h2><span class="meta" id="tmeta"></span></div>
+    <ul class="list" id="tlist"></ul>
+    <button class="linkbtn" id="cleardone" type="button" hidden>Afgevinkte taken opruimen</button>
+  </section>
 </div>
+
+<nav class="tabbar" role="tablist" aria-label="Onderdelen">
+  <button type="button" role="tab" id="tab-wensen" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.5S10 8 12 8zm0 0c1.5-3 5-3.5 5-1.5S14 8 12 8z"/></svg>Wensen</button>
+  <button type="button" role="tab" id="tab-todo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg><span>To do <span class="badge" id="tbadge"></span></span></button>
+</nav>
 
 <dialog id="menu">
   <h3>Wensenlijst</h3>
-  <p>Alles staat alleen op dit toestel. Maak af en toe een back-up.</p>
+  <p>Alles staat alleen op dit toestel. Maak af en toe een back-up; je wensen en to-do's gaan er allebei in.</p>
   <div class="menu">
-    <button type="button" id="m-export"><b>Back-up maken</b><span>Bewaar of deel een bestand met al je wensen</span></button>
+    <button type="button" id="m-export"><b>Back-up maken</b><span>Bewaar of deel een bestand met je wensen en to-do's</span></button>
     <button type="button" id="m-paste"><b>Wensen plakken</b><span>Plak een wensen-link of -code die je gekregen hebt</span></button>
-    <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg wensen toe uit een back-upbestand</span></button>
+    <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg wensen en to-do's toe uit een back-upbestand</span></button>
     <button type="button" id="m-close"><b>Sluiten</b></button>
   </div>
   <input type="file" id="importfile" accept="application/json,.json" hidden>
@@ -259,7 +288,7 @@ $("sharebtn").onclick=async()=>{
 $("menubtn").onclick=()=>$("menu").showModal();
 $("m-close").onclick=()=>$("menu").close();
 $("m-export").onclick=async()=>{
-  const data=JSON.stringify({app:"wensenlijst",version:1,exported:new Date().toISOString(),wishes},null,2);
+  const data=JSON.stringify({app:"wensenlijst",version:2,exported:new Date().toISOString(),wishes,todos},null,2);
   const name="wensenlijst-"+new Date().toISOString().slice(0,10)+".json";
   const file=new File([data],name,{type:"application/json"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Wensenlijst back-up"});$("menu").close();return}}catch(e){if(e.name==="AbortError")return}
@@ -269,13 +298,18 @@ $("m-export").onclick=async()=>{
 $("m-import").onclick=()=>$("importfile").click();
 $("importfile").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{const d=JSON.parse(await f.text());$("menu").close();await importWishes(Array.isArray(d)?d:d.wishes)}catch{toast("Dat bestand kan ik niet lezen")}
+  let d;try{d=JSON.parse(await f.text())}catch{toast("Dat bestand kan ik niet lezen");return}
+  $("menu").close();
+  const nt=d&&Array.isArray(d.todos)?importTodos(d.todos):0;
+  const wl=Array.isArray(d)?d:d&&d.wishes;
+  if(Array.isArray(wl)&&wl.length){await importWishes(wl,nt)}
+  else toast(nt?`${nt} ${nt===1?"taak":"taken"} toegevoegd`:"Niets nieuws gevonden");
 };
-async function importWishes(list){
+async function importWishes(list,nt=0){
   if(!Array.isArray(list))throw new Error("geen lijst");
   const have=new Set(wishes.map(w=>w.id));
   const fresh=list.filter(valid).map(clean).filter(w=>!have.has(w.id));
-  if(!fresh.length){toast("Geen nieuwe wensen gevonden");return}
+  if(!fresh.length){toast(nt?`Geen nieuwe wensen, ${nt} ${nt===1?"taak":"taken"} toegevoegd`:"Geen nieuwe wensen gevonden");return}
   if(!await ask(`${fresh.length} ${fresh.length===1?"wens":"wensen"} toevoegen?`,"Wensen die al in je lijst staan worden overgeslagen.","Toevoegen"))return;
   wishes.push(...fresh);save();render();toast(`${fresh.length} toegevoegd`);
 }
@@ -299,9 +333,71 @@ $("p-yes").onclick=async()=>{
   $("paste").close();try{await importWishes(list)}catch{toast("Dat kan ik niet lezen")}
 };
 
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(PEOPLE.some(p=>p.id===h)){cur=h;render()}else importFromHash()});
-addEventListener("storage",e=>{if(e.key===KEY){wishes=load();render()}});
-render();
+// To do
+const TKEY="wensenlijst-todo-v1", TABKEY="wensenlijst-tab";
+let todos=loadTodos(), tArmed=null, tEditing=null;
+function loadTodos(){try{const d=JSON.parse(localStorage.getItem(TKEY)||"[]");return Array.isArray(d)?d.filter(validTodo).map(cleanTodo):[]}catch{return[]}}
+function saveTodos(){try{localStorage.setItem(TKEY,JSON.stringify(todos))}catch{toast("Opslaan lukte niet")}}
+function validTodo(t){return t&&typeof t.id==="string"&&typeof t.title==="string"&&t.title.trim()}
+function cleanTodo(t){return{id:String(t.id),title:String(t.title).slice(0,200),done:!!t.done,createdAt:+t.createdAt||Date.now(),doneAt:t.done?(+t.doneAt||Date.now()):0}}
+function importTodos(list){const have=new Set(todos.map(t=>t.id));const fresh=list.filter(validTodo).map(cleanTodo).filter(t=>!have.has(t.id));if(fresh.length){todos.push(...fresh);saveTodos();renderTodos()}return fresh.length}
+function renderTodos(){
+  const open=todos.filter(t=>!t.done).length, done=todos.length-open;
+  $("tbadge").textContent=open?"("+open+")":"";
+  $("tmeta").textContent=`${open} open · ${done} klaar`;
+  $("cleardone").hidden=!done;
+  const ul=$("tlist");ul.textContent="";
+  if(!todos.length){const li=document.createElement("li");li.className="empty";li.textContent="Nog niets te doen. Typ hierboven je eerste taak.";ul.append(li);return}
+  // open taken: oudste bovenaan (volgorde van invoeren); klaar: laatst afgevinkt bovenaan
+  const list=[...todos].sort((a,b)=>(a.done-b.done)||(a.done?b.doneAt-a.doneAt:a.createdAt-b.createdAt));
+  list.forEach(t=>{
+    const li=document.createElement("li");li.className="item"+(t.done?" done":"");
+    const cb=document.createElement("input");cb.type="checkbox";cb.className="tick";cb.checked=t.done;cb.setAttribute("aria-label","Klaar: "+t.title);
+    cb.onchange=()=>{t.done=cb.checked;t.doneAt=t.done?Date.now():0;saveTodos();renderTodos()};
+    const tx=document.createElement("div");tx.className="txt";
+    if(tEditing===t.id){
+      const inp=document.createElement("input");inp.className="todo-edit";inp.value=t.title;inp.maxLength=200;inp.setAttribute("aria-label","Taak wijzigen");
+      let done=false;const finish=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v){t.title=v;saveTodos()}tEditing=null;renderTodos()};
+      inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();finish(true)}else if(e.key==="Escape")finish(false)};
+      inp.onblur=()=>finish(true);tx.append(inp);setTimeout(()=>inp.focus(),0);
+    }else{
+      const d=document.createElement("div");d.className="t";d.textContent=t.title;tx.append(d);tx.title="Tik om te wijzigen";
+      tx.onclick=()=>{tEditing=t.id;renderTodos()};
+    }
+    const del=document.createElement("button");del.type="button";del.className="del"+(tArmed===t.id?" armed":"");
+    del.textContent=tArmed===t.id?"Zeker?":"Wis";
+    del.onclick=()=>{if(tArmed===t.id){tArmed=null;todos=todos.filter(x=>x!==t);saveTodos();renderTodos();toast("Gewist")}
+      else{tArmed=t.id;renderTodos();setTimeout(()=>{if(tArmed===t.id){tArmed=null;renderTodos()}},4000)}};
+    li.append(cb,tx,del);ul.append(li);
+  });
+}
+$("tform").addEventListener("submit",e=>{
+  e.preventDefault();const v=$("t-title").value.trim();if(!v)return;
+  todos.push({id:uid(),title:v,done:false,createdAt:Date.now(),doneAt:0});saveTodos();renderTodos();
+  $("t-title").value="";$("t-title").focus();
+});
+$("cleardone").onclick=async()=>{
+  const n=todos.filter(t=>t.done).length;
+  if(await ask("Afgevinkte taken opruimen?",`${n} ${n===1?"taak wordt":"taken worden"} gewist.`,"Opruimen")){todos=todos.filter(t=>!t.done);saveTodos();renderTodos();toast("Opgeruimd")}
+};
+function showTab(tab){
+  const todo=tab==="todo";
+  $("v-wensen").hidden=todo;$("v-todo").hidden=!todo;
+  $("tab-wensen").setAttribute("aria-selected",!todo);$("tab-todo").setAttribute("aria-selected",todo);
+  document.querySelector("h1").textContent=todo?"To do":"Wensenlijst";
+  document.querySelector(".sub").textContent=todo?"Typ een taak. Klaar? Vink hem af.":"Tik op een naam. Gekocht? Vink het af.";
+  try{localStorage.setItem(TABKEY,tab)}catch{}
+  scrollTo(0,0);
+}
+$("tab-wensen").onclick=()=>showTab("wensen");
+$("tab-todo").onclick=()=>showTab("todo");
+
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h==="todo")showTab("todo");else if(PEOPLE.some(p=>p.id===h)){cur=h;showTab("wensen");render()}else importFromHash()});
+addEventListener("storage",e=>{if(e.key===KEY){wishes=load();render()}if(e.key===TKEY){todos=loadTodos();renderTodos()}});
+render();renderTodos();
+{let t="wensen";try{t=localStorage.getItem(TABKEY)||"wensen"}catch{}
+ const h=location.hash.slice(1);if(h==="todo")t="todo";else if(PEOPLE.some(p=>p.id===h))t="wensen";
+ showTab(t)}
 importFromHash();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}
