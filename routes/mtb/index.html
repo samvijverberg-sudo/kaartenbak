@@ -109,6 +109,8 @@ h2{font-family:var(--display);font-size:1.1rem;margin:0 0 10px}
 .best-item:first-child .rank{background:var(--red);color:#fff}
 .best-item .t{font-weight:700}
 .best-item .s{color:var(--muted);font-size:.88rem}
+.best-item .s b{color:var(--fg)}
+.best-item .t small{font-weight:600;color:var(--muted);margin-left:4px}
 .best-item>div:nth-child(2){flex:1;min-width:0}
 .fixbtn{flex:0 0 auto;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:.82rem;padding:8px 10px;cursor:pointer}
 .grid{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
@@ -352,6 +354,7 @@ dialog::backdrop{background:rgba(8,20,32,.5)}
   <section id="view-sum" class="col" hidden>
     <div class="card">
       <h2 id="best-h">Beste weken</h2>
+      <p class="hint" id="best-p" style="margin:-4px 0 12px"></p>
       <div class="best" id="best"></div>
       <div id="fixOther" hidden style="margin-top:14px">
         <div class="row"><select class="inp" id="fixSel" aria-label="Week kiezen"></select><button class="go" id="fixGo" type="button">Vastzetten</button></div>
@@ -658,7 +661,9 @@ function applyMeta(){
   DATES = [...new Set([...BASE, ...S.extra])].sort();
   WEEKS = weeks();
   $("#range").textContent = META.fixed ? `🗓️ ${spanTxt(META.fixed.from, META.fixed.to)} ${parse(META.fixed.to).getFullYear()}` : `${LOOSE() ? `${BASE.length} ${BASE.length === 1 ? "datum" : "datums"}` : daysList(META.weekdays || [])} · ${short(META.start)}${META.start !== META.end ? ` t/m ${short(META.end)}` : ""} ${parse(META.end).getFullYear()}`.replace(/^./, c => c.toUpperCase());
-  $("#best-h").textContent = LOOSE() ? "Beste dagen" : `Beste weken (${daysList(META.weekdays || [])})`;
+  $("#best-h").textContent = LOOSE() ? "Beste dagen" : "Beste weken";
+  const wds = (META.weekdays || []).length ? daysList(META.weekdays).replace(/ en (\S+)$/, " én $1") : "";
+  $("#best-p").textContent = LOOSE() ? "De dagen waarop de meeste mensen kunnen." : `De weken waarin de meeste mensen alle dagen kunnen${wds ? ` (${wds})` : ""}.`;
   const bg = META.img ? `url('${imgUrl(T, META.img)}')` : T === CONFIG.defaultTrip ? "url('hero.jpg')" : "";
   $("#hero").style.backgroundImage = bg;
   $("#ownerBtn").hidden = false; document.querySelectorAll("#ownDlg .own").forEach(b => b.hidden = !OWNER); $("#ownH").textContent = OWNER ? "Beheer" : "Opties";
@@ -794,9 +799,9 @@ function renderSum(){
     if (LOOSE()) {
       const top = DATES.filter(d => d >= TODAY).map(d => ({ d, yes: ps.filter(p => p.v[d] === 2), may: ps.filter(p => p.v[d] === 1) }))
         .filter(x => x.yes.length || x.may.length).sort((a,b) => b.yes.length - a.yes.length || b.may.length - a.may.length || a.d.localeCompare(b.d)).slice(0, 3);
-      $("#best").innerHTML = top.length ? top.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">${WD_LONG[parse(x.d).getDay()]} ${short(x.d)}${TM(x.d) ? ` · ${TM(x.d)}` : ""}</div><div class="s">${x.yes.length} van ${ps.length} kan${x.yes.length ? `: ${x.yes.map(p => esc(p.n)).join(", ")}` : ""}${x.may.length ? ` · misschien: ${x.may.map(p => esc(p.n)).join(", ")}` : ""}</div></div>${OWNER ? `<button class="fixbtn" data-fix="d:${x.d}">${META.fixed && META.fixed.from === x.d && META.fixed.to === x.d ? "✓ Vast" : "Vastzetten"}</button>` : ""}</div>`).join("") : `<div class="empty">Nog geen dag waar iemand kan.</div>`;
+      $("#best").innerHTML = top.length ? top.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">${WD_LONG[parse(x.d).getDay()]} ${short(x.d)}${TM(x.d) ? ` · ${TM(x.d)}` : ""}</div><div class="s"><b>${x.yes.length} van de ${ps.length}</b> ${x.yes.length === 1 ? "kan" : "kunnen"}${x.yes.length ? `: ${x.yes.map(p => esc(p.n)).join(", ")}` : ""}</div>${x.may.length ? `<div class="s">Misschien: ${x.may.map(p => esc(p.n)).join(", ")}</div>` : ""}</div>${OWNER ? `<button class="fixbtn" data-fix="d:${x.d}">${META.fixed && META.fixed.from === x.d && META.fixed.to === x.d ? "✓ Vast" : "Vastzetten"}</button>` : ""}</div>`).join("") : `<div class="empty">Nog geen dag waar iemand kan.</div>`;
     } else
-    $("#best").innerHTML = scored.length ? scored.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">Week ${x.w.no} · ${span(x.w)}</div><div class="s">${x.full.length} van ${ps.length} kan alle dagen${x.full.length ? `: ${x.full.map(p => esc(p.n)).join(", ")}` : ""}${x.almost.length ? ` · misschien: ${x.almost.map(p => esc(p.n)).join(", ")}` : ""}</div></div>${fixBtn(x.w)}</div>`).join("") : `<div class="empty">Nog geen week waar iemand kan.</div>`;
+    $("#best").innerHTML = scored.length ? scored.map((x,i) => `<div class="best-item"><div class="rank">${i+1}</div><div><div class="t">${spanTxt(x.w.dates[0], x.w.dates.at(-1))}<small>week ${x.w.no}</small></div><div class="s"><b>${x.full.length} van de ${ps.length}</b> ${x.full.length === 1 ? "kan" : "kunnen"} alle dagen${x.full.length ? `: ${x.full.map(p => esc(p.n)).join(", ")}` : ""}</div>${x.almost.length ? `<div class="s">Misschien: ${x.almost.map(p => esc(p.n)).join(", ")}</div>` : ""}</div>${fixBtn(x.w)}</div>`).join("") : `<div class="empty">Nog geen week waar iemand kan.</div>`;
     const ds = DATES.filter(d => d >= TODAY);
     let t = `<table><thead><tr><th class="nm"></th>${ds.map(d => { const x = parse(d); return `<th class="dt">${WD[x.getDay()]}<b>${x.getDate()}</b>${x.getDate()<=7 && x.getDay()===1 || d===ds[0] || LOOSE() ? MON_S[x.getMonth()] : ""}${TM(d) ? `<span class="tm">${TM(d)}</span>` : ""}</th>`; }).join("")}</tr></thead><tbody>`;
     for (const p of ps) t += `<tr><th class="nm">${esc(p.n)}${OWNER || idOf(p.n) === idOf(S.me) ? `<button class="del" data-del="${esc(idOf(p.n))}" aria-label="${esc(p.n)} verwijderen">×</button>` : ""}</th>${ds.map(d => { const k = p.v[d]||0; return `<td class="c ${k===2?"y":k===1?"m":""}">${k===2?"✓":k===1?"?":""}</td>`; }).join("")}</tr>`;
