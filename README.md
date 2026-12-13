@@ -56,5 +56,6 @@ Je huis op één scherm: plattegrond met temperatuur en licht per kamer, apparat
 **Open de app:** https://samvijverberg-sudo.github.io/kaartenbak/huis/
 
 - **Nodig**: boodschappenlijst (wat je moet bestellen) en het stappenplan om Home Assistant op te zetten.
-- Koppelen (tandwiel): https-adres van Home Assistant (bijv. Home Assistant Cloud) en een langlevend toegangstoken. Daarna kies je per kamer de temperatuursensor en lamp, de apparaten en de P1-sensoren.
+- Goedkoopste route: alleen een HomeWizard P1-meter kopen (± € 30) en Home Assistant op een oude computer zetten. Geen abonnement: zet deze app in Home Assistant (map `www/huis`) en open hem via `http://homeassistant.local:8123/local/huis/index.html`.
+- Koppelen (tandwiel): adres van Home Assistant en een langlevend toegangstoken. Daarna kies je per kamer de temperatuursensor en lamp, de apparaten en de P1-sensoren.
 - Stroomprijzen komen van EnergyZero (marktprijs incl. btw). Adres en token blijven op je eigen toestel.

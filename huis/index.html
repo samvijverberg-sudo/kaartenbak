@@ -90,7 +90,7 @@ h1{font-family:var(--display);font-weight:800;font-size:1.8rem;line-height:1.1;m
 ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 ol.steps li{padding-left:4px}
 code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;background:#0A1020;border:1px solid var(--line);border-radius:8px}
-code{padding:1px 5px}
+code{padding:1px 5px;overflow-wrap:anywhere;word-break:break-all}
 pre{padding:10px;overflow:auto;margin:6px 0 0}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,38,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 nav.tabs .in{display:flex;gap:4px;max-width:640px;width:100%}
@@ -175,7 +175,7 @@ legend{font-weight:700;padding:0 6px}
     <div class="card">
       <p class="kicker">Wat je nodig hebt</p>
       <h2>Boodschappenlijst</h2>
-      <p class="small muted" style="margin:0">Prijzen zijn indicaties. Vink af wat je besteld hebt.</p>
+      <p class="small muted" style="margin:0">De goedkoopste route: alleen de P1-meter kopen, de rest is gratis. Prijzen zijn indicaties. De stroomprijzen en tips werken zelfs zonder iets te kopen.</p>
       <ul class="shop" id="shop"></ul>
       <div class="total"><span>Basis (verplicht)</span><span id="totBase">–</span></div>
       <div class="total muted"><span>Alles wat aangevinkt is</span><span id="totDone">–</span></div>
@@ -186,25 +186,22 @@ legend{font-weight:700;padding:0 6px}
         <li><b>Slimme meter met P1-poort.</b> In de meterkast: een meter met een klein RJ12-poortje (P1). Bijna elke slimme meter vanaf 2014 heeft er een. Zit er een afdekkapje op, dan kun je dat gewoon losklikken.</li>
         <li><b>Stopcontact bij de meter</b> is handig, maar de HomeWizard P1 krijgt stroom uit de meter zelf (behalve bij sommige oudere meters).</li>
         <li><b>Wifi in de meterkast.</b> Werkt je telefoon daar? Dan is het goed.</li>
-        <li><b>Vrije netwerkpoort op je router</b> voor Home Assistant Green (komt met kabel).</li>
+        <li><b>Een oude laptop, pc of Raspberry Pi</b> die altijd aan mag staan, het liefst met een netwerkkabel aan de router.</li>
         <li><b>Merken van je apparaten:</b> vloerverwarming/thermostaat, tv, laadpaal. Die bepalen of je nog iets extra moet kopen. Zoek het merk op <a href="https://www.home-assistant.io/integrations/" target="_blank" rel="noopener" style="color:var(--teal)">home-assistant.io/integrations</a>.</li>
       </ul>
     </div>
     <div class="card" style="margin-top:16px">
       <p class="kicker">Stappenplan</p>
       <ol class="steps small">
-        <li>Sluit <b>Home Assistant Green</b> aan op stroom en met de kabel op je router. Wacht 10 minuten.</li>
+        <li>Zet <b>Home Assistant</b> op je oude computer: volg op <a href="https://www.home-assistant.io/installation/" target="_blank" rel="noopener" style="color:var(--teal)">home-assistant.io/installation</a> de uitleg voor jouw apparaat (laptop/pc: “Generic x86-64”, Raspberry Pi: via Raspberry Pi Imager).</li>
         <li>Ga op je laptop naar <code>http://homeassistant.local:8123</code> en maak een account.</li>
         <li>Klik de <b>HomeWizard P1</b> in de meterkast, zet hem via de HomeWizard-app op wifi en zet in die app <b>Lokale API</b> aan. Home Assistant vindt hem dan vanzelf.</li>
         <li>In Home Assistant: <b>Instellingen → Dashboards → Energie</b>: kies de P1 als bron voor netverbruik.</li>
-        <li>Koppel je apparaten (thermostaat, tv, laadpaal, lampen): <b>Instellingen → Apparaten &amp; diensten → Integratie toevoegen</b>.</li>
-        <li>Neem <b>Home Assistant Cloud</b> (Instellingen → Home Assistant Cloud). Dan krijg je een veilig https-adres, zodat deze app ook buiten de deur werkt.</li>
-        <li>Installeer de add-on <b>File editor</b> en zet dit in <code>configuration.yaml</code>, daarna Home Assistant herstarten:
-<pre>http:
-  cors_allowed_origins:
-    - https://samvijverberg-sudo.github.io</pre></li>
-        <li>Klik in Home Assistant linksonder op je naam → <b>Beveiliging</b> → <b>Langlevend toegangstoken maken</b>. Kopieer het.</li>
-        <li>Hier in de app: tandwiel rechtsboven → plak je Cloud-adres en het token → <b>Koppelen</b>. Kies daarna welke sensor bij welke kamer hoort.</li>
+        <li>Koppel wat je al hebt (thermostaat, tv, laadpaal, lampen): <b>Instellingen → Apparaten &amp; diensten</b>. Veel staat er al vanzelf bij “Ontdekt”.</li>
+        <li>Zet deze app in Home Assistant, dan heb je geen abonnement nodig: <a href="index.html" download="index.html" style="color:var(--teal)">download de app</a>, installeer in Home Assistant de add-on <b>File editor</b>, maak de map <code>www/huis</code> en upload het bestand daarin. Herstart Home Assistant één keer.</li>
+        <li>Open op je telefoon <code>http://homeassistant.local:8123/local/huis/index.html</code> en zet hem op je beginscherm.</li>
+        <li>Klik in Home Assistant linksonder op je naam → <b>Beveiliging</b> → <b>Langlevend toegangstoken maken</b>. Kopieer het, en plak het in de app bij het tandwiel → <b>Koppelen</b>. Kies daarna welke sensor bij welke kamer hoort.</li>
+        <li>Ook buiten de deur? Gratis met de add-on <b>Tailscale</b> (en de Tailscale-app op je telefoon). Hoeft niet.</li>
       </ol>
     </div>
   </section>
@@ -229,7 +226,7 @@ legend{font-weight:700;padding:0 6px}
 <dialog id="setDlg"><form method="dialog" class="in" id="setForm">
   <h3>Koppelen met Home Assistant</h3>
   <p class="small muted" style="margin:0">Zonder koppeling toont de app voorbeeldgegevens. Het stappenplan staat onder <b>Nodig</b>. Adres en token blijven op dit toestel.</p>
-  <label class="f">Adres (https)<input id="haUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://xxxx.ui.nabu.casa"></label>
+  <label class="f">Adres van Home Assistant<input id="haUrl" type="url" inputmode="url" autocomplete="off" placeholder="http://homeassistant.local:8123"></label>
   <label class="f">Langlevend toegangstoken<input id="haToken" type="password" autocomplete="off" placeholder="eyJ…"></label>
   <div class="btns"><button type="button" class="btn" id="connect">Koppelen</button><button type="button" class="btn danger" id="disconnect">Ontkoppelen</button></div>
   <div class="status" id="setStatus"></div>
@@ -528,18 +525,15 @@ function drawTips(cur, y) {
 
 // ---------- Boodschappenlijst ----------
 const SHOP = [
-  { id: "green", base: true, t: "Home Assistant Green", d: "Het kastje dat alles regelt. Gaat met een kabel aan je router, werkt zonder knutselen.", p: 110, url: "https://www.home-assistant.io/green/" },
-  { id: "p1", base: true, t: "HomeWizard Wi-Fi P1 Meter", d: "Klik je in de P1-poort van de slimme meter. Geeft live verbruik (en teruglevering) aan Home Assistant.", p: 30, url: "https://www.homewizard.com/nl/p1-meter/" },
-  { id: "cloud", base: true, t: "Home Assistant Cloud", d: "Abonnement, ca. € 7,50 per maand (eerste maand gratis). Geeft een veilig https-adres zodat deze app overal werkt.", p: 0, pl: "€ 7,50 p/m", url: "https://www.nabucasa.com/" },
-  { id: "zbt", t: "Zigbee-stick: Home Assistant Connect ZBT-2", d: "Nodig voor losse temperatuursensoren en stekkers. In de Green steken. (ZBT-1 werkt ook.)", p: 50, url: "https://www.home-assistant.io/connectzbt2/" },
-  { id: "temp", t: "Temperatuursensoren, 6 stuks", d: "Bijv. Sonoff SNZB-02D (met schermpje), ca. € 15 per stuk. Eén per kamer op de plattegrond.", p: 90 },
-  { id: "plug", t: "Slimme stekkers met verbruiksmeting, 3 stuks", d: "Bijv. IKEA INSPELNING (Zigbee) of HomeWizard Energy Socket (wifi). Voor tv, wasmachine en sluipverbruik zoeken.", p: 45 },
-  { id: "contract", t: "Dynamisch energiecontract (optioneel)", d: "Alleen als je echt wilt verdienen aan de goedkope momenten. De prijzen zien kan ook zonder.", p: 0, pl: "–" },
+  { id: "p1", base: true, t: "HomeWizard Wi-Fi P1 Meter", d: "Het enige dat je echt moet kopen. Klik je in de P1-poort van de slimme meter; geeft live verbruik aan Home Assistant.", p: 30, url: "https://www.homewizard.com/nl/p1-meter/" },
+  { id: "pc", base: true, t: "Een computer die altijd aan staat", d: "Een oude laptop, pc of Raspberry Pi die je al hebt. Daar zet je Home Assistant op (gratis). Let op: die computer wordt daarvoor gewist. Niets liggen? Dan is Home Assistant Green (± € 110) het makkelijkst.", p: 0, pl: "gratis", url: "https://www.home-assistant.io/installation/" },
+  { id: "temp", t: "Temperatuursensoren (optioneel)", d: "Alleen als je per kamer de temperatuur wilt zien. Goedkoopst: Xiaomi LYWSD03MMC via Bluetooth, ± € 5 per stuk (de computer moet Bluetooth hebben). Een slimme thermostaat die je al hebt, geeft vaak al een temperatuur.", p: 15, pl: "± € 5 p/st" },
+  { id: "plug", t: "Slimme stekkers (optioneel)", d: "Alleen voor apparaten die zelf niet slim zijn, zoals een gewone wasmachine. Een smart-tv, Hue-lampen of een slimme laadpaal koppel je gratis.", p: 0, pl: "± € 10 p/st" },
 ];
 function drawShop() {
   $("#shop").innerHTML = SHOP.map(x => `<li class="${cfg.shop[x.id] ? "done" : ""}"><input type="checkbox" data-id="${x.id}" ${cfg.shop[x.id] ? "checked" : ""} aria-label="${esc(x.t)} besteld"><span><span class="t">${esc(x.t)}</span>${x.base ? ' <span class="badge" style="margin:0">basis</span>' : ""}<span class="d" style="display:block">${esc(x.d)}${x.url ? ` <a href="${x.url}" target="_blank" rel="noopener">Bekijk</a>` : ""}</span></span><span class="p">${x.pl || "± € " + x.p}</span></li>`).join("");
   const eur = n => "± € " + nf(n);
-  $("#totBase").textContent = eur(SHOP.filter(x => x.base).reduce((a, x) => a + x.p, 0)) + " + € 7,50 p/m";
+  $("#totBase").textContent = eur(SHOP.filter(x => x.base).reduce((a, x) => a + x.p, 0)) + ", geen abonnement";
   $("#totDone").textContent = eur(SHOP.filter(x => cfg.shop[x.id]).reduce((a, x) => a + x.p, 0));
 }
 $("#shop").addEventListener("change", e => { const id = e.target.dataset.id; if (!id) return; cfg.shop[id] = e.target.checked; save(); drawShop(); });
@@ -598,7 +592,7 @@ function readMapping() {
   if (!$("#mapping").hidden) { cfg.power = $("#mapPower").value; cfg.energy = $("#mapEnergy").value; }
 }
 $("#openSettings").addEventListener("click", () => {
-  $("#haUrl").value = cfg.url; $("#haToken").value = cfg.token; $("#setStatus").textContent = ""; $("#setStatus").className = "status";
+  $("#haUrl").value = cfg.url || (location.pathname.includes("/local/") ? location.origin : ""); $("#haToken").value = cfg.token; $("#setStatus").textContent = ""; $("#setStatus").className = "status";
   if (live() && Object.keys(states).length) drawMapping(); else $("#mapping").hidden = true;
   $("#setDlg").showModal();
 });
@@ -606,8 +600,8 @@ $("#connect").addEventListener("click", async () => {
   let url = $("#haUrl").value.trim().replace(/\/+$/, ""); const token = $("#haToken").value.trim();
   const st = $("#setStatus");
   if (!url || !token) { st.textContent = "Vul adres en token in."; st.className = "status err"; return; }
-  if (!/^https?:\/\//.test(url)) url = "https://" + url;
-  if (location.protocol === "https:" && url.startsWith("http:")) { st.textContent = "Dit moet een https-adres zijn (bijv. je Home Assistant Cloud-adres). Een http-adres blokkeert je browser."; st.className = "status err"; return; }
+  if (!/^https?:\/\//.test(url)) url = location.protocol + "//" + url;
+  if (location.protocol === "https:" && url.startsWith("http:")) { st.textContent = "Deze versie draait via https en mag je Home Assistant thuis niet bereiken. Open de app vanuit Home Assistant zelf (zie Nodig, stap 6 en 7)."; st.className = "status err"; return; }
   const prev = { url: cfg.url, token: cfg.token };
   cfg.url = url; cfg.token = token; st.textContent = "Bezig…"; st.className = "status";
   try {
@@ -616,7 +610,7 @@ $("#connect").addEventListener("click", async () => {
     drawMapping();
   } catch (e) {
     Object.assign(cfg, prev);
-    st.textContent = (e instanceof TypeError ? "Geen verbinding. Klopt het adres, en staat cors_allowed_origins in configuration.yaml (zie Nodig, stap 7)?" : e.message); st.className = "status err";
+    st.textContent = (e instanceof TypeError ? "Geen verbinding. Klopt het adres, en open je de app vanuit Home Assistant (zie Nodig, stap 6 en 7)?" : e.message); st.className = "status err";
   }
 });
 $("#addDev").addEventListener("click", () => { readMapping(); cfg.devs.push({ name: "", icon: "plug", entity: "" }); drawMapping(); });
