@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Huis</title>
+<meta name="description" content="Je huis op één scherm: kamers, apparaten, stroomprijs en verbruik. Koppelt aan Home Assistant.">
+<meta name="theme-color" content="#0B1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Huis">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#0B1226; --card:#131D3B; --card2:#1A2750; --fg:#EEF2FB; --muted:#93A0C2; --line:#26345F;
+  --yellow:#F5C542; --teal:#4FD1C5; --blue:#6EA8FE; --orange:#F59E5B; --red:#F2706B; --green:#5FD38D;
+  --display:ui-rounded,"SF Pro Rounded","Segoe UI Variable Display",system-ui,-apple-system,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button{font-family:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:1.8rem;line-height:1.1;margin:0;letter-spacing:-.02em}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--card2);color:var(--muted);vertical-align:middle;margin-left:6px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.badge.live{background:#3A1420;color:#FFB4B0}.badge.live i{background:var(--red);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.iconbtn{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
+.iconbtn svg{width:20px;height:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kicker{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0}
+.card h2{font-family:var(--display);font-weight:800;font-size:1.2rem;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.note{font-size:.8rem;color:var(--muted)}
+.plan svg{width:100%;height:auto;display:block}
+.room{cursor:pointer}
+.room rect.bg{stroke:#0B1226;stroke-width:3;transition:fill .4s}
+.room text{fill:#EEF2FB;pointer-events:none}
+.room .nm{font-size:10px;opacity:.85;font-weight:600}
+.room .tp{font-size:17px;font-weight:800;font-family:var(--display)}
+.room:hover rect.bg{filter:brightness(1.15)}
+.dev{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.dev li{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:10px 12px}
+.dev .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#1A1205;flex:0 0 auto}
+.dev .ic svg{width:20px;height:20px}
+.dev .nm{flex:1;font-weight:600;min-width:0}
+.dev .nm small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.sw{appearance:none;width:52px;height:30px;border-radius:999px;background:#3A4670;position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s;border:0;margin:0}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:var(--orange)}
+.sw:checked::after{transform:translateX(22px)}
+.sw:disabled{opacity:.4}
+.gauge{display:grid;place-items:center;position:relative}
+.gauge svg{width:220px;height:auto}
+.gauge .val{position:absolute;top:46%;left:0;right:0;text-align:center;transform:translateY(-50%)}
+.gauge .val b{font-family:var(--display);font-size:3rem;font-weight:800;line-height:1}
+.gauge .val span{display:block;font-size:.8rem;color:var(--muted)}
+.pill{align-self:center;border:1.5px solid var(--red);color:#FFC9C6;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:600;text-align:center}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:9px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--card2);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:var(--display);font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+.tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tips li{background:#F4F6FB;color:#111A33;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:.95rem}
+.tips li i{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-style:normal}
+.tips li small{display:block;font-weight:400;color:#4A5578}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.shop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.shop li{background:var(--card2);border-radius:14px;padding:12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.shop input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--teal)}
+.shop .t{font-weight:700}
+.shop .d{font-size:.85rem;color:var(--muted)}
+.shop .p{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.shop li.done .t{text-decoration:line-through;color:var(--muted)}
+.shop a{color:var(--teal)}
+.total{display:flex;justify-content:space-between;font-weight:700;padding:0 4px}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+ol.steps li{padding-left:4px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;background:#0A1020;border:1px solid var(--line);border-radius:8px}
+code{padding:1px 5px}
+pre{padding:10px;overflow:auto;margin:6px 0 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,38,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav.tabs .in{display:flex;gap:4px;max-width:640px;width:100%}
+nav.tabs button{flex:1;appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.75rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;cursor:pointer}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected=true]{color:var(--yellow);background:var(--card)}
+dialog{border:0;border-radius:20px 20px 0 0;background:var(--card);color:var(--fg);padding:0;width:100%;max-width:640px;margin:auto auto 0;max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .in{padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+dialog h3{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{appearance:none;border:0;background:var(--yellow);color:#1A1405;font:inherit;font-weight:700;padding:11px 16px;border-radius:12px;cursor:pointer;flex:1}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--line)}
+.status{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.status.err{color:var(--red)}
+.status.ok{color:var(--green)}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0;display:flex;flex-direction:column;gap:8px}
+legend{font-weight:700;padding:0 6px}
+.big{font-family:var(--display);font-size:3rem;font-weight:800;line-height:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Huis <span id="badge" class="badge"><i></i><span>Voorbeeld</span></span></h1>
+    <button class="iconbtn" id="openSettings" aria-label="Koppelen en instellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <!-- Tab: Huis -->
+  <section id="tab-huis" class="tab">
+    <div class="card plan">
+      <p class="kicker">Mijn huis · tik op een kamer</p>
+      <svg id="plan" viewBox="0 0 360 250" role="img" aria-label="Plattegrond met temperatuur per kamer"></svg>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Alles bedienen</h2>
+      <ul class="dev" id="devices"></ul>
+    </div>
+  </section>
+
+  <!-- Tab: Energie -->
+  <section id="tab-energie" class="tab" hidden>
+    <div class="card">
+      <p class="kicker">Goedkoopste moment</p>
+      <div class="gauge">
+        <svg viewBox="0 0 220 140" id="gauge"></svg>
+        <div class="val"><b id="cheapVal">–</b><span>cent per kWh</span></div>
+      </div>
+      <div class="pill" id="cheapWhen">–</div>
+      <div class="stats">
+        <div class="stat"><b id="nowPrice">–</b><span>prijs nu (cent/kWh)</span></div>
+        <div class="stat"><b id="nowPower">–</b><span id="nowPowerLbl">verbruik nu</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p class="kicker" id="priceKicker">Stroomprijs</p>
+      <div class="chart"><svg id="priceChart" viewBox="0 0 340 150" role="img" aria-label="Stroomprijs vandaag en morgen"></svg></div>
+      <div class="legend"><span style="--c:var(--teal)">goedkoopst</span><span style="--c:var(--blue)">normaal</span><span style="--c:var(--red)">duurst</span><span style="--c:var(--yellow)">nu</span></div>
+      <p class="note" id="priceNote"></p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p class="kicker">Dit jaar tegen vorig jaar</p>
+      <div class="stats">
+        <div class="stat"><b id="yThis">–</b><span id="yThisLbl">dit jaar (kWh)</span></div>
+        <div class="stat"><b id="yLast">–</b><span id="yLastLbl">vorig jaar, zelfde periode</span></div>
+      </div>
+      <div class="chart"><svg id="yearChart" viewBox="0 0 340 150" role="img" aria-label="Verbruik per maand, opgeteld"></svg></div>
+      <div class="legend"><span style="--c:var(--yellow)">dit jaar</span><span style="--c:#5A6790">vorig jaar</span></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p class="kicker">Tips uit je eigen cijfers</p>
+      <ul class="tips" id="tips"></ul>
+    </div>
+  </section>
+
+  <!-- Tab: Nodig -->
+  <section id="tab-nodig" class="tab" hidden>
+    <div class="card">
+      <p class="kicker">Wat je nodig hebt</p>
+      <h2>Boodschappenlijst</h2>
+      <p class="small muted" style="margin:0">Prijzen zijn indicaties. Vink af wat je besteld hebt.</p>
+      <ul class="shop" id="shop"></ul>
+      <div class="total"><span>Basis (verplicht)</span><span id="totBase">–</span></div>
+      <div class="total muted"><span>Alles wat aangevinkt is</span><span id="totDone">–</span></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p class="kicker">Eerst controleren</p>
+      <ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+        <li><b>Slimme meter met P1-poort.</b> In de meterkast: een meter met een klein RJ12-poortje (P1). Bijna elke slimme meter vanaf 2014 heeft er een. Zit er een afdekkapje op, dan kun je dat gewoon losklikken.</li>
+        <li><b>Stopcontact bij de meter</b> is handig, maar de HomeWizard P1 krijgt stroom uit de meter zelf (behalve bij sommige oudere meters).</li>
+        <li><b>Wifi in de meterkast.</b> Werkt je telefoon daar? Dan is het goed.</li>
+        <li><b>Vrije netwerkpoort op je router</b> voor Home Assistant Green (komt met kabel).</li>
+        <li><b>Merken van je apparaten:</b> vloerverwarming/thermostaat, tv, laadpaal. Die bepalen of je nog iets extra moet kopen. Zoek het merk op <a href="https://www.home-assistant.io/integrations/" target="_blank" rel="noopener" style="color:var(--teal)">home-assistant.io/integrations</a>.</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p class="kicker">Stappenplan</p>
+      <ol class="steps small">
+        <li>Sluit <b>Home Assistant Green</b> aan op stroom en met de kabel op je router. Wacht 10 minuten.</li>
+        <li>Ga op je laptop naar <code>http://homeassistant.local:8123</code> en maak een account.</li>
+        <li>Klik de <b>HomeWizard P1</b> in de meterkast, zet hem via de HomeWizard-app op wifi en zet in die app <b>Lokale API</b> aan. Home Assistant vindt hem dan vanzelf.</li>
+        <li>In Home Assistant: <b>Instellingen → Dashboards → Energie</b>: kies de P1 als bron voor netverbruik.</li>
+        <li>Koppel je apparaten (thermostaat, tv, laadpaal, lampen): <b>Instellingen → Apparaten &amp; diensten → Integratie toevoegen</b>.</li>
+        <li>Neem <b>Home Assistant Cloud</b> (Instellingen → Home Assistant Cloud). Dan krijg je een veilig https-adres, zodat deze app ook buiten de deur werkt.</li>
+        <li>Installeer de add-on <b>File editor</b> en zet dit in <code>configuration.yaml</code>, daarna Home Assistant herstarten:
+<pre>http:
+  cors_allowed_origins:
+    - https://samvijverberg-sudo.github.io</pre></li>
+        <li>Klik in Home Assistant linksonder op je naam → <b>Beveiliging</b> → <b>Langlevend toegangstoken maken</b>. Kopieer het.</li>
+        <li>Hier in de app: tandwiel rechtsboven → plak je Cloud-adres en het token → <b>Koppelen</b>. Kies daarna welke sensor bij welke kamer hoort.</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Onderdelen"><div class="in" role="tablist">
+  <button role="tab" data-tab="huis" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>Huis</button>
+  <button role="tab" data-tab="energie" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Energie</button>
+  <button role="tab" data-tab="nodig" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/></svg>Nodig</button>
+</div></nav>
+
+<!-- Kamer -->
+<dialog id="roomDlg"><div class="in">
+  <h3 id="roomName">Kamer</h3>
+  <div><span class="big" id="roomTemp">–</span> <span class="muted" id="roomHum"></span></div>
+  <ul class="dev"><li><span class="ic" style="background:var(--yellow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg></span><span class="nm">Licht</span><input type="checkbox" class="sw" id="roomLight" aria-label="Licht aan of uit"></li></ul>
+  <p class="note" id="roomNote"></p>
+  <button class="btn ghost" id="roomClose">Sluiten</button>
+</div></dialog>
+
+<!-- Instellingen -->
+<dialog id="setDlg"><form method="dialog" class="in" id="setForm">
+  <h3>Koppelen met Home Assistant</h3>
+  <p class="small muted" style="margin:0">Zonder koppeling toont de app voorbeeldgegevens. Het stappenplan staat onder <b>Nodig</b>. Adres en token blijven op dit toestel.</p>
+  <label class="f">Adres (https)<input id="haUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://xxxx.ui.nabu.casa"></label>
+  <label class="f">Langlevend toegangstoken<input id="haToken" type="password" autocomplete="off" placeholder="eyJ…"></label>
+  <div class="btns"><button type="button" class="btn" id="connect">Koppelen</button><button type="button" class="btn danger" id="disconnect">Ontkoppelen</button></div>
+  <div class="status" id="setStatus"></div>
+  <div id="mapping" hidden style="display:flex;flex-direction:column;gap:12px">
+    <fieldset><legend>Kamers</legend><div id="mapRooms" style="display:flex;flex-direction:column;gap:10px"></div></fieldset>
+    <fieldset><legend>Apparaten om te bedienen</legend><div id="mapDevs" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn ghost" id="addDev">+ Apparaat</button></fieldset>
+    <fieldset><legend>Energie</legend>
+      <label class="f">Vermogen nu (W, van de P1)<select id="mapPower"></select></label>
+      <label class="f">Totaal stroomverbruik (kWh, van de P1)<select id="mapEnergy"></select></label>
+    </fieldset>
+  </div>
+  <div class="btns"><button type="button" class="btn" id="saveSet">Opslaan</button><button type="button" class="btn ghost" id="closeSet">Sluiten</button></div>
+</form></dialog>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = (n, d = 0) => n == null || isNaN(n) ? "–" : n.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
+const hhmm = d => d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+const KEY = "huis-v1";
+
+// Vaste kamervakken in de doorsnede van het huis. Naam en sensoren zijn in te stellen.
+const SLOTS = [
+  { id: "zolder",   x: 125, y: 48,  w: 110, h: 42, name: "Zolder" },
+  { id: "slaap",    x: 40,  y: 92,  w: 110, h: 70, name: "Slaapkamer" },
+  { id: "bad",      x: 150, y: 92,  w: 70,  h: 70, name: "Badkamer" },
+  { id: "kind",     x: 220, y: 92,  w: 100, h: 70, name: "Kinderkamer" },
+  { id: "woon",     x: 40,  y: 162, w: 165, h: 78, name: "Woonkamer" },
+  { id: "keuken",   x: 205, y: 162, w: 115, h: 78, name: "Keuken" },
+];
+const ICONS = {
+  heat: '<path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/>',
+  tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/>',
+  car: '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
+  plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+  light: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>',
+};
+const DEFAULT_DEVS = [
+  { name: "Vloerverwarming", icon: "heat", entity: "" },
+  { name: "Tv", icon: "tv", entity: "" },
+  { name: "Laadpaal auto", icon: "car", entity: "" },
+  { name: "Wasmachine", icon: "plug", entity: "" },
+];
+
+let cfg = load();
+function load() {
+  try { const c = JSON.parse(localStorage.getItem(KEY)); if (c) return Object.assign(blank(), c); } catch {}
+  return blank();
+}
+function blank() { return { url: "", token: "", rooms: SLOTS.map(s => ({ id: s.id, name: s.name, temp: "", light: "" })), devs: DEFAULT_DEVS.map(d => ({ ...d })), power: "", energy: "", shop: {} }; }
+function save() { localStorage.setItem(KEY, JSON.stringify(cfg)); }
+const live = () => !!(cfg.url && cfg.token);
+
+// ---------- Home Assistant ----------
+let states = {};          // entity_id -> state object
+let haError = "";
+async function ha(path, opts = {}) {
+  const r = await fetch(cfg.url.replace(/\/+$/, "") + path, { ...opts, headers: { Authorization: "Bearer " + cfg.token, "Content-Type": "application/json" } });
+  if (!r.ok) throw new Error(r.status === 401 ? "Token klopt niet (401)" : "Fout " + r.status);
+  return r.json();
+}
+async function fetchStates() {
+  const list = await ha("/api/states");
+  states = Object.fromEntries(list.map(s => [s.entity_id, s]));
+  haError = "";
+}
+function haWs(msg) {
+  return new Promise((res, rej) => {
+    const ws = new WebSocket(cfg.url.replace(/\/+$/, "").replace(/^http/, "ws") + "/api/websocket");
+    const t = setTimeout(() => { ws.close(); rej(new Error("Geen antwoord")); }, 15000);
+    ws.onerror = () => { clearTimeout(t); rej(new Error("Verbinding mislukt")); };
+    ws.onmessage = e => {
+      const m = JSON.parse(e.data);
+      if (m.type === "auth_required") ws.send(JSON.stringify({ type: "auth", access_token: cfg.token }));
+      else if (m.type === "auth_invalid") { clearTimeout(t); ws.close(); rej(new Error("Token klopt niet")); }
+      else if (m.type === "auth_ok") ws.send(JSON.stringify({ id: 1, ...msg }));
+      else if (m.id === 1) { clearTimeout(t); ws.close(); m.success ? res(m.result) : rej(new Error(m.error?.message || "Fout")); }
+    };
+  });
+}
+const isOn = s => s && !["off", "unavailable", "unknown", "idle", "standby", "closed"].includes(s.state);
+const num = id => { const s = states[id]; const v = s ? parseFloat(s.state) : NaN; return isNaN(v) ? null : v; };
+async function toggle(entity) {
+  if (!live()) return;
+  await ha("/api/services/homeassistant/toggle", { method: "POST", body: JSON.stringify({ entity_id: entity }) });
+  setTimeout(refresh, 700);
+}
+
+// ---------- Voorbeeldgegevens ----------
+const demo = {
+  rooms: { zolder: { t: 17.6, l: false }, slaap: { t: 18.4, l: false }, bad: { t: 21.9, l: true }, kind: { t: 19.1, l: false }, woon: { t: 20.8, l: true }, keuken: { t: 19.6, l: true } },
+  devs: [true, false, false, false],
+};
+function seeded(seed) { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+function demoPrices() {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const out = [];
+  for (let day = 0; day < 2; day++) {
+    const rnd = seeded(start.getDate() + day * 31 + start.getMonth() * 7);
+    for (let q = 0; q < 96; q++) {
+      const h = q / 4;
+      const base = 0.10 + 0.07 * Math.exp(-((h - 8) ** 2) / 3) - 0.08 * Math.exp(-((h - 13) ** 2) / 5) + 0.13 * Math.exp(-((h - 18.5) ** 2) / 4) - 0.02 * Math.exp(-((h - 3.5) ** 2) / 4);
+      out.push({ t: new Date(start.getTime() + (day * 96 + q) * 9e5), p: Math.round((base + (rnd() - .5) * 0.025) * 1000) / 1000 });
+    }
+  }
+  return out;
+}
+const DEMO_LAST = [380, 345, 330, 270, 230, 195, 185, 195, 235, 290, 345, 395];
+function demoMonths() {
+  const now = new Date(), m = now.getMonth(), frac = now.getDate() / new Date(now.getFullYear(), m + 1, 0).getDate();
+  const thisY = DEMO_LAST.slice(0, m + 1).map((v, i) => Math.round(v * (0.9 + (i % 3) * 0.02) * (i === m ? frac : 1)));
+  return { thisY, lastY: DEMO_LAST.slice(), frac };
+}
+
+// ---------- Stroomprijzen (EnergyZero, openbaar) ----------
+let prices = [], pricesDemo = true, slotMin = 15;
+async function loadPrices() {
+  const from = new Date(); from.setHours(0, 0, 0, 0);
+  const till = new Date(from.getTime() + 2 * 864e5 - 1);
+  try {
+    const r = await fetch(`https://api.energyzero.nl/v1/energyprices?fromDate=${from.toISOString()}&tillDate=${till.toISOString()}&interval=4&usageType=1&inclBtw=true`);
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    const p = (j.Prices || []).map(x => ({ t: new Date(x.readingDate), p: x.price })).filter(x => !isNaN(x.p)).sort((a, b) => a.t - b.t);
+    if (p.length < 12) throw 0;
+    prices = p; pricesDemo = false;
+    slotMin = p.length > 1 ? Math.round((p[1].t - p[0].t) / 6e4) : 60;
+  } catch { prices = demoPrices(); pricesDemo = true; slotMin = 15; }
+}
+function priceAt(d) { let cur = null; for (const x of prices) { if (x.t <= d) cur = x; else break; } return cur; }
+function bestBlock(hours, from = new Date()) {
+  const n = Math.max(1, Math.round(hours * 60 / slotMin));
+  const fut = prices.filter(x => x.t.getTime() + slotMin * 6e4 > from.getTime());
+  let best = null;
+  for (let i = 0; i + n <= fut.length; i++) {
+    const avg = fut.slice(i, i + n).reduce((a, x) => a + x.p, 0) / n;
+    if (!best || avg < best.avg) best = { avg, start: fut[i].t, end: new Date(fut[i + n - 1].t.getTime() + slotMin * 6e4) };
+  }
+  return best;
+}
+
+// ---------- Verbruiksstatistiek ----------
+let usage = null; // { thisY:[12], lastY:[12], baseW, today, demo }
+async function loadUsage() {
+  if (!live() || !cfg.energy) { usage = { ...demoMonths(), baseW: 185, today: 6.4, demo: true }; return; }
+  try {
+    const y = new Date().getFullYear();
+    const res = await haWs({ type: "recorder/statistics_during_period", start_time: new Date(y - 1, 0, 1).toISOString(), period: "month", statistic_ids: [cfg.energy], types: ["change"], units: { energy: "kWh" } });
+    const rows = res[cfg.energy] || [];
+    const thisY = [], lastY = Array(12).fill(null);
+    for (const r of rows) { const d = new Date(r.start); const v = r.change ?? 0; if (d.getFullYear() === y) thisY[d.getMonth()] = v; else if (d.getFullYear() === y - 1) lastY[d.getMonth()] = v; }
+    for (let i = 0; i <= new Date().getMonth(); i++) thisY[i] = thisY[i] ?? 0;
+    const hours = await haWs({ type: "recorder/statistics_during_period", start_time: new Date(Date.now() - 7 * 864e5).toISOString(), period: "hour", statistic_ids: [cfg.energy], types: ["change"], units: { energy: "kWh" } });
+    const hr = (hours[cfg.energy] || []).map(r => ({ t: new Date(r.start), v: r.change ?? 0 }));
+    const night = hr.filter(r => r.t.getHours() >= 1 && r.t.getHours() < 5 && r.v >= 0).map(r => r.v).sort((a, b) => a - b);
+    const baseW = night.length ? night[Math.floor(night.length * 0.2)] * 1000 : null;
+    const mid = new Date(); mid.setHours(0, 0, 0, 0);
+    const today = hr.filter(r => r.t >= mid).reduce((a, r) => a + r.v, 0);
+    const now = new Date();
+    usage = { thisY, lastY, frac: now.getDate() / new Date(y, now.getMonth() + 1, 0).getDate(), baseW, today, demo: false };
+  } catch (e) { usage = { ...demoMonths(), baseW: null, today: null, demo: true, err: e.message }; }
+}
+
+// ---------- Tekenen: huis ----------
+function tempColor(t) {
+  if (t == null) return "#26345F";
+  const c = [[16, [62, 110, 200]], [19, [52, 72, 130]], [21, [150, 95, 60]], [24, [220, 110, 60]]];
+  if (t <= c[0][0]) return `rgb(${c[0][1]})`;
+  for (let i = 1; i < c.length; i++) if (t <= c[i][0]) { const [a, ca] = c[i - 1], [b, cb] = c[i]; const f = (t - a) / (b - a); return `rgb(${ca.map((v, k) => Math.round(v + (cb[k] - v) * f))})`; }
+  return `rgb(${c[c.length - 1][1]})`;
+}
+function roomData(r) {
+  if (live()) {
+    const t = r.temp ? num(r.temp) : null;
+    const hum = r.temp ? Object.values(states).find(s => s.entity_id !== r.temp && s.attributes?.device_class === "humidity" && s.entity_id.split(".")[1].startsWith(r.temp.split(".")[1].replace(/_temperatu?re?$/, ""))) : null;
+    return { t, l: r.light ? isOn(states[r.light]) : null, hum: hum ? parseFloat(hum.state) : null };
+  }
+  const d = demo.rooms[r.id]; return { t: d.t, l: d.l, hum: null };
+}
+function drawPlan() {
+  let s = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFD76A" stop-opacity=".9"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient></defs>
+  <path d="M28 94 180 12 332 94" fill="none" stroke="#F5C542" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40 94 180 18 320 94Z" fill="#141F40"/>
+  <rect x="10" y="240" width="340" height="6" rx="3" fill="#2B3A66"/>`;
+  SLOTS.forEach((slot, i) => {
+    const r = cfg.rooms[i]; if (!r || !r.name) { s += `<rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" fill="#101935" stroke="#0B1226" stroke-width="3"/>`; return; }
+    const d = roomData(r);
+    s += `<g class="room" tabindex="0" role="button" data-i="${i}" aria-label="${esc(r.name)}, ${d.t == null ? "geen temperatuur" : nf(d.t, 1) + " graden"}${d.l ? ", licht aan" : ""}">
+      <rect class="bg" x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" fill="${tempColor(d.t)}"/>
+      ${d.l ? `<ellipse cx="${slot.x + slot.w / 2}" cy="${slot.y + 8}" rx="${slot.w * .45}" ry="${slot.h * .55}" fill="url(#glow)" opacity=".55"/><circle cx="${slot.x + slot.w / 2}" cy="${slot.y + 6}" r="3" fill="#FFE59A"/>` : ""}
+      <text class="nm" x="${slot.x + 8}" y="${slot.y + 16}">${esc(r.name)}</text>
+      <text class="tp" x="${slot.x + 8}" y="${slot.y + slot.h - 10}">${d.t == null ? "–" : nf(d.t, 1) + "°"}</text>
+    </g>`;
+  });
+  $("#plan").innerHTML = s;
+}
+function drawDevices() {
+  const list = cfg.devs.filter(d => d.name);
+  $("#devices").innerHTML = list.map((d, i) => {
+    const st = live() ? states[d.entity] : null;
+    const on = live() ? isOn(st) : demo.devs[i];
+    const dis = live() && !st;
+    const sub = live() ? (st ? (st.attributes?.current_temperature != null ? `nu ${nf(st.attributes.current_temperature, 1)}°` : st.state) : "nog niet gekoppeld") : (on ? "aan" : "uit");
+    return `<li><span class="ic">${svgIcon(d.icon)}</span><span class="nm">${esc(d.name)}<small>${esc(sub)}</small></span><input type="checkbox" class="sw" data-i="${i}" ${on ? "checked" : ""} ${dis ? "disabled" : ""} aria-label="${esc(d.name)} aan of uit"></li>`;
+  }).join("") || `<li class="muted">Nog geen apparaten. Voeg ze toe via het tandwiel.</li>`;
+}
+const svgIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.plug}</svg>`;
+
+// ---------- Tekenen: energie ----------
+function drawGauge(val, min, max) {
+  const a0 = Math.PI * 0.85, a1 = Math.PI * 2.15, cx = 110, cy = 100, R = 82, n = 34;
+  const f = Math.max(0, Math.min(1, (val - min) / ((max - min) || 1)));
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * (i / (n - 1));
+    const lit = i / (n - 1) <= f;
+    const col = lit ? `hsl(${70 - (i / n) * 30},85%,${55 + (i / n) * 10}%)` : "#26345F";
+    s += `<line x1="${cx + Math.cos(a) * (R - 14)}" y1="${cy + Math.sin(a) * (R - 14)}" x2="${cx + Math.cos(a) * R}" y2="${cy + Math.sin(a) * R}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  $("#gauge").innerHTML = s;
+}
+function drawPrices() {
+  const now = new Date();
+  const W = 340, H = 150, L = 26, B = 18, T = 8;
+  const ps = prices.map(x => x.p), mn = Math.min(0, ...ps), mx = Math.max(...ps);
+  const sorted = [...ps].sort((a, b) => a - b), lo = sorted[Math.floor(ps.length * .2)], hi = sorted[Math.floor(ps.length * .8)];
+  const bw = (W - L) / prices.length;
+  const y = v => T + (H - B - T) * (1 - (v - mn) / ((mx - mn) || 1));
+  let s = "";
+  for (let k = 0; k <= 3; k++) { const v = mn + (mx - mn) * k / 3; s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#26345F" stroke-width=".5"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${nf(v * 100)}</text>`; }
+  prices.forEach((x, i) => {
+    const cur = x.t <= now && now < new Date(x.t.getTime() + slotMin * 6e4);
+    const col = cur ? "var(--yellow)" : x.p <= lo ? "var(--teal)" : x.p >= hi ? "var(--red)" : "var(--blue)";
+    const y0 = y(Math.max(0, x.p)), y1 = y(Math.min(0, x.p));
+    s += `<rect x="${L + i * bw + .3}" y="${y0}" width="${Math.max(.6, bw - .6)}" height="${Math.max(1, y1 - y0)}" fill="${col}" opacity="${x.t < now && !cur ? .35 : 1}"/>`;
+    if (x.t.getMinutes() === 0 && x.t.getHours() % 6 === 0) s += `<text x="${L + i * bw}" y="${H - 5}">${x.t.getHours() === 0 ? x.t.toLocaleDateString("nl-NL", { weekday: "short" }) : x.t.getHours() + "u"}</text>`;
+  });
+  $("#priceChart").innerHTML = s;
+  const step = slotMin === 15 ? "per kwartier" : slotMin === 60 ? "per uur" : `per ${slotMin} min`;
+  $("#priceKicker").textContent = `Stroomprijs ${step}`;
+  const days = new Set(prices.map(x => x.t.toDateString())).size;
+  $("#priceNote").textContent = (pricesDemo ? "Voorbeeldprijzen: de echte prijzen konden niet worden opgehaald. " : "Marktprijs incl. btw, zonder energiebelasting en opslag van je leverancier (bron: EnergyZero). ") + (days < 2 ? "De prijzen van morgen komen meestal rond 13:00 binnen." : "");
+}
+function drawYear() {
+  const u = usage; const W = 340, H = 150, L = 30, B = 18, T = 8;
+  const cum = a => { let s = 0; return a.map(v => v == null ? null : (s += v)); };
+  const cT = cum(u.thisY), cL = cum(u.lastY.map(v => v ?? 0));
+  const mx = Math.max(10, ...cL.filter(v => v != null), ...cT.filter(v => v != null));
+  const x = i => L + (W - L - 6) * (i + 1) / 12, y = v => T + (H - B - T) * (1 - v / mx);
+  const line = (a, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${L},${y(0)} ${a.map((v, i) => v == null ? "" : `${x(i)},${y(v)}`).join(" ")}"/>`;
+  let s = "";
+  for (let k = 0; k <= 2; k++) { const v = mx * k / 2; s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#26345F" stroke-width=".5"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${nf(v)}</text>`; }
+  "jfmamjjasond".split("").forEach((m, i) => s += `<text x="${x(i) - 3}" y="${H - 4}">${m}</text>`);
+  s += line(cL, "#5A6790", 2) + line(cT, "var(--yellow)", 3);
+  $("#yearChart").innerHTML = s;
+  const m = u.thisY.length - 1;
+  const tThis = u.thisY.reduce((a, v) => a + (v || 0), 0);
+  const lastSame = u.lastY.slice(0, m).reduce((a, v) => a + (v || 0), 0) + (u.lastY[m] || 0) * u.frac;
+  $("#yThis").textContent = nf(tThis);
+  $("#yLast").textContent = lastSame ? nf(lastSame) : "–";
+  $("#yThisLbl").textContent = `dit jaar (kWh)${u.demo ? ", voorbeeld" : ""}`;
+  return { tThis, lastSame };
+}
+function drawEnergy() {
+  const now = new Date();
+  const cur = priceAt(now);
+  const futureDay = prices.filter(x => x.t.getTime() + slotMin * 6e4 > now.getTime());
+  const cheapest = futureDay.reduce((a, x) => !a || x.p < a.p ? x : a, null);
+  const ps = prices.map(x => x.p);
+  drawGauge(cheapest ? cheapest.p : 0, Math.min(...ps), Math.max(...ps));
+  $("#cheapVal").textContent = cheapest ? nf(cheapest.p * 100) : "–";
+  $("#cheapWhen").textContent = cheapest ? `${cheapest.t.toDateString() === now.toDateString() ? "vandaag" : "morgen"} om ${hhmm(cheapest.t)}` : "–";
+  $("#nowPrice").textContent = cur ? nf(cur.p * 100, 1) : "–";
+  const pw = live() && cfg.power ? num(cfg.power) : (live() ? null : 640);
+  const unit = live() && cfg.power ? states[cfg.power]?.attributes?.unit_of_measurement : "W";
+  $("#nowPower").textContent = pw == null ? "–" : unit === "kW" ? nf(pw * 1000) : nf(pw);
+  $("#nowPowerLbl").textContent = live() && !cfg.power ? "kies je P1-sensor bij instellingen" : "verbruik nu (watt)" + (live() ? "" : ", voorbeeld");
+  drawPrices();
+  const y = drawYear();
+  drawTips(cur, y);
+}
+function drawTips(cur, y) {
+  const tips = [];
+  const wash = bestBlock(2), car = bestBlock(4);
+  const exp = prices.filter(x => x.t.getTime() + slotMin * 6e4 > Date.now()).reduce((a, x) => !a || x.p > a.p ? x : a, null);
+  const day = d => d.toDateString() === new Date().toDateString() ? "" : "morgen ";
+  if (wash) tips.push(["Was en vaatwasser", `Zet ze ${day(wash.start)}om ${hhmm(wash.start)} aan`, `Dan is de stroom 2 uur lang het goedkoopst: gemiddeld ${nf(wash.avg * 100, 1)} cent.`]);
+  if (car) tips.push(["Auto laden", `Laad ${day(car.start)}van ${hhmm(car.start)} tot ${hhmm(car.end)}`, `Het goedkoopste blok van 4 uur. Bij een slimme laadpaal kan Home Assistant dit zelf doen.`]);
+  if (exp) tips.push(["Duurste moment", `Vermijd ${day(exp.t)}${hhmm(exp.t)}`, `Dan kost de stroom ${nf(exp.p * 100, 1)} cent: geen auto laden of drogen.`]);
+  if (usage?.baseW) tips.push(["Sluipverbruik", `'s Nachts gebruikt je huis ±${nf(usage.baseW)} watt`, `Dat is zo'n ${nf(usage.baseW * 8.76)} kWh per jaar. Zoek met slimme stekkers wat altijd aan staat.`]);
+  if (y && y.lastSame) { const d = (y.tThis - y.lastSame) / y.lastSame * 100; tips.push(["Dit jaar", `${nf(Math.abs(d))}% ${d <= 0 ? "minder" : "meer"} dan vorig jaar`, d <= 0 ? "Goed bezig." : "Kijk in welke maand het verschil zit."]); }
+  if (usage?.today != null) tips.push(["Vandaag", `Tot nu toe ${nf(usage.today, 1)} kWh`, usage.demo ? "Voorbeeldwaarde." : "Gemeten door je slimme meter."]);
+  $("#tips").innerHTML = tips.map(([k, t, s]) => `<li><i>💡</i><span>${esc(t)}<small>${esc(s)}</small></span></li>`).join("");
+}
+
+// ---------- Boodschappenlijst ----------
+const SHOP = [
+  { id: "green", base: true, t: "Home Assistant Green", d: "Het kastje dat alles regelt. Gaat met een kabel aan je router, werkt zonder knutselen.", p: 110, url: "https://www.home-assistant.io/green/" },
+  { id: "p1", base: true, t: "HomeWizard Wi-Fi P1 Meter", d: "Klik je in de P1-poort van de slimme meter. Geeft live verbruik (en teruglevering) aan Home Assistant.", p: 30, url: "https://www.homewizard.com/nl/p1-meter/" },
+  { id: "cloud", base: true, t: "Home Assistant Cloud", d: "Abonnement, ca. € 7,50 per maand (eerste maand gratis). Geeft een veilig https-adres zodat deze app overal werkt.", p: 0, pl: "€ 7,50 p/m", url: "https://www.nabucasa.com/" },
+  { id: "zbt", t: "Zigbee-stick: Home Assistant Connect ZBT-2", d: "Nodig voor losse temperatuursensoren en stekkers. In de Green steken. (ZBT-1 werkt ook.)", p: 50, url: "https://www.home-assistant.io/connectzbt2/" },
+  { id: "temp", t: "Temperatuursensoren, 6 stuks", d: "Bijv. Sonoff SNZB-02D (met schermpje), ca. € 15 per stuk. Eén per kamer op de plattegrond.", p: 90 },
+  { id: "plug", t: "Slimme stekkers met verbruiksmeting, 3 stuks", d: "Bijv. IKEA INSPELNING (Zigbee) of HomeWizard Energy Socket (wifi). Voor tv, wasmachine en sluipverbruik zoeken.", p: 45 },
+  { id: "contract", t: "Dynamisch energiecontract (optioneel)", d: "Alleen als je echt wilt verdienen aan de goedkope momenten. De prijzen zien kan ook zonder.", p: 0, pl: "–" },
+];
+function drawShop() {
+  $("#shop").innerHTML = SHOP.map(x => `<li class="${cfg.shop[x.id] ? "done" : ""}"><input type="checkbox" data-id="${x.id}" ${cfg.shop[x.id] ? "checked" : ""} aria-label="${esc(x.t)} besteld"><span><span class="t">${esc(x.t)}</span>${x.base ? ' <span class="badge" style="margin:0">basis</span>' : ""}<span class="d" style="display:block">${esc(x.d)}${x.url ? ` <a href="${x.url}" target="_blank" rel="noopener">Bekijk</a>` : ""}</span></span><span class="p">${x.pl || "± € " + x.p}</span></li>`).join("");
+  const eur = n => "± € " + nf(n);
+  $("#totBase").textContent = eur(SHOP.filter(x => x.base).reduce((a, x) => a + x.p, 0)) + " + € 7,50 p/m";
+  $("#totDone").textContent = eur(SHOP.filter(x => cfg.shop[x.id]).reduce((a, x) => a + x.p, 0));
+}
+$("#shop").addEventListener("change", e => { const id = e.target.dataset.id; if (!id) return; cfg.shop[id] = e.target.checked; save(); drawShop(); });
+
+// ---------- Interactie ----------
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== "tab-" + b.dataset.tab);
+  scrollTo(0, 0);
+}));
+$("#devices").addEventListener("change", async e => {
+  const i = +e.target.dataset.i; const d = cfg.devs.filter(x => x.name)[i]; if (!d) return;
+  if (!live()) { demo.devs[i] = e.target.checked; drawDevices(); return; }
+  try { await toggle(d.entity); } catch (err) { alert("Lukt niet: " + err.message); refresh(); }
+});
+let openRoom = -1;
+function showRoom(i) {
+  openRoom = i; const r = cfg.rooms[i]; const d = roomData(r);
+  $("#roomName").textContent = r.name;
+  $("#roomTemp").textContent = d.t == null ? "–" : nf(d.t, 1) + "°";
+  $("#roomHum").textContent = d.hum != null ? `${nf(d.hum)}% vocht` : "";
+  $("#roomLight").checked = !!d.l;
+  $("#roomLight").disabled = live() && !r.light;
+  $("#roomNote").textContent = live() ? (r.temp ? "" : "Kies een temperatuursensor voor deze kamer via het tandwiel.") : "Voorbeeldgegevens. Koppel Home Assistant via het tandwiel.";
+  if (!$("#roomDlg").open) $("#roomDlg").showModal();
+}
+$("#plan").addEventListener("click", e => { const g = e.target.closest(".room"); if (g) showRoom(+g.dataset.i); });
+$("#plan").addEventListener("keydown", e => { const g = e.target.closest(".room"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showRoom(+g.dataset.i); } });
+$("#roomLight").addEventListener("change", async e => {
+  const r = cfg.rooms[openRoom];
+  if (!live()) { demo.rooms[r.id].l = e.target.checked; drawPlan(); return; }
+  try { await toggle(r.light); } catch (err) { alert("Lukt niet: " + err.message); }
+});
+$("#roomClose").addEventListener("click", () => $("#roomDlg").close());
+
+// ---------- Instellingen ----------
+const byDomain = (pred) => Object.values(states).filter(pred).sort((a, b) => name(a).localeCompare(name(b)));
+const name = s => s.attributes?.friendly_name || s.entity_id;
+const opts = (list, sel) => `<option value="">— geen —</option>` + list.map(s => `<option value="${esc(s.entity_id)}" ${s.entity_id === sel ? "selected" : ""}>${esc(name(s))}</option>`).join("");
+function drawMapping() {
+  const temps = byDomain(s => s.entity_id.startsWith("sensor.") && s.attributes?.device_class === "temperature");
+  const lights = byDomain(s => /^(light|switch)\./.test(s.entity_id));
+  const ctrl = byDomain(s => /^(switch|light|climate|media_player|input_boolean|fan|water_heater)\./.test(s.entity_id));
+  const pw = byDomain(s => s.entity_id.startsWith("sensor.") && s.attributes?.device_class === "power");
+  const en = byDomain(s => s.entity_id.startsWith("sensor.") && s.attributes?.device_class === "energy");
+  $("#mapRooms").innerHTML = SLOTS.map((slot, i) => { const r = cfg.rooms[i]; return `<div style="display:flex;flex-direction:column;gap:6px"><input data-room="${i}" data-k="name" value="${esc(r.name)}" placeholder="Naam (leeg = niet tonen)" aria-label="Naam kamer ${i + 1}"><div class="row2"><select data-room="${i}" data-k="temp" aria-label="Temperatuursensor">${opts(temps, r.temp).replace("— geen —", "— temperatuur —")}</select><select data-room="${i}" data-k="light" aria-label="Lamp">${opts(lights, r.light).replace("— geen —", "— lamp —")}</select></div></div>`; }).join("");
+  $("#mapDevs").innerHTML = cfg.devs.map((d, i) => `<div class="row2"><input data-dev="${i}" data-k="name" value="${esc(d.name)}" placeholder="Naam (leeg = weg)" aria-label="Naam apparaat"><select data-dev="${i}" data-k="entity" aria-label="Apparaat">${opts(ctrl, d.entity)}</select></div>`).join("");
+  $("#mapPower").innerHTML = opts(pw, cfg.power);
+  $("#mapEnergy").innerHTML = opts(en, cfg.energy);
+  $("#mapping").hidden = false;
+}
+function readMapping() {
+  document.querySelectorAll("[data-room]").forEach(el => cfg.rooms[+el.dataset.room][el.dataset.k] = el.value.trim());
+  document.querySelectorAll("[data-dev]").forEach(el => cfg.devs[+el.dataset.dev][el.dataset.k] = el.value.trim());
+  cfg.devs.forEach(d => { if (!d.icon || d.icon === "plug") { const e = d.entity || ""; d.icon = e.startsWith("climate.") || /verwarm/i.test(d.name) ? "heat" : e.startsWith("media_player.") || /tv/i.test(d.name) ? "tv" : /laad|auto/i.test(d.name) ? "car" : e.startsWith("light.") ? "light" : "plug"; } });
+  if (!$("#mapping").hidden) { cfg.power = $("#mapPower").value; cfg.energy = $("#mapEnergy").value; }
+}
+$("#openSettings").addEventListener("click", () => {
+  $("#haUrl").value = cfg.url; $("#haToken").value = cfg.token; $("#setStatus").textContent = ""; $("#setStatus").className = "status";
+  if (live() && Object.keys(states).length) drawMapping(); else $("#mapping").hidden = true;
+  $("#setDlg").showModal();
+});
+$("#connect").addEventListener("click", async () => {
+  let url = $("#haUrl").value.trim().replace(/\/+$/, ""); const token = $("#haToken").value.trim();
+  const st = $("#setStatus");
+  if (!url || !token) { st.textContent = "Vul adres en token in."; st.className = "status err"; return; }
+  if (!/^https?:\/\//.test(url)) url = "https://" + url;
+  if (location.protocol === "https:" && url.startsWith("http:")) { st.textContent = "Dit moet een https-adres zijn (bijv. je Home Assistant Cloud-adres). Een http-adres blokkeert je browser."; st.className = "status err"; return; }
+  const prev = { url: cfg.url, token: cfg.token };
+  cfg.url = url; cfg.token = token; st.textContent = "Bezig…"; st.className = "status";
+  try {
+    await fetchStates();
+    st.textContent = `Gekoppeld: ${Object.keys(states).length} dingen gevonden. Kies hieronder wat waar hoort en druk op Opslaan.`; st.className = "status ok";
+    drawMapping();
+  } catch (e) {
+    Object.assign(cfg, prev);
+    st.textContent = (e instanceof TypeError ? "Geen verbinding. Klopt het adres, en staat cors_allowed_origins in configuration.yaml (zie Nodig, stap 7)?" : e.message); st.className = "status err";
+  }
+});
+$("#addDev").addEventListener("click", () => { readMapping(); cfg.devs.push({ name: "", icon: "plug", entity: "" }); drawMapping(); });
+$("#disconnect").addEventListener("click", () => { if (!confirm("Koppeling verwijderen? Je kamers en apparaten blijven bewaard.")) return; cfg.url = ""; cfg.token = ""; states = {}; save(); $("#setDlg").close(); refresh(); });
+$("#saveSet").addEventListener("click", async () => { readMapping(); cfg.devs = cfg.devs.filter(d => d.name); save(); $("#setDlg").close(); await loadUsage(); refresh(); });
+$("#closeSet").addEventListener("click", () => $("#setDlg").close());
+
+// ---------- Verversen ----------
+async function refresh() {
+  if (live()) { try { await fetchStates(); } catch (e) { haError = e.message; } }
+  const b = $("#badge");
+  b.className = "badge" + (live() && !haError ? " live" : "");
+  b.querySelector("span").textContent = !live() ? "Voorbeeld" : haError ? "Offline" : "Live";
+  b.title = haError || "";
+  drawPlan(); drawDevices(); drawEnergy();
+  if ($("#roomDlg").open && openRoom >= 0) showRoom(openRoom);
+}
+(async () => {
+  drawShop();
+  await Promise.all([loadPrices(), loadUsage(), live() ? fetchStates().catch(e => haError = e.message) : null]);
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+  setInterval(async () => { await loadPrices(); await loadUsage(); refresh(); }, 30 * 60000);
+})();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+</script>
+</body>
+</html>

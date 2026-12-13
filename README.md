@@ -48,3 +48,13 @@ Plan samen een datum, zonder account. Onderdeel van de Routebak: onderin wissel 
 - **Beheer (⋯)**, alleen voor de maker: naam/foto wijzigen, datum loslaten, beheerlink voor een ander toestel, archiveren. Gearchiveerde prikkers kun je terugzetten; na 14 dagen verdwijnen ze vanzelf, of je verwijdert ze meteen.
 - Oude links (ook naar `/mtb/` en met antwoorden in de link) werken nog.
 - Opslag: Cloudflare Worker, zie `prikker-server/LEESMIJ.md`.
+
+# Huis
+
+Je huis op één scherm: plattegrond met temperatuur en licht per kamer, apparaten bedienen, stroomprijs met het goedkoopste moment, verbruik dit jaar tegen vorig jaar, en tips uit je eigen cijfers. Koppelt aan Home Assistant; zonder koppeling zie je voorbeeldgegevens.
+
+**Open de app:** https://samvijverberg-sudo.github.io/kaartenbak/huis/
+
+- **Nodig**: boodschappenlijst (wat je moet bestellen) en het stappenplan om Home Assistant op te zetten.
+- Koppelen (tandwiel): https-adres van Home Assistant (bijv. Home Assistant Cloud) en een langlevend toegangstoken. Daarna kies je per kamer de temperatuursensor en lamp, de apparaten en de P1-sensoren.
+- Stroomprijzen komen van EnergyZero (marktprijs incl. btw). Adres en token blijven op je eigen toestel.
