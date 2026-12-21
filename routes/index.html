@@ -470,7 +470,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <details><summary>Hoe werkt de verrassingsroute?</summary><div>Kies <b>+ → 🎲 Verrassingsroute</b>, stel het aantal km in, kies eventueel soort, start en eind (bijv. <b>Kies op de kaart</b>, of een vaste plek zoals <b>Het Hof 🍻</b> via <b>＋ Vaste plek toevoegen</b>) en tik op <b>Verras me</b>. De Routebak legt al je routes over elkaar, zoekt de plekken waar ze elkaar raken en knoopt stukken aan elkaar tot een rondje vanaf je locatie. Stukken uit MTB- en gravelroutes krijgen voorrang; kies bij <b>Soort</b> bijvoorbeeld <b>MTB</b> om alleen je MTB-routes te gebruiken. Hoe meer routes je hebt, hoe leuker de verrassing. Het rondje gaat alleen over paden die in je eigen routes zitten; of iets écht onverhard of toegankelijk is, weet de app niet. Bevalt hij? <b>Opslaan</b>. Anders: <b>Andere verrassing</b>.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Kan ik mijn routes met een vriend delen?</summary><div>Ja. Tik op <b>📤 Delen</b> boven je lijst (of ••• → 📤 Routes delen), vink de routes aan en tik op <b>Delen</b>. Tijden en datums worden standaard weggelaten; vaste plekken zoals Het Hof kunnen mee. Je vriend zet het bestand in zijn Routebak met <b>Naar Routebak → Route plakken</b> of <b>Bestand kiezen</b>; alle routes komen er los in. Een volledige back-up (••• → Back-up maken) kan ook, maar bevat alles, ook tijden.</div></details>
-    <details><summary>Hoe maak ik een kerstboomroute?</summary><div>Tik op <b>+ → 🎄 Kerstboomroute</b>, kies je start (bijv. Het Hof) en de afstand (tot 60 km). De app legt een kerstboom over de kaart en zoekt echte paden die de vorm volgen. Bij <b>MTB</b> krijgen onverharde paden voorrang; kies <b>Ook fietspaden</b> voor een strakkere boom. Bevalt hij niet? Tik op <b>🎄 Andere boom</b>. De paden komen van OpenStreetMap: kijk zelf of je overal mag fietsen. Rijd je hem met je Wahoo of Garmin, dan staat er na afloop een kerstboom in Strava.</div></details>
+    <details><summary>Hoe maak ik een kerstboomroute?</summary><div>Tik op <b>+ → 🎄 Kerstboomroute</b>, kies je start (bijv. Het Hof) en de afstand (tot 60 km). De app legt een kerstboom over de kaart en zoekt echte paden die de vorm volgen. Bij <b>MTB</b> krijgen je eigen MTB-routes en onverharde paden voorrang; kies <b>Ook fietspaden</b> voor een strakkere boom. Bevalt hij niet? Tik op <b>🎄 Andere boom</b>. De paden komen van OpenStreetMap: kijk zelf of je overal mag fietsen. Rijd je hem met je Wahoo of Garmin, dan staat er na afloop een kerstboom in Strava.</div></details>
     <details><summary>Iemand stuurt me zijn back-up. Hoe zet ik die erbij?</summary><div>Tik op <b>+ → Back-up of routes van iemand</b> en kies het bestand (.json). <b>Route plakken</b>, <b>Bestand kiezen</b> en <b>Naar Routebak</b> herkennen een back-up ook. De routes komen <b>erbij</b>: je eigen routes blijven staan, en routes die je al hebt worden overgeslagen. Staan er vaste plekken in, dan vraagt de app of je die wilt overnemen.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → 👋 Nodig een vriend uit</b>. In het bericht staat ook dat het een hobbyproject is dat nog regelmatig wordt bijgewerkt. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
@@ -511,8 +511,8 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <label style="display:block;font-weight:600;margin-bottom:4px">Vorm</label>
   <select id="sr-shape" style="margin-bottom:12px"><option value="">Vrij rondje</option><option value="tree">🎄 Kerstboom</option></select>
   <div id="sr-treeopts" hidden><label style="display:block;font-weight:600;margin-bottom:4px">Paden</label>
-  <select id="sr-src" style="margin-bottom:8px"><option value="osm-mtb">MTB: zo veel mogelijk onverhard</option><option value="osm-all">Ook fietspaden en straatjes (strakkere boom)</option><option value="own">Alleen mijn eigen routes</option></select>
-  <div class="status" style="margin-bottom:12px">De boom start en eindigt bij je start. Paden komen van OpenStreetMap; daarvoor gaat het gebied rond je start naar overpass-api.de. Rijd je hem straks, dan staat er een kerstboom in Strava.</div></div>
+  <select id="sr-src" style="margin-bottom:8px"><option value="osm-mtb">MTB: zo veel mogelijk onverhard</option><option value="osm-all">Ook fietspaden en straatjes (strakkere boom)</option><option value="own">Alleen mijn eigen MTB-routes</option></select>
+  <div class="status" style="margin-bottom:12px">De boom start en eindigt bij je start. Je eigen MTB-routes krijgen voorrang, de rest komt van OpenStreetMap; daarvoor gaat het gebied rond je start naar overpass-api.de. Rijd je hem straks, dan staat er een kerstboom in Strava.</div></div>
   <label style="display:block;font-weight:600;margin-bottom:4px">Afstand: <span id="sr-kmv">35</span> km</label>
   <input type="range" id="sr-km" min="10" max="120" step="5" value="35" style="padding:0;border:0;background:none;accent-color:var(--route);margin-bottom:12px">
   <div id="sr-kindwrap"><label style="display:block;font-weight:600;margin-bottom:4px">Soort</label>
@@ -1550,7 +1550,18 @@ function projNet(net,S){
   const kx=111320*Math.cos(S[0]*RAD),ky=110540,C=150,grid=new Map();
   for(const n of net.nodes.values()){if(!net.adj.get(n.k).size)continue;n.x=(n.lo-S[1])*kx;n.y=(n.la-S[0])*ky;let bw=9;for(const e of net.adj.get(n.k).values())bw=Math.min(bw,e.w);n.bw=bw;
     const g=Math.floor(n.x/C)+","+Math.floor(n.y/C);let a=grid.get(g);if(!a)grid.set(g,a=[]);a.push(n)}
-  net.grid=grid;net.C=C;net.kx=kx;net.ky=ky;net.S=S;
+  net.grid=grid;net.C=C;net.kx=kx;net.ky=ky;net.S=S;net.rad=Infinity;
+}
+// Eigen routes in het OSM-netwerk knopen: punten binnen 20 m van een pad worden daaraan vastgemaakt, de rest (bijv. door een weiland) komt er los bij
+function addOwn(net,list,w){
+  const add=(n)=>{const g=Math.floor(n.x/net.C)+","+Math.floor(n.y/net.C);let a=net.grid.get(g);if(!a)net.grid.set(g,a=[]);a.push(n)};
+  for(const r of list){if(!r.pts||r.pts.length<2)continue;let prev=null,pp=null;
+    const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/25);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
+    for(const p of dense){const x=(p[1]-net.S[1])*net.kx,y=(p[0]-net.S[0])*net.ky;if(Math.abs(x)>net.rad||Math.abs(y)>net.rad){prev=null;continue}
+      let[n,d]=nearXY(net,x,y,20);
+      if(!n){const k="own:"+p[0].toFixed(6)+","+p[1].toFixed(6);n=net.nodes.get(k);if(!n){n={k,la:p[0],lo:p[1],x,y,bw:w};net.nodes.set(k,n);net.adj.set(k,new Map());add(n)}}
+      if(prev&&prev!==n){const dd=Math.hypot(n.x-prev.x,n.y-prev.y);if(dd<80){const a=net.adj.get(prev.k),e=a.get(n.k);if(!e||e.w>w){a.set(n.k,{w,d:dd,own:1});net.adj.get(n.k).set(prev.k,{w,d:dd,own:1})}prev.bw=Math.min(prev.bw,w);n.bw=Math.min(n.bw,w)}}
+      prev=n}}
 }
 function nearXY(net,x,y,maxR){
   const C=net.C,gx=Math.floor(x/C),gy=Math.floor(y/C),R=Math.ceil(maxR/C);let best=null,bd=maxR;
@@ -1589,14 +1600,14 @@ function routeTree(net,shape,T){
   const out=[],cum=[];for(const k of full){if(out[out.length-1]===k)continue;
     if(out.length>1&&out[out.length-2]===k){const e=net.adj.get(out[out.length-2]).get(out[out.length-1]);if(e&&e.d<150){out.pop();cum.pop();continue}}
     const pv=out[out.length-1],e=pv?net.adj.get(pv).get(k):null;cum.push((cum.length?cum[cum.length-1]:0)+(e?e.d:0));out.push(k)}
-  let len=0,wsum=0;for(let i=1;i<out.length;i++){const e=net.adj.get(out[i-1]).get(out[i]);if(e){len+=e.d;wsum+=e.d*e.w}}
+  let len=0,wsum=0,ownLen=0;for(let i=1;i<out.length;i++){const e=net.adj.get(out[i-1]).get(out[i]);if(e){len+=e.d;wsum+=e.d*e.w;if(e.own)ownLen+=e.d}}
   const xy=out.map(k=>{const n=net.nodes.get(k);return[n.x,n.y]});
   const samp=samplePoly(shape,60);
   // vorm-afwijking: punten van de boom tot de route, en de route tot de boom
   const rg=new Map(),C=200;xy.forEach(p=>{const g=Math.floor(p[0]/C)+","+Math.floor(p[1]/C);let a=rg.get(g);if(!a)rg.set(g,a=[]);a.push(p)});
   let d1=0;for(const s of samp){let m=T*3;const gx=Math.floor(s[0]/C),gy=Math.floor(s[1]/C);for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const a=rg.get((gx+dx)+","+(gy+dy));if(a)for(const p of a)m=Math.min(m,Math.hypot(p[0]-s[0],p[1]-s[1]))}d1+=m}d1/=samp.length;
   let d2=0;const rs=samplePoly(xy,60);for(const p of rs)d2+=Math.min(polyDist(p[0],p[1],shape),T*3);d2/=Math.max(1,rs.length);
-  return{full:out,len,dev:(d1+d2)/2,mw:len?wsum/len:2};
+  return{full:out,len,ownLen,dev:(d1+d2)/2,mw:len?wsum/len:2};
 }
 async function treeGo(){
   const st=$("sr-status");st.classList.remove("err");const fail=m=>{st.classList.add("err");st.textContent=m};
@@ -1611,8 +1622,10 @@ async function treeGo(){
   try{
     if(src!=="own"){st.textContent="Paden ophalen bij OpenStreetMap… (kan even duren)";
       try{net=osmNet(await fetchOsm(from,rad),src==="osm-all"?"all":"mtb")}catch(e){own=true;st.textContent="OpenStreetMap is nu niet bereikbaar. Ik gebruik je eigen routes…"}}
-    if(!net){own=true;net=buildNet("")}
+    const mtbR=routes.filter(r=>r.kind==="mtb"||r.kind==="gravel"),ownList=src==="osm-all"?routes:(mtbR.length?mtbR:routes);
+    if(!net){own=true;net=buildNet(mtbR.length&&src!=="osm-all"?"mtb":"");if(src!=="osm-all"&&!net.nodes.size)net=buildNet("")}
     projNet(net,from);
+    if(!own){net.rad=rad;addOwn(net,ownList,src==="osm-all"?.7:.5)}
     const[sn,sd]=nearXY(net,0,0,3000);if(!sn)return fail(own?"Er ligt geen route van je binnen 3 km van je start. Probeer het met paden van OpenStreetMap.":"Rond je start vind ik geen paden.");
     st.textContent="Boom passen op de kaart…";await new Promise(r=>setTimeout(r,20));
     const T=Math.max(100,H*(src==="osm-all"?.03:.04));
@@ -1621,13 +1634,13 @@ async function treeGo(){
     for(let a=0;a<TREE.length;a++){await new Promise(r=>setTimeout(r,0));for(const rot of[-20,-10,0,10,20])for(const sc of[.85,1,1.15]){
       const sh=treeShape(H,a,rot*RAD,sc);let s=0;const sm=samplePoly(sh,Math.max(60,H/60));
       for(const p of sm){const[n,d]=nearXY(net,p[0],p[1],T*1.5);s+=n?d/T+.35*n.bw:2.2}
-      cands.push({sig:a+"/"+rot+"/"+sc,sh,sc,rot,pre:s/sm.length+Math.abs(sc-1)*.3+Math.abs(rot)/20*.25})}}
+      cands.push({sig:a+"/"+rot+"/"+sc,sh,sc,rot,pre:s/sm.length+Math.abs(sc-1)*.3+Math.abs(rot)/20*.5})}}
     cands.sort((x,y)=>x.pre-y.pre);
     const pick=cands.filter(c=>!treeSeen.has(c.sig)).slice(0,6);if(!pick.length){treeSeen.clear();pick.push(...cands.slice(0,6))}
     let best=null;
     for(let i=0;i<pick.length;i++){st.textContent=`Boom passen op de kaart… ${i+1}/${pick.length}`;await new Promise(r=>setTimeout(r,0));
       const c=pick[i],res=routeTree(net,c.sh,T);if(!res)continue;
-      res.score=res.dev/T+Math.abs(res.len-target)/target*1.5+(own?0:.25*res.mw)+Math.abs(c.rot)/20*.25;res.sig=c.sig;if(!best||res.score<best.score)best=res}
+      res.score=res.dev/T+Math.abs(res.len-target)/target*1.5+(own?0:.25*res.mw)+Math.abs(c.rot)/20*.6;res.sig=c.sig;if(!best||res.score<best.score)best=res}
     if(best&&own&&best.dev>T*.75)return fail(src==="own"?"Met je eigen routes wordt het hier geen herkenbare boom. Kies bij Paden ‘MTB’, dan gebruik ik de paden van OpenStreetMap.":"OpenStreetMap is nu niet bereikbaar, en met je eigen routes wordt het geen herkenbare boom. Probeer het zo nog eens.");
     if(!best)return fail(own?"Met je eigen routes lukt hier geen kerstboom. Probeer de paden van OpenStreetMap.":"Ik kon hier geen kerstboom maken. Probeer een andere afstand.");
     treeSeen.add(best.sig);
@@ -1636,7 +1649,7 @@ async function treeGo(){
     const kind=src==="osm-all"?"":"mtb";lastSurprise={target:$("sr-km").value,start:$("sr-start").value,tree:true};
     const startName=$("sr-start").selectedOptions[0].text.replace(/^📍 /,"");
     const r={id:"verrassing",name:`🎄 Kerstboom ${nf0.format(best.len/1000)} km`,kind,
-      note:[`Kerstboomroute vanaf ${startName}.`,own?(src==="own"?"Gemaakt van je eigen routes.":"OpenStreetMap was niet bereikbaar, dus gemaakt van je eigen routes."):"Paden uit OpenStreetMap: kijk zelf of je overal mag fietsen.",best.dev>T*.6?"De vorm is hier wat hoekig: er liggen niet overal paden. Probeer ‘Andere boom’ of een andere afstand.":""].filter(Boolean).join(" "),
+      note:[`Kerstboomroute vanaf ${startName}.`,own?(src==="own"?"Gemaakt van je eigen routes.":"OpenStreetMap was niet bereikbaar, dus gemaakt van je eigen routes."):(best.ownLen>500?`${(Math.round(best.ownLen/100)/10).toLocaleString("nl-NL")} km gaat over je eigen ${src==="osm-all"?"":"MTB-"}routes, de rest over paden uit OpenStreetMap: kijk zelf of je daar overal mag fietsen.`:"Paden uit OpenStreetMap: kijk zelf of je overal mag fietsen."),best.dev>T*.6?"De vorm is hier wat hoekig: er liggen niet overal paden. Probeer ‘Andere boom’ of een andere afstand.":""].filter(Boolean).join(" "),
       format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:"tree"};
     st.textContent="";$("surprise").close();cameFromList=false;showDetail(r,true);
   }finally{$("sr-go").disabled=false}
