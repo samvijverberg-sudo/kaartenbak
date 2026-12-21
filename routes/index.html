@@ -112,6 +112,11 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 #v-detail.editing #edit{margin-top:4px}
 #drawbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--card);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
 #draw-msg{font-size:.92rem}
+/* heatmap zichtbaar: routes blauw met witte rand, zodat ze opvallen tussen het rood/geel */
+.heat-on canvas.rb-heat{opacity:.7}
+.heat-on .leaflet-overlay-pane svg{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
+.heat-on .leaflet-overlay-pane svg path[stroke="#E4572E" i],.heat-on .leaflet-overlay-pane svg path[stroke="#FF7A4D" i]{stroke:#1d4ed8}
+.heat-on .leaflet-overlay-pane svg path[stroke="#E74C3C" i]{stroke:#00a3ff}
 .snaprow{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.25}.snaprow input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--route)}.snaprow small{color:var(--muted)}
 #v-detail.drawing #map{height:62vh;touch-action:none;cursor:crosshair}
 #v-detail.drawing #edit{opacity:.35;pointer-events:none}
@@ -1247,7 +1252,7 @@ function drawPreview(){drawKnown();
     L.polyline([ll(P[plan.ia]),...plan.line,ll(P[plan.ib])],{color:"#E74C3C",weight:5}).addTo(layers);
     L.circleMarker(ll(P[plan.ia]),{radius:7,color:"#fff",weight:2,fillColor:"#2E9E5B",fillOpacity:1}).addTo(layers);
     L.circleMarker(ll(P[plan.ib]),{radius:7,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(layers);
-    $("draw-msg").innerHTML=plan.far>200?'Begin en eindig je lijn <b>op de route</b> (oranje). Nu ligt een uiteinde '+nf0.format(plan.far)+' m ernaast.':(plan.ib===plan.ia?'Extra lusje getekend. Tik op <b>Klaar</b>, of teken verder.':'Het <b>grijze stippelstuk</b> wordt vervangen door jouw <b style="color:#E74C3C">rode lijn</b>. Tik op <b>Klaar</b>, of teken verder.')+(snapPref()?(plan.snapped?` <br>🧲 ${nf0.format(plan.snapped.frac*100)}% ligt nu op je eerdere routes${plan.snapped.frac<.98?", de rest volgt je tekening":""}.`:" <br>🧲 Hier liggen geen eerdere routes in de buurt, dus je tekening blijft zoals hij is."):"");
+    $("draw-msg").innerHTML=plan.far>200?'Begin en eindig je lijn <b>op de route</b> (oranje). Nu ligt een uiteinde '+nf0.format(plan.far)+' m ernaast.':(plan.ib===plan.ia?'Extra lusje getekend. Tik op <b>Klaar</b>, of teken verder.':'Het <b>grijze stippelstuk</b> wordt vervangen door jouw '+(map.getContainer().classList.contains("heat-on")?'<b style="color:#00a3ff">blauwe lijn</b>':'<b style="color:#E74C3C">rode lijn</b>')+'. Tik op <b>Klaar</b>, of teken verder.')+(snapPref()?(plan.snapped?` <br>🧲 ${nf0.format(plan.snapped.frac*100)}% ligt nu op je eerdere routes${plan.snapped.frac<.98?", de rest volgt je tekening":""}.`:" <br>🧲 Hier liggen geen eerdere routes in de buurt, dus je tekening blijft zoals hij is."):"");
   }else{L.polyline(P.map(ll),{color:R,weight:5}).addTo(layers);$("draw-msg").innerHTML='<b>Teken met één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Tikken zet losse punten. Twee vingers = kaart verschuiven en zoomen.'+(snapPref()?'<br>🧲 De <b style="color:#e8340c">heatmap</b> laat zien waar je eerder reed (hoe feller, hoe vaker). Teken daar ongeveer overheen, dan volgt je lijn die paden precies.':'')}
   $("draw-undo").textContent="Laatste lijn weg";  $("draw-undo").disabled=!draw.strokes.length;$("draw-done").disabled=!plan;
 }
@@ -2138,9 +2143,9 @@ function heatPal(){if(heatPalC)return heatPalC;const c=document.createElement("c
   g.addColorStop(0,"#9e0142");g.addColorStop(.3,"#e8340c");g.addColorStop(.6,"#ff9b00");g.addColorStop(.85,"#ffe14d");g.addColorStop(1,"#fffde0");x.fillStyle=g;x.fillRect(0,0,256,1);return heatPalC=x.getImageData(0,0,256,1).data}
 function heatLayer(getList){
   const H=L.Layer.extend({
-    onAdd(m){this._m=m;const c=this._c=document.createElement("canvas");c.className="rb-heat";c.style.cssText="position:absolute;left:0;top:0;pointer-events:none";const pane=m.getPane("overlayPane");pane.insertBefore(c,pane.firstChild);
+    onAdd(m){this._m=m;const ct=m.getContainer();ct.dataset.heat=(+ct.dataset.heat||0)+1;ct.classList.add("heat-on");const c=this._c=document.createElement("canvas");c.className="rb-heat";c.style.cssText="position:absolute;left:0;top:0;pointer-events:none";const pane=m.getPane("overlayPane");pane.insertBefore(c,pane.firstChild);
       m.on("moveend zoomend resize viewreset",this.redraw,this);m.on("zoomstart",this._hide,this);this.redraw()},
-    onRemove(m){this._c.remove();m.off("moveend zoomend resize viewreset",this.redraw,this);m.off("zoomstart",this._hide,this);this._m=null},
+    onRemove(m){const ct=m.getContainer();ct.dataset.heat=Math.max(0,(+ct.dataset.heat||0)-1);if(!+ct.dataset.heat)ct.classList.remove("heat-on");this._c.remove();m.off("moveend zoomend resize viewreset",this.redraw,this);m.off("zoomstart",this._hide,this);this._m=null},
     _hide(){this._c.style.visibility="hidden"},
     redraw(){const m=this._m;if(!m)return;const c=this._c,sz=m.getSize();if(!sz.x||!sz.y)return;const dpr=Math.min(2,devicePixelRatio||1);
       L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));c.style.width=sz.x+"px";c.style.height=sz.y+"px";c.width=Math.round(sz.x*dpr);c.height=Math.round(sz.y*dpr);
