@@ -1416,8 +1416,8 @@ function buildNet(only,keep){
   for(const r of routes.concat(pdUse())){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(keep&&!keep(r))continue;if(lat0==null)lat0=r.pts[0][0];
     const w=W[r.kind]||1;let prev=null;
     // dichte punten opvullen zodat lange rechte stukken ook knooppunten krijgen
-    const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/SR_CELL);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
-    for(const p of dense){let k=key(p[0],p[1]);let n=nodes.get(k);
+    const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/SR_CELL);if(d>5000)dense.push(null);else for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
+    for(const p of dense){if(!p){prev=null;continue}let k=key(p[0],p[1]);let n=nodes.get(k);
       if(!n){const[ky,kx]=k.split(",").map(Number);let bd=SR_CELL;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const m=nodes.get((ky+dy)+","+(kx+dx));if(m){const d=hav([m.la/m.c,m.lo/m.c],p);if(d<bd){bd=d;n=m}}}if(n)k=n.k}
       if(!n){n={k,la:0,lo:0,c:0};nodes.set(k,n);adj.set(k,new Map())}n.la+=p[0];n.lo+=p[1];n.c++;
       if(prev&&prev!==k){const a=adj.get(prev),b=adj.get(k);const e=a.get(k);if(!e||e.w>w){a.set(k,{w});b.set(prev,{w})}}prev=k}}
@@ -1611,8 +1611,8 @@ function projNet(net,S){
 function addOwn(net,list,w,merge=20,mark="own"){
   const add=(n)=>{const g=Math.floor(n.x/net.C)+","+Math.floor(n.y/net.C);let a=net.grid.get(g);if(!a)net.grid.set(g,a=[]);a.push(n)};
   for(const r of list){if(!r.pts||r.pts.length<2)continue;let prev=null,pp=null;
-    const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/25);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
-    for(const p of dense){const x=(p[1]-net.S[1])*net.kx,y=(p[0]-net.S[0])*net.ky;if(Math.abs(x)>net.rad||Math.abs(y)>net.rad){prev=null;continue}
+    const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/25);if(d>5000)dense.push(null);else for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
+    for(const p of dense){if(!p){prev=null;continue}const x=(p[1]-net.S[1])*net.kx,y=(p[0]-net.S[0])*net.ky;if(Math.abs(x)>net.rad||Math.abs(y)>net.rad){prev=null;continue}
       let[n,d]=nearXY(net,x,y,merge);
       if(!n){const k="own:"+p[0].toFixed(6)+","+p[1].toFixed(6);n=net.nodes.get(k);if(!n){n={k,la:p[0],lo:p[1],x,y,bw:w};net.nodes.set(k,n);net.adj.set(k,new Map());add(n)}}
       if(prev&&prev!==n){const dd=Math.hypot(n.x-prev.x,n.y-prev.y);if(dd<Math.max(80,merge*2+30)){const a=net.adj.get(prev.k),e=a.get(n.k);if(!e||e.w>w){a.set(n.k,{w,d:dd,[mark]:1});net.adj.get(n.k).set(prev.k,{w,d:dd,[mark]:1})}prev.bw=Math.min(prev.bw,w);n.bw=Math.min(n.bw,w)}}
@@ -2128,20 +2128,24 @@ async function ptx(mode,fn){const d=await pdb();return new Promise((res,rej)=>{c
 const pdPut=a=>ptx("readwrite",s=>s.put(a));
 function pdPref(){try{return Object.assign({kinds:["mtb","gravel"],on:false},JSON.parse(localStorage.getItem("routebak-paden")||"{}"))}catch{return{kinds:["mtb","gravel"],on:false}}}
 function pdSetPref(p){try{localStorage.setItem("routebak-paden",JSON.stringify(p))}catch{}}
-function pdUse(){const k=pdPref().kinds;return paden.filter(p=>k.includes(p.kind))}
+function pdUse(all){const k=pdPref().kinds;return paden.filter(p=>k.includes(p.kind)&&(all||!p.dup))}
+// GPS-fouten: punten rond 0°,0° (horloge zonder positie) eruit
+function pdClean(pts){return pts.filter(p=>p&&isFinite(p[0])&&isFinite(p[1])&&!(Math.abs(p[0])<2&&Math.abs(p[1])<2))}
+// lijn opdelen bij sprongen > 5 km, voor het kaartje
+function pdSplit(pts){const out=[];let cur=[];for(let i=0;i<pts.length;i++){if(i&&hav(pts[i-1],pts[i])>5000){if(cur.length>1)out.push(cur);cur=[]}cur.push(pts[i])}if(cur.length>1)out.push(cur);return out}
 const bbCache=new WeakMap();
 function bbOf(r){let b=bbCache.get(r);if(!b){b=[90,180,-90,-180];for(const p of r.pts){if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[0]>b[2])b[2]=p[0];if(p[1]>b[3])b[3]=p[1]}bbCache.set(r,b)}return b}
 function nearBox(c,rad){const dla=rad/110540,dlo=rad/(111320*Math.cos(c[0]*RAD));return r=>{const b=bbOf(r);return b[2]>=c[0]-dla&&b[0]<=c[0]+dla&&b[3]>=c[1]-dlo&&b[1]<=c[1]+dlo}}
 const PD_KINDS=[["mtb","MTB"],["gravel","Gravel"],["race","Racefiets en gewone ritten"],["run","Hardlopen"],["walk","Wandelen"]];
 function pdStat(msg){
-  const use=pdUse(),fine=use.filter(p=>p.fine).length,km0=use.reduce((s,p)=>s+(p.km||0),0);
-  $("pd-stat").innerHTML=(msg?msg+"<br>":"")+(use.length?`<b>${use.length}</b> ${use.length===1?"rit":"ritten"} (${nf0.format(km0)} km) op je padenkaart`+(use.some(p=>p.src==="strava")&&fine<use.length?` · ${fine} al nauwkeurig, de rest volgt vanzelf`:""):"Nog leeg.");
+  const use=pdUse(true),fine=use.filter(p=>p.fine).length,dup=use.filter(p=>p.dup).length,km0=use.reduce((s,p)=>s+(p.km||0),0);
+  $("pd-stat").innerHTML=(msg?msg+"<br>":"")+(use.length?`<b>${use.length}</b> ${use.length===1?"rit":"ritten"} (${nf0.format(km0)} km) op je padenkaart`+(use.some(p=>p.src==="strava")&&fine<use.length?` · ${fine} klaar, de rest volgt vanzelf`:"")+(dup?` · ${dup} dubbele ritten overgeslagen (die gaan over paden die al nauwkeurig zijn)`:""):"Nog leeg.");
   $("m-paden-sub").textContent=use.length?`${use.length} ritten · gebruikt voor kerstboom, verrassing en 🧲 tekenen`:"Haal al je ritten uit Strava als achtergrond voor kerstboom, verrassing en tekenen";
 }
 function pdDraw(){
   if(!pdMap){pdMap=L.map("pd-map",{zoomControl:true,attributionControl:false,preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(pdMap);pdLayer=L.layerGroup().addTo(pdMap)}
   pdLayer.clearLayers();const R=css("--route"),b=L.latLngBounds([]);const rd=L.canvas();
-  for(const p of pdUse()){const pl=L.polyline(p.pts,{renderer:rd,color:R,weight:2,opacity:p.fine?.75:.35,interactive:false}).addTo(pdLayer);b.extend(pl.getBounds())}
+  for(const p of pdUse()){const pl=L.polyline(pdSplit(p.pts),{renderer:rd,color:R,weight:2,opacity:p.fine?.75:.35,interactive:false}).addTo(pdLayer);b.extend(pl.getBounds())}
   routes.forEach(r=>{if(r.pts&&r.pts.length>1)b.extend(L.polyline(r.pts.map(ll)).getBounds())});
   setTimeout(()=>{pdMap.invalidateSize();if(b.isValid())pdMap.fitBounds(b,{padding:[8,8]});else pdMap.setView([52.1,5.1],8)},60);
 }
@@ -2159,7 +2163,7 @@ async function pdSync(quiet){
     for(;;){if(!quiet)pdStat(`Ritten opzoeken in Strava… (${added} nieuw)`);
       const items=await sFetch(`/athlete/activities?per_page=200&page=${page}`+(p.after?`&after=${p.after}`:""));if(!items.length)break;
       for(const it of items){const t=Date.parse(it.start_date)/1000;if(t>maxT)maxT=t;const kind=SPORT[it.sport_type||it.type];const poly=it.map&&it.map.summary_polyline;const id="s:"+(it.id_str||it.id);
-        if(!kind||!p.kinds.includes(kind)||!poly||have.has(id))continue;const pts=dec2(poly);if(pts.length<2)continue;
+        if(!kind||!p.kinds.includes(kind)||!poly||have.has(id))continue;const pts=pdClean(dec2(poly));if(pts.length<2)continue;
         const a={id,src:"strava",kind,name:it.name||"",date:Date.parse(it.start_date),km:(it.distance||0)/1000,pts,fine:false};await pdPut(a);paden.push(a);have.add(id);added++}
       if(items.length<200)break;page++}
     p.after=Math.floor(maxT);p.last=Date.now();pdSetPref(p);
@@ -2170,24 +2174,37 @@ async function pdSync(quiet){
 // Strava geeft eerst een grove lijn; daarna halen we per rit de precieze lijn op, rustig binnen de Strava-limiet (±85 per kwartier)
 async function pdRefine(quiet){
   if(pdBusy||!sLinked())return;clearTimeout(pdTimer);
-  const k=pdPref().kinds,todo=paden.filter(p=>p.src==="strava"&&!p.fine&&k.includes(p.kind)).sort((a,b)=>((a.kind==="mtb"||a.kind==="gravel")?0:1)-((b.kind==="mtb"||b.kind==="gravel")?0:1)||b.date-a.date);
+  const k=pdPref().kinds;let todo=paden.filter(p=>p.src==="strava"&&!p.fine&&k.includes(p.kind));
   if(!todo.length){if($("paden").open)pdStat("Klaar: alles is nauwkeurig.");return}
+  // volgorde: MTB/gravel eerst, dan dichtbij je vaste plekken (of je routes), dan nieuwste
+  const pl=places().map(p=>[p.lat,p.lng]);const home=pl.length?pl:routes.slice(-20).map(r=>r.pts[0]);
+  const far=a=>{const b=bbOf(a),c=[(b[0]+b[2])/2,(b[1]+b[3])/2];let m=Infinity;for(const h of home)m=Math.min(m,hav(h,c));return home.length?m:0};
+  const mt=a=>a.kind==="mtb"||a.kind==="gravel"?0:1;
+  todo=todo.map(a=>({a,f:far(a)})).sort((x,y)=>mt(x.a)-mt(y.a)||((x.f>40e3)-(y.f>40e3))||y.a.date-x.a.date).map(x=>x.a);
+  // raster van paden die al nauwkeurig zijn: ritten die daar (bijna) helemaal overheen gaan, hoeven niet opgehaald te worden
+  const C=40,kx=111320*Math.cos(52*RAD),ky=110540,cell=(la,lo)=>Math.floor(lo*kx/C)+","+Math.floor(la*ky/C),grid=new Set();
+  const addPts=pts=>{for(let i=0;i<pts.length;i++){const p=pts[i];grid.add(cell(p[0],p[1]));if(i){const q=pts[i-1],d=hav(q,p);if(d<5000){const n=Math.floor(d/20);for(let j=1;j<n;j++)grid.add(cell(q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n))}}}};
+  const covered=pts=>{let n=0,hit=0;for(let i=1;i<pts.length;i++){const q=pts[i-1],p=pts[i],d=hav(q,p);if(d>5000)continue;const m=Math.max(1,Math.floor(d/60));
+      for(let j=0;j<m;j++){const la=q[0]+(p[0]-q[0])*j/m,lo=q[1]+(p[1]-q[1])*j/m,X=Math.floor(lo*kx/C),Y=Math.floor(la*ky/C);n++;
+        let ok=false;for(let dx=-2;dx<=2&&!ok;dx++)for(let dy=-2;dy<=2&&!ok;dy++)if(grid.has((X+dx)+","+(Y+dy)))ok=true;if(ok)hit++}}return n?hit/n:0};
+  paden.forEach(p=>{if(p.fine&&!p.dup)addPts(p.pts)});
   pdBusy=true;let rate;try{rate=JSON.parse(localStorage.getItem("routebak-pdrate")||"null")}catch{}if(!rate||Date.now()-rate.w>15*60e3)rate={w:Date.now(),n:0};
-  let done=0;
+  let done=0,skip=0;
   try{for(const a of todo){
+      if(grid.size&&covered(a.pts)>=.88){a.fine=true;a.dup=true;await pdPut(a);skip++;continue}
       if(rate.n>=85)break;rate.n++;try{localStorage.setItem("routebak-pdrate",JSON.stringify(rate))}catch{}
       let s;try{s=await sFetch(`/activities/${a.id.slice(2)}/streams?keys=latlng&key_by_type=true`)}catch(e){if(/te veel/i.test(e.message)){rate.n=85;break}if(e instanceof TypeError)break;a.fine=true;await pdPut(a);continue}
-      const ll=s&&s.latlng&&s.latlng.data;if(ll&&ll.length>1){a.pts=simplify(ll.map(q=>[q[0],q[1],null,null]),4).map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]);bbCache.delete(a)}
-      a.fine=true;await pdPut(a);done++;
-      if($("paden").open&&done%5===0){pdStat(`Nauwkeurig maken… nog ${todo.length-done} te gaan`);}}
+      const ll=s&&s.latlng&&s.latlng.data;if(ll&&ll.length>1){a.pts=simplify(pdClean(ll).map(q=>[q[0],q[1],null,null]),4).map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]);bbCache.delete(a)}
+      a.fine=true;await pdPut(a);addPts(a.pts);done++;
+      if($("paden").open&&(done+skip)%5===0){pdStat(`Nauwkeurig maken… nog ${todo.length-done-skip} te gaan`);}}
   }finally{pdBusy=false;try{localStorage.setItem("routebak-pdrate",JSON.stringify(rate))}catch{}}
   const left=paden.filter(p=>p.src==="strava"&&!p.fine&&k.includes(p.kind)).length;
-  if($("paden").open){pdStat(left?`Nog ${left} ritten nauwkeurig te maken. Dat gaat vanzelf verder als de app open is (Strava staat ±85 per kwartier toe).`:"Klaar: alles is nauwkeurig.");pdDraw()}
+  if($("paden").open){pdStat(left?`Nog ${left} ritten te gaan. Gaat vanzelf verder als de app open is (Strava staat ±85 per kwartier toe). Je kunt de padenkaart nu al gebruiken.`:"Klaar: alles is nauwkeurig.");pdDraw()}
   if(left)pdTimer=setTimeout(()=>pdRefine(true),Math.max(60e3,rate.w+15*60e3-Date.now()+5e3));
 }
 async function pdFiles(fs){
   let n=0;for(const f of fs){try{const p=await parseFile(f);const list=p.tracks||[{name:p.name,pts:p.pts,kind:p.kind}];
-    for(const t of list){const pts=simplify(t.pts.map(q=>[q[0],q[1],null,null]),4).map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]);if(pts.length<2)continue;
+    for(const t of list){const pts=simplify(pdClean(t.pts).map(q=>[q[0],q[1],null,null]),4).map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]);if(pts.length<2)continue;
       let km0=0;for(let i=1;i<pts.length;i++)km0+=hav(pts[i-1],pts[i])/1000;
       const a={id:"f:"+uid(),src:"file",kind:t.kind||p.kind||"mtb",name:t.name||p.name||f.name,date:Date.now(),km:km0,pts,fine:true};await pdPut(a);paden.push(a);n++}}catch(e){toast(`${f.name}: ${e.message||"niet gelukt"}`,4000)}}
   const p=pdPref();p.on=true;pdSetPref(p);pdStat(`${n} ${n===1?"bestand":"bestanden"} toegevoegd aan je padenkaart.`);pdDraw();
@@ -2199,7 +2216,9 @@ $("pd-file").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.l
 $("pd-clear").onclick=async()=>{if(!paden.length)return;if(!await ask("Padenkaart wissen?","Je routes in de lijst blijven gewoon staan. Alleen de achtergrondpaden gaan weg.","Wissen"))return;
   await ptx("readwrite",s=>s.clear());paden=[];pdSetPref({kinds:pdPref().kinds,on:false});pdStat("Gewist.");pdDraw()};
 async function pdInit(){
-  try{paden=await ptx("readonly",s=>s.getAll())}catch{paden=[]}pdStat();
+  try{paden=await ptx("readonly",s=>s.getAll())}catch{paden=[]}
+  for(const a of paden){const c=pdClean(a.pts);if(c.length!==a.pts.length){a.pts=c;pdPut(a).catch(()=>{})}}
+  pdStat();
   const p=pdPref();if(p.on&&sLinked()){if(!p.last||Date.now()-p.last>20*3600e3)setTimeout(()=>pdSync(true),4000);else setTimeout(()=>pdRefine(true),4000)}
 }
 
