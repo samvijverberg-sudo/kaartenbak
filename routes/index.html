@@ -441,6 +441,18 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   </div>
 </dialog>
 
+<dialog id="paden">
+  <h3>🗺️ Mijn padenkaart</h3>
+  <p>Al je gereden ritten als achtergrondkaart. Ze komen <b>niet</b> in je lijst, maar de 🎄 kerstboom, 🎲 verrassingsroute en 🧲 tekenen gebruiken ze wél. Zo doen ook paden mee waar je ooit reed, bijvoorbeeld in het Uithofpark.</p>
+  <div id="pd-map" style="height:240px;border-radius:12px;margin-bottom:10px"></div>
+  <div class="status" id="pd-stat" style="margin-bottom:10px"></div>
+  <label style="display:block;font-weight:600;margin-bottom:6px">Welke ritten?</label>
+  <div id="pd-kinds" style="display:grid;gap:8px;margin-bottom:12px"></div>
+  <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="pd-sync">Ophalen uit Strava</button><button class="btn ghost small" type="button" id="pd-files">＋ Bestanden (GPX, FIT…)</button><button class="btn ghost small" type="button" id="pd-clear">Wissen</button></div>
+  <input type="file" id="pd-file" multiple hidden>
+  <p class="status" style="margin-top:10px">Alles blijft op je telefoon. Strava geeft eerst een grove lijn per rit; de precieze lijnen komen daarna vanzelf binnen terwijl de app open is.</p>
+</dialog>
+
 <dialog id="faq">
   <h3>Veelgestelde vragen</h3>
   <div class="faq">
@@ -472,6 +484,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Kan ik mijn routes met een vriend delen?</summary><div>Ja. Tik op <b>📤 Delen</b> boven je lijst (of ••• → 📤 Routes delen), vink de routes aan en tik op <b>Delen</b>. Tijden en datums worden standaard weggelaten; vaste plekken zoals Het Hof kunnen mee. Je vriend zet het bestand in zijn Routebak met <b>Naar Routebak → Route plakken</b> of <b>Bestand kiezen</b>; alle routes komen er los in. Een volledige back-up (••• → Back-up maken) kan ook, maar bevat alles, ook tijden.</div></details>
     <details><summary>Hoe maak ik een kerstboomroute?</summary><div>Tik op <b>+ → 🎄 Kerstboomroute</b>, kies je start (bijv. Het Hof) en de afstand (tot 60 km). De app legt een kerstboom over de kaart en zoekt echte paden die de vorm volgen. Bij <b>MTB</b> krijgen je eigen MTB-routes en onverharde paden voorrang; kies <b>Ook fietspaden</b> voor een strakkere boom. Bevalt hij niet? Tik op <b>🎄 Andere boom</b>. De paden komen van OpenStreetMap: kijk zelf of je overal mag fietsen. Rijd je hem met je Wahoo of Garmin, dan staat er na afloop een kerstboom in Strava.</div></details>
+    <details><summary>Wat is Mijn padenkaart?</summary><div>Via <b>••• → 🗺️ Mijn padenkaart</b> haalt de app met één tik al je ritten uit Strava op (kies zelf welke soorten, standaard MTB en gravel). Ze komen <b>niet</b> in je lijst, maar dienen als achtergrond: de 🎄 kerstboom, 🎲 verrassingsroute en 🧲 tekenen gebruiken ze, zodat ook paden meedoen waar je ooit reed. Strava geeft eerst een grove lijn; de precieze lijnen komen daarna vanzelf binnen terwijl de app open is (Strava staat ongeveer 85 per kwartier toe). Geen Strava? Voeg GPX- of FIT-bestanden toe met <b>＋ Bestanden</b>. Nieuwe ritten komen er elke dag vanzelf bij als je de app opent.</div></details>
     <details><summary>Iemand stuurt me zijn back-up. Hoe zet ik die erbij?</summary><div>Tik op <b>+ → Back-up of routes van iemand</b> en kies het bestand (.json). <b>Route plakken</b>, <b>Bestand kiezen</b> en <b>Naar Routebak</b> herkennen een back-up ook. De routes komen <b>erbij</b>: je eigen routes blijven staan, en routes die je al hebt worden overgeslagen. Staan er vaste plekken in, dan vraagt de app of je die wilt overnemen.</div></details>
     <details><summary>Hoe nodig ik een vriend uit?</summary><div>Kies <b>••• → 👋 Nodig een vriend uit</b>. In het bericht staat ook dat het een hobbyproject is dat nog regelmatig wordt bijgewerkt. Dan gaat de link met een korte uitleg mee, bijvoorbeeld via WhatsApp. Je vriend hoeft niets te installeren of aan te maken.</div></details>
     <details><summary>Hoe zet ik een route op mijn Wahoo of Garmin?</summary><div>Open de route en tik op <b>GPX openen / delen</b>. Het bestand opent; tik op het <b>deel-icoon</b> en kies <b>ELEMNT</b> (Wahoo) of <b>Connect</b> (Garmin). Staat de app er niet tussen? Schuif naar rechts en tik op <b>Meer</b>.<br>Op Android komt het bestand in Downloads; open het daar met de ELEMNT- of Garmin Connect-app.</div></details>
@@ -513,7 +526,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <select id="sr-shape" style="margin-bottom:12px"><option value="">Vrij rondje</option><option value="tree">🎄 Kerstboom</option></select>
   <div id="sr-treeopts" hidden><label style="display:block;font-weight:600;margin-bottom:4px">Paden</label>
   <select id="sr-src" style="margin-bottom:8px"><option value="osm-mtb">MTB: zo veel mogelijk onverhard</option><option value="osm-all">Ook fietspaden en straatjes (strakkere boom)</option><option value="own">Alleen mijn eigen MTB-routes</option></select>
-  <div class="status" style="margin-bottom:12px">De boom start en eindigt bij je start. Je eigen MTB-routes krijgen voorrang, de rest komt van OpenStreetMap; daarvoor gaat het gebied rond je start naar overpass-api.de. Rijd je hem straks, dan staat er een kerstboom in Strava.</div></div>
+  <div class="status" style="margin-bottom:12px">De boom start en eindigt bij je start. Je eigen MTB-routes krijgen voorrang, de rest komt van OpenStreetMap; daarvoor gaat het gebied rond je start naar overpass-api.de. Rijd je hem straks, dan staat er een kerstboom in Strava.<button class="btn ghost small" type="button" id="sr-paden" style="margin-top:8px">🗺️ Meer paden: Mijn padenkaart</button></div></div>
   <label style="display:block;font-weight:600;margin-bottom:4px">Afstand: <span id="sr-kmv">35</span> km</label>
   <input type="range" id="sr-km" min="10" max="120" step="5" value="35" style="padding:0;border:0;background:none;accent-color:var(--route);margin-bottom:12px">
   <div id="sr-kindwrap"><label style="display:block;font-weight:600;margin-bottom:4px">Soort</label>
@@ -560,6 +573,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
+    <button type="button" id="m-paden"><b>🗺️ Mijn padenkaart</b><span id="m-paden-sub">Haal al je ritten uit Strava als achtergrond voor kerstboom, verrassing en tekenen</span></button>
     <button type="button" id="m-places"><b>📍 Vaste plekken</b><span id="m-places-sub">Bijv. Het Hof, Werk, Thuis: hernoemen of wissen</span></button>
     <button type="button" id="m-sharesel"><b>📤 Routes delen</b><span>Kies welke routes je naar een vriend stuurt (één bestand)</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes. iPhone: kies Bewaar in Bestanden → iCloud Drive</span></button>
@@ -1399,7 +1413,7 @@ function buildNet(only,keep){
   const nodes=new Map(),adj=new Map();let lat0=null;
   const key=(la,lo)=>{const ky=Math.round(la*110540/SR_CELL),kx=Math.round(lo*111320*Math.cos(lat0*RAD)/SR_CELL);return ky+","+kx};
   const W={mtb:.55,gravel:.7,race:1.25,run:1.1,walk:1.1};
-  for(const r of routes){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(keep&&!keep(r))continue;if(lat0==null)lat0=r.pts[0][0];
+  for(const r of routes.concat(pdUse())){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(keep&&!keep(r))continue;if(lat0==null)lat0=r.pts[0][0];
     const w=W[r.kind]||1;let prev=null;
     // dichte punten opvullen zodat lange rechte stukken ook knooppunten krijgen
     const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/SR_CELL);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
@@ -1663,8 +1677,8 @@ async function treeGo(){
   try{
     if(src!=="own"){st.textContent="Paden ophalen bij OpenStreetMap… (kan even duren)";
       try{net=osmNet(await fetchOsm(from,rad),src==="osm-all"?"all":"mtb")}catch(e){own=true;st.textContent="OpenStreetMap is nu niet bereikbaar. Ik gebruik je eigen routes…"}}
-    const mtbR=routes.filter(r=>r.kind==="mtb"||r.kind==="gravel"),ownList=src==="osm-all"?routes:(mtbR.length?mtbR:routes);
-    if(!net){own=true;net=buildNet(mtbR.length&&src!=="osm-all"?"mtb":"");if(src!=="osm-all"&&!net.nodes.size)net=buildNet("")}
+    const inBox=nearBox(from,rad),allOwn=routes.concat(pdUse()).filter(inBox),mtbR=allOwn.filter(r=>r.kind==="mtb"||r.kind==="gravel"),ownList=src==="osm-all"?allOwn:(mtbR.length?mtbR:allOwn);
+    if(!net){own=true;net=buildNet(mtbR.length&&src!=="osm-all"?"mtb":"",inBox);if(src!=="osm-all"&&!net.nodes.size)net=buildNet("",inBox)}
     projNet(net,from);
     if(!own){net.rad=rad;addOwn(net,ownList,src==="osm-all"?.7:.5)}
     const[sn,sd]=nearXY(net,0,0,3000);if(!sn)return fail(own?"Er ligt geen route van je binnen 3 km van je start. Probeer het met paden van OpenStreetMap.":"Rond je start vind ik geen paden.");
@@ -1698,8 +1712,9 @@ async function treeGo(){
 async function surpriseGo(){
   if($("sr-shape").value==="tree")return treeGo();
   const st=$("sr-status");st.classList.remove("err");
-  if(routes.length<2){st.classList.add("err");st.textContent="Je hebt minstens een paar routes nodig. Hoe meer routes, hoe leuker de verrassing.";return}
-  const only=$("sr-kind").value;const pool=only?routes.filter(r=>r.kind===only):routes;
+  const all=routes.concat(pdUse());
+  if(all.length<2){st.classList.add("err");st.textContent="Je hebt minstens een paar routes nodig. Hoe meer routes, hoe leuker de verrassing. Tip: ••• → 🗺️ Mijn padenkaart haalt al je ritten uit Strava.";return}
+  const only=$("sr-kind").value;const pool=only?all.filter(r=>r.kind===only):all;
   if(pool.length<2){st.classList.add("err");st.textContent=`Je hebt maar ${pool.length} ${kindLabel(only)}-route. Kies ‘Alles’ of voeg er meer toe.`;return}
   const target=+$("sr-km").value*1000;st.textContent="Zoeken…";await new Promise(r=>setTimeout(r,30));
   let from;
@@ -1707,11 +1722,11 @@ async function surpriseGo(){
   if(startPlace)from=startPlace;
   else if($("sr-start").value==="map"){if(!srPick.start){st.classList.add("err");st.textContent="Tik eerst je start op de kaart.";return}from=srPick.start}
   else if($("sr-start").value==="gps"){try{from=await getPos()}catch{st.classList.add("err");st.textContent="Je locatie is niet beschikbaar. Kies ‘Begin van mijn nieuwste route’, of sta locatie toe.";return}}
-  else{const r=[...pool].sort((a,b)=>b.createdAt-a.createdAt)[0];from=[r.pts[0][0],r.pts[0][1]]}
+  else{const r=[...pool].sort((a,b)=>(b.createdAt||b.date||0)-(a.createdAt||a.date||0))[0];from=[r.pts[0][0],r.pts[0][1]]}
   const endPlace=srPlacePt($("sr-end").value);if(endPlace)srPick.end=endPlace;
   try{localStorage.setItem("routebak-srpref",JSON.stringify({"sr-start":$("sr-start").value,"sr-end":$("sr-end").value}))}catch{}
   const endMap=$("sr-end").value==="map"||!!endPlace;if(endMap&&!srPick.end){st.classList.add("err");st.textContent="Tik je eindpunt op de kaart.";return}
-  const net=buildNet(only);const nearNode=pt=>{let k=null,d=Infinity;for(const n of net.nodes.values()){const x=hav(pt,[n.la,n.lo]);if(x<d&&net.adj.get(n.k).size){d=x;k=n.k}}return[k,d]};
+  const net=buildNet(only,nearBox(from,target*.6+3000));const nearNode=pt=>{let k=null,d=Infinity;for(const n of net.nodes.values()){const x=hav(pt,[n.la,n.lo]);if(x<d&&net.adj.get(n.k).size){d=x;k=n.k}}return[k,d]};
   let[sk,sd]=nearNode(from);let ek=sk,ed=0;if(endMap){[ek,ed]=nearNode(srPick.end);if(!ek||ed>3000){st.classList.add("err");st.textContent="Er ligt geen route binnen 3 km van je eindpunt.";return}}
   if(!sk||sd>3000){st.classList.add("err");st.textContent=only?`Er ligt geen ${kindLabel(only)}-route binnen 3 km van je startpunt. Kies ‘Alles’, of start bij je nieuwste route.`:"Er ligt geen route van je binnen 3 km van je startpunt.";return}
   let res=endMap&&ek!==sk?makeArc(net,sk,ek,target):makeRound(net,sk,target);
@@ -1727,7 +1742,7 @@ async function surpriseGo(){
 }
 $("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";$("sr-shape").value="";
   const sel=$("sr-kind"),prev=sel.value;sel.textContent="";sel.append(new Option("Alles door elkaar",""));
-  const cnt={};routes.forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>k!=="other"||cnt[k]).forEach(k=>{const o=new Option(cnt[k]?kindLabel(k):`${kindLabel(k)} – nog geen routes`,k);if(!cnt[k]||cnt[k]<2)o.disabled=true;if(cnt[k]===1)o.text=`${kindLabel(k)} – te weinig routes`;sel.append(o)});
+  const cnt={};routes.concat(pdUse()).forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>k!=="other"||cnt[k]).forEach(k=>{const o=new Option(cnt[k]?kindLabel(k):`${kindLabel(k)} – nog geen routes`,k);if(!cnt[k]||cnt[k]<2)o.disabled=true;if(cnt[k]===1)o.text=`${kindLabel(k)} – te weinig routes`;sel.append(o)});
   sel.value=[...sel.options].some(o=>o.value===prev)?prev:"";srFillPlaces();try{const pf=JSON.parse(localStorage.getItem("routebak-srpref")||"{}");if(pf["sr-src"])$("sr-src").value=pf["sr-src"]}catch{}$("surprise").showModal();srUpdateMap()};
 $("a-tree").onclick=()=>{$("a-surprise").onclick();$("sr-shape").value="tree";if(+$("sr-km").value>60){$("sr-km").value=30;$("sr-kmv").textContent="30"}srUpdateMap()};
 $("sr-km").addEventListener("input",()=>{if($("sr-shape").value==="tree"&&+$("sr-km").value>60){$("sr-km").value=60;$("sr-kmv").textContent="60"}});
@@ -2106,12 +2121,94 @@ async function receiveShare(){
   }catch{toast("Het gedeelde bestand kon ik niet openen")}
 }
 
+/* ---------- 🗺️ Mijn padenkaart: al je gereden paden als achtergrond (niet in je lijst) ---------- */
+let paden=[],pdp=null,pdBusy=false,pdTimer=null,pdMap=null,pdLayer=null;
+function pdb(){return pdp||(pdp=new Promise((res,rej)=>{const r=indexedDB.open("routebak-paden",1);r.onupgradeneeded=()=>r.result.createObjectStore("acts",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function ptx(mode,fn){const d=await pdb();return new Promise((res,rej)=>{const t=d.transaction("acts",mode);const req=fn(t.objectStore("acts"));t.oncomplete=()=>res(req&&req.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const pdPut=a=>ptx("readwrite",s=>s.put(a));
+function pdPref(){try{return Object.assign({kinds:["mtb","gravel"],on:false},JSON.parse(localStorage.getItem("routebak-paden")||"{}"))}catch{return{kinds:["mtb","gravel"],on:false}}}
+function pdSetPref(p){try{localStorage.setItem("routebak-paden",JSON.stringify(p))}catch{}}
+function pdUse(){const k=pdPref().kinds;return paden.filter(p=>k.includes(p.kind))}
+const bbCache=new WeakMap();
+function bbOf(r){let b=bbCache.get(r);if(!b){b=[90,180,-90,-180];for(const p of r.pts){if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[0]>b[2])b[2]=p[0];if(p[1]>b[3])b[3]=p[1]}bbCache.set(r,b)}return b}
+function nearBox(c,rad){const dla=rad/110540,dlo=rad/(111320*Math.cos(c[0]*RAD));return r=>{const b=bbOf(r);return b[2]>=c[0]-dla&&b[0]<=c[0]+dla&&b[3]>=c[1]-dlo&&b[1]<=c[1]+dlo}}
+const PD_KINDS=[["mtb","MTB"],["gravel","Gravel"],["race","Racefiets en gewone ritten"],["run","Hardlopen"],["walk","Wandelen"]];
+function pdStat(msg){
+  const use=pdUse(),fine=use.filter(p=>p.fine).length,km0=use.reduce((s,p)=>s+(p.km||0),0);
+  $("pd-stat").innerHTML=(msg?msg+"<br>":"")+(use.length?`<b>${use.length}</b> ${use.length===1?"rit":"ritten"} (${nf0.format(km0)} km) op je padenkaart`+(use.some(p=>p.src==="strava")&&fine<use.length?` · ${fine} al nauwkeurig, de rest volgt vanzelf`:""):"Nog leeg.");
+  $("m-paden-sub").textContent=use.length?`${use.length} ritten · gebruikt voor kerstboom, verrassing en 🧲 tekenen`:"Haal al je ritten uit Strava als achtergrond voor kerstboom, verrassing en tekenen";
+}
+function pdDraw(){
+  if(!pdMap){pdMap=L.map("pd-map",{zoomControl:true,attributionControl:false,preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(pdMap);pdLayer=L.layerGroup().addTo(pdMap)}
+  pdLayer.clearLayers();const R=css("--route"),b=L.latLngBounds([]);const rd=L.canvas();
+  for(const p of pdUse()){const pl=L.polyline(p.pts,{renderer:rd,color:R,weight:2,opacity:p.fine?.75:.35,interactive:false}).addTo(pdLayer);b.extend(pl.getBounds())}
+  routes.forEach(r=>{if(r.pts&&r.pts.length>1)b.extend(L.polyline(r.pts.map(ll)).getBounds())});
+  setTimeout(()=>{pdMap.invalidateSize();if(b.isValid())pdMap.fitBounds(b,{padding:[8,8]});else pdMap.setView([52.1,5.1],8)},60);
+}
+function pdOpen(){
+  $("menu").close();$("surprise").close();const pf=pdPref();const box=$("pd-kinds");box.textContent="";
+  PD_KINDS.forEach(([k,lab])=>{const l=document.createElement("label");l.className="snaprow";const c=document.createElement("input");c.type="checkbox";c.checked=pf.kinds.includes(k);
+    c.onchange=()=>{const p=pdPref();p.kinds=PD_KINDS.map(x=>x[0]).filter(x=>box.querySelector(`input[value="${x}"]`).checked);if(c.checked)p.after=0;pdSetPref(p);pdStat();pdDraw()};c.value=k;l.append(c,document.createTextNode(" "+lab));box.append(l)});
+  $("pd-sync").textContent=sLinked()?(paden.some(p=>p.src==="strava")?"🔄 Bijwerken uit Strava":"Ophalen uit Strava"):"Koppel Strava en haal je ritten op";
+  pdStat();$("paden").showModal();pdDraw();
+}
+async function pdSync(quiet){
+  if(pdBusy)return;if(!sLinked()){if(!quiet){$("paden").close();sOpen()}return}
+  pdBusy=true;const p=pdPref();p.on=true;pdSetPref(p);const have=new Set(paden.map(x=>x.id));let page=1,added=0,maxT=p.after||0;
+  try{
+    for(;;){if(!quiet)pdStat(`Ritten opzoeken in Strava… (${added} nieuw)`);
+      const items=await sFetch(`/athlete/activities?per_page=200&page=${page}`+(p.after?`&after=${p.after}`:""));if(!items.length)break;
+      for(const it of items){const t=Date.parse(it.start_date)/1000;if(t>maxT)maxT=t;const kind=SPORT[it.sport_type||it.type];const poly=it.map&&it.map.summary_polyline;const id="s:"+(it.id_str||it.id);
+        if(!kind||!p.kinds.includes(kind)||!poly||have.has(id))continue;const pts=dec2(poly);if(pts.length<2)continue;
+        const a={id,src:"strava",kind,name:it.name||"",date:Date.parse(it.start_date),km:(it.distance||0)/1000,pts,fine:false};await pdPut(a);paden.push(a);have.add(id);added++}
+      if(items.length<200)break;page++}
+    p.after=Math.floor(maxT);p.last=Date.now();pdSetPref(p);
+    if(!quiet){pdStat(added?`${added} ${added===1?"rit":"ritten"} toegevoegd. Ik maak ze nu nauwkeurig…`:"Alles is bij.");pdDraw()}
+  }catch(e){if(!quiet)pdStat(`<span style="color:#C0392B">${corsHelp(e)}</span>`)}
+  pdBusy=false;pdRefine(quiet);
+}
+// Strava geeft eerst een grove lijn; daarna halen we per rit de precieze lijn op, rustig binnen de Strava-limiet (±85 per kwartier)
+async function pdRefine(quiet){
+  if(pdBusy||!sLinked())return;clearTimeout(pdTimer);
+  const k=pdPref().kinds,todo=paden.filter(p=>p.src==="strava"&&!p.fine&&k.includes(p.kind)).sort((a,b)=>((a.kind==="mtb"||a.kind==="gravel")?0:1)-((b.kind==="mtb"||b.kind==="gravel")?0:1)||b.date-a.date);
+  if(!todo.length){if($("paden").open)pdStat("Klaar: alles is nauwkeurig.");return}
+  pdBusy=true;let rate;try{rate=JSON.parse(localStorage.getItem("routebak-pdrate")||"null")}catch{}if(!rate||Date.now()-rate.w>15*60e3)rate={w:Date.now(),n:0};
+  let done=0;
+  try{for(const a of todo){
+      if(rate.n>=85)break;rate.n++;try{localStorage.setItem("routebak-pdrate",JSON.stringify(rate))}catch{}
+      let s;try{s=await sFetch(`/activities/${a.id.slice(2)}/streams?keys=latlng&key_by_type=true`)}catch(e){if(/te veel/i.test(e.message)){rate.n=85;break}if(e instanceof TypeError)break;a.fine=true;await pdPut(a);continue}
+      const ll=s&&s.latlng&&s.latlng.data;if(ll&&ll.length>1){a.pts=simplify(ll.map(q=>[q[0],q[1],null,null]),4).map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]);bbCache.delete(a)}
+      a.fine=true;await pdPut(a);done++;
+      if($("paden").open&&done%5===0){pdStat(`Nauwkeurig maken… nog ${todo.length-done} te gaan`);}}
+  }finally{pdBusy=false;try{localStorage.setItem("routebak-pdrate",JSON.stringify(rate))}catch{}}
+  const left=paden.filter(p=>p.src==="strava"&&!p.fine&&k.includes(p.kind)).length;
+  if($("paden").open){pdStat(left?`Nog ${left} ritten nauwkeurig te maken. Dat gaat vanzelf verder als de app open is (Strava staat ±85 per kwartier toe).`:"Klaar: alles is nauwkeurig.");pdDraw()}
+  if(left)pdTimer=setTimeout(()=>pdRefine(true),Math.max(60e3,rate.w+15*60e3-Date.now()+5e3));
+}
+async function pdFiles(fs){
+  let n=0;for(const f of fs){try{const p=await parseFile(f);const list=p.tracks||[{name:p.name,pts:p.pts,kind:p.kind}];
+    for(const t of list){const pts=simplify(t.pts.map(q=>[q[0],q[1],null,null]),4).map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]);if(pts.length<2)continue;
+      let km0=0;for(let i=1;i<pts.length;i++)km0+=hav(pts[i-1],pts[i])/1000;
+      const a={id:"f:"+uid(),src:"file",kind:t.kind||p.kind||"mtb",name:t.name||p.name||f.name,date:Date.now(),km:km0,pts,fine:true};await pdPut(a);paden.push(a);n++}}catch(e){toast(`${f.name}: ${e.message||"niet gelukt"}`,4000)}}
+  const p=pdPref();p.on=true;pdSetPref(p);pdStat(`${n} ${n===1?"bestand":"bestanden"} toegevoegd aan je padenkaart.`);pdDraw();
+}
+$("m-paden").onclick=pdOpen;$("sr-paden").onclick=pdOpen;
+$("pd-sync").onclick=()=>pdSync(false);
+$("pd-files").onclick=()=>$("pd-file").click();
+$("pd-file").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)pdFiles(fs)};
+$("pd-clear").onclick=async()=>{if(!paden.length)return;if(!await ask("Padenkaart wissen?","Je routes in de lijst blijven gewoon staan. Alleen de achtergrondpaden gaan weg.","Wissen"))return;
+  await ptx("readwrite",s=>s.clear());paden=[];pdSetPref({kinds:pdPref().kinds,on:false});pdStat("Gewist.");pdDraw()};
+async function pdInit(){
+  try{paden=await ptx("readonly",s=>s.getAll())}catch{paden=[]}pdStat();
+  const p=pdPref();if(p.on&&sLinked()){if(!p.last||Date.now()-p.last>20*3600e3)setTimeout(()=>pdSync(true),4000);else setTimeout(()=>pdRefine(true),4000)}
+}
+
 // Sluitknop bovenaan elk venster (behalve vragen met Ja/Nee)
 document.querySelectorAll("dialog").forEach(d=>{if(d.id==="confirm")return;const b=document.createElement("button");b.type="button";b.className="dlg-x";b.setAttribute("aria-label","Sluiten");
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';b.onclick=()=>d.close();d.prepend(b)});
 (async()=>{
   try{routes=await dbAll()}catch{toast("Opslag werkt niet in deze browser (privémodus?)",5000)}
-  updateSapiLabels();router();await sReturn();await receiveShare();
+  updateSapiLabels();router();await sReturn();await receiveShare();pdInit();
   if("launchQueue"in window)launchQueue.setConsumer(async lp=>{if(!lp.files||!lp.files.length)return;try{const fs=await Promise.all(lp.files.map(h=>h.getFile()));importFiles(fs)}catch{toast("Dat bestand kon ik niet openen")}});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
