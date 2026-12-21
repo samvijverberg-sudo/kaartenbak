@@ -531,10 +531,12 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <label style="display:block;font-weight:600;margin-bottom:4px">Vorm</label>
   <select id="sr-shape" style="margin-bottom:12px"><option value="">Vrij rondje</option><option value="tree">🎄 Kerstboom</option></select>
   <div id="sr-treeopts" hidden><label style="display:block;font-weight:600;margin-bottom:4px">Paden</label>
-  <select id="sr-src" style="margin-bottom:8px"><option value="osm-mtb">MTB: zo veel mogelijk onverhard</option><option value="osm-all">Ook fietspaden en straatjes (strakkere boom)</option><option value="own">Alleen mijn eigen MTB-routes</option></select>
+  <select id="sr-src" style="margin-bottom:8px"><option value="osm-mtb">MTB: zo veel mogelijk onverhard</option><option value="osm-all">Ook fietspaden en straatjes (strakkere boom)</option><option value="own">Alleen mijn MTB-routes en 🗺️ padenkaart</option><option value="list">Alleen MTB-routes uit mijn lijst</option></select>
   <div class="status" style="margin-bottom:12px">De boom start en eindigt bij je start. Je eigen MTB-routes krijgen voorrang, de rest komt van OpenStreetMap; daarvoor gaat het gebied rond je start naar overpass-api.de. Rijd je hem straks, dan staat er een kerstboom in Strava.<button class="btn ghost small" type="button" id="sr-paden" style="margin-top:8px">🗺️ Meer paden: Mijn padenkaart</button></div></div>
   <label style="display:block;font-weight:600;margin-bottom:4px">Afstand: <span id="sr-kmv">35</span> km</label>
   <input type="range" id="sr-km" min="10" max="120" step="5" value="35" style="padding:0;border:0;background:none;accent-color:var(--route);margin-bottom:12px">
+  <div id="sr-poolwrap"><label style="display:block;font-weight:600;margin-bottom:4px">Paden</label>
+  <select id="sr-pool" style="margin-bottom:12px"><option value="all">Mijn routes én 🗺️ padenkaart</option><option value="list">Alleen routes uit mijn lijst</option></select></div>
   <div id="sr-kindwrap"><label style="display:block;font-weight:600;margin-bottom:4px">Soort</label>
   <select id="sr-kind" style="margin-bottom:12px"></select></div>
   <label style="display:block;font-weight:600;margin-bottom:4px">Start</label>
@@ -1425,11 +1427,11 @@ $("s-kindtile").onclick=openKindPicker;$("s-kindtile").onkeydown=e=>{if(e.key===
 
 /* ---------- Verrassingsroute: netwerk van eigen routes ---------- */
 const SR_CELL=25; // meters
-function buildNet(only,keep){
+function buildNet(only,keep,noPd){
   const nodes=new Map(),adj=new Map();let lat0=null;
   const key=(la,lo)=>{const ky=Math.round(la*110540/SR_CELL),kx=Math.round(lo*111320*Math.cos(lat0*RAD)/SR_CELL);return ky+","+kx};
   const W={mtb:.55,gravel:.7,race:1.25,run:1.1,walk:1.1};
-  for(const r of routes.concat(pdUse())){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(keep&&!keep(r))continue;if(lat0==null)lat0=r.pts[0][0];
+  for(const r of noPd?routes:routes.concat(pdUse())){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(keep&&!keep(r))continue;if(lat0==null)lat0=r.pts[0][0];
     const w=W[r.kind]||1;let prev=null;
     // dichte punten opvullen zodat lange rechte stukken ook knooppunten krijgen
     const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/SR_CELL);if(d>5000)dense.push(null);else for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
@@ -1524,7 +1526,7 @@ function srFillPlaces(){
 }
 function srPlacePt(v){if(!v||!v.startsWith("place:"))return null;const p=places()[+v.slice(6)];return p?[p.lat,p.lng]:null}
 function srUpdateMap(){
-  const tree=$("sr-shape").value==="tree";$("sr-treeopts").hidden=!tree;$("sr-kindwrap").hidden=tree;$("sr-endwrap").hidden=tree;if(tree)$("sr-end").value="same";
+  const tree=$("sr-shape").value==="tree";$("sr-treeopts").hidden=!tree;$("sr-kindwrap").hidden=tree;$("sr-poolwrap").hidden=tree;$("sr-endwrap").hidden=tree;if(tree)$("sr-end").value="same";
   $("sr-go").textContent=tree?"🎄 Maak de kerstboom":"Verras me";$("sr-title").textContent=tree?"🎄 Kerstboomroute":"🎲 Verrassingsroute";
   $("sr-intro").textContent=tree?"De Routebak legt een kerstboom over de kaart en zoekt echte paden die de vorm zo goed mogelijk volgen.":"De Routebak knoopt stukken van al je routes aan elkaar tot een rondje. MTB- en gravelstukken krijgen voorrang.";
   $("sr-abnote").hidden=$("sr-end").value==="same";
@@ -1691,10 +1693,10 @@ async function treeGo(){
   const src=$("sr-src").value;const H=target/(TREE_PER*1.18);const rad=H*1.25*1.06+800;let net,own=false;
   $("sr-go").disabled=true;
   try{
-    if(src!=="own"){st.textContent="Paden ophalen bij OpenStreetMap… (kan even duren)";
+    if(src!=="own"&&src!=="list"){st.textContent="Paden ophalen bij OpenStreetMap… (kan even duren)";
       try{net=osmNet(await fetchOsm(from,rad),src==="osm-all"?"all":"mtb")}catch(e){own=true;st.textContent="OpenStreetMap is nu niet bereikbaar. Ik gebruik je eigen routes…"}}
-    const inBox=nearBox(from,rad),allOwn=routes.concat(pdUse()).filter(inBox),mtbR=allOwn.filter(r=>r.kind==="mtb"||r.kind==="gravel"),ownList=src==="osm-all"?allOwn:(mtbR.length?mtbR:allOwn);
-    if(!net){own=true;net=buildNet(mtbR.length&&src!=="osm-all"?"mtb":"",inBox);if(src!=="osm-all"&&!net.nodes.size)net=buildNet("",inBox)}
+    const listOnly=src==="list",inBox=nearBox(from,rad),allOwn=(listOnly?routes:routes.concat(pdUse())).filter(inBox),mtbR=allOwn.filter(r=>r.kind==="mtb"||r.kind==="gravel"),ownList=src==="osm-all"?allOwn:(mtbR.length?mtbR:allOwn);
+    if(!net){own=true;net=buildNet(mtbR.length&&src!=="osm-all"?"mtb":"",inBox,listOnly);if(src!=="osm-all"&&!net.nodes.size)net=buildNet("",inBox,listOnly)}
     projNet(net,from);
     if(!own){net.rad=rad;addOwn(net,ownList,src==="osm-all"?.7:.5)}
     const[sn,sd]=nearXY(net,0,0,3000);if(!sn)return fail(own?"Er ligt geen route van je binnen 3 km van je start. Probeer het met paden van OpenStreetMap.":"Rond je start vind ik geen paden.");
@@ -1712,7 +1714,7 @@ async function treeGo(){
     for(let i=0;i<pick.length;i++){st.textContent=`Boom passen op de kaart… ${i+1}/${pick.length}`;await new Promise(r=>setTimeout(r,0));
       const c=pick[i],res=routeTree(net,c.sh,T);if(!res)continue;
       res.score=res.dev/T+Math.abs(res.len-target)/target*1.5+(own?0:.25*res.mw)+Math.abs(c.rot)/20*.6;res.sig=c.sig;if(!best||res.score<best.score)best=res}
-    if(best&&own&&best.dev>T*.75)return fail(src==="own"?"Met je eigen routes wordt het hier geen herkenbare boom. Kies bij Paden ‘MTB’, dan gebruik ik de paden van OpenStreetMap.":"OpenStreetMap is nu niet bereikbaar, en met je eigen routes wordt het geen herkenbare boom. Probeer het zo nog eens.");
+    if(best&&own&&best.dev>T*.75)return fail(src==="own"||src==="list"?"Met je eigen routes wordt het hier geen herkenbare boom. Kies bij Paden ‘MTB’, dan gebruik ik de paden van OpenStreetMap.":"OpenStreetMap is nu niet bereikbaar, en met je eigen routes wordt het geen herkenbare boom. Probeer het zo nog eens.");
     if(!best)return fail(own?"Met je eigen routes lukt hier geen kerstboom. Probeer de paden van OpenStreetMap.":"Ik kon hier geen kerstboom maken. Probeer een andere afstand.");
     treeSeen.add(best.sig);
     const pts=best.full.map(k=>{const n=net.nodes.get(k);return[n.la,n.lo,null,null]});
@@ -1720,7 +1722,7 @@ async function treeGo(){
     const kind=src==="osm-all"?"":"mtb";lastSurprise={target:$("sr-km").value,start:$("sr-start").value,tree:true};
     const startName=$("sr-start").selectedOptions[0].text.replace(/^📍 /,"");
     const r={id:"verrassing",name:`🎄 Kerstboom ${nf0.format(best.len/1000)} km`,kind,
-      note:[`Kerstboomroute vanaf ${startName}.`,own?(src==="own"?"Gemaakt van je eigen routes.":"OpenStreetMap was niet bereikbaar, dus gemaakt van je eigen routes."):(best.ownLen>500?`${(Math.round(best.ownLen/100)/10).toLocaleString("nl-NL")} km gaat over je eigen ${src==="osm-all"?"":"MTB-"}routes, de rest over paden uit OpenStreetMap: kijk zelf of je daar overal mag fietsen.`:"Paden uit OpenStreetMap: kijk zelf of je overal mag fietsen."),best.dev>T*.6?"De vorm is hier wat hoekig: er liggen niet overal paden. Probeer ‘Andere boom’ of een andere afstand.":""].filter(Boolean).join(" "),
+      note:[`Kerstboomroute vanaf ${startName}.`,own?(src==="list"?"Gemaakt van de routes in je lijst.":src==="own"?"Gemaakt van je eigen routes en je padenkaart.":"OpenStreetMap was niet bereikbaar, dus gemaakt van je eigen routes."):(best.ownLen>500?`${(Math.round(best.ownLen/100)/10).toLocaleString("nl-NL")} km gaat over je eigen ${src==="osm-all"?"":"MTB-"}routes, de rest over paden uit OpenStreetMap: kijk zelf of je daar overal mag fietsen.`:"Paden uit OpenStreetMap: kijk zelf of je overal mag fietsen."),best.dev>T*.6?"De vorm is hier wat hoekig: er liggen niet overal paden. Probeer ‘Andere boom’ of een andere afstand.":""].filter(Boolean).join(" "),
       format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:"tree"};
     st.textContent="";$("surprise").close();cameFromList=false;showDetail(r,true);
   }finally{$("sr-go").disabled=false}
@@ -1728,8 +1730,8 @@ async function treeGo(){
 async function surpriseGo(){
   if($("sr-shape").value==="tree")return treeGo();
   const st=$("sr-status");st.classList.remove("err");
-  const all=routes.concat(pdUse());
-  if(all.length<2){st.classList.add("err");st.textContent="Je hebt minstens een paar routes nodig. Hoe meer routes, hoe leuker de verrassing. Tip: ••• → 🗺️ Mijn padenkaart haalt al je ritten uit Strava.";return}
+  const noPd=$("sr-pool").value==="list";try{localStorage.setItem("routebak-srpool",$("sr-pool").value)}catch{}const all=noPd?routes.slice():routes.concat(pdUse());
+  if(all.length<2){st.classList.add("err");st.textContent=noPd?"Je hebt minstens een paar routes in je lijst nodig. Kies bij Paden ‘Mijn routes én padenkaart’ om ook je padenkaart te gebruiken.":"Je hebt minstens een paar routes nodig. Hoe meer routes, hoe leuker de verrassing. Tip: ••• → 🗺️ Mijn padenkaart haalt al je ritten uit Strava.";return}
   const only=$("sr-kind").value;const pool=only?all.filter(r=>r.kind===only):all;
   if(pool.length<2){st.classList.add("err");st.textContent=`Je hebt maar ${pool.length} ${kindLabel(only)}-route. Kies ‘Alles’ of voeg er meer toe.`;return}
   const target=+$("sr-km").value*1000;st.textContent="Zoeken…";await new Promise(r=>setTimeout(r,30));
@@ -1742,7 +1744,7 @@ async function surpriseGo(){
   const endPlace=srPlacePt($("sr-end").value);if(endPlace)srPick.end=endPlace;
   try{localStorage.setItem("routebak-srpref",JSON.stringify({"sr-start":$("sr-start").value,"sr-end":$("sr-end").value}))}catch{}
   const endMap=$("sr-end").value==="map"||!!endPlace;if(endMap&&!srPick.end){st.classList.add("err");st.textContent="Tik je eindpunt op de kaart.";return}
-  const net=buildNet(only,nearBox(from,target*.6+3000));const nearNode=pt=>{let k=null,d=Infinity;for(const n of net.nodes.values()){const x=hav(pt,[n.la,n.lo]);if(x<d&&net.adj.get(n.k).size){d=x;k=n.k}}return[k,d]};
+  const net=buildNet(only,nearBox(from,target*.6+3000),noPd);const nearNode=pt=>{let k=null,d=Infinity;for(const n of net.nodes.values()){const x=hav(pt,[n.la,n.lo]);if(x<d&&net.adj.get(n.k).size){d=x;k=n.k}}return[k,d]};
   let[sk,sd]=nearNode(from);let ek=sk,ed=0;if(endMap){[ek,ed]=nearNode(srPick.end);if(!ek||ed>3000){st.classList.add("err");st.textContent="Er ligt geen route binnen 3 km van je eindpunt.";return}}
   if(!sk||sd>3000){st.classList.add("err");st.textContent=only?`Er ligt geen ${kindLabel(only)}-route binnen 3 km van je startpunt. Kies ‘Alles’, of start bij je nieuwste route.`:"Er ligt geen route van je binnen 3 km van je startpunt.";return}
   let res=endMap&&ek!==sk?makeArc(net,sk,ek,target):makeRound(net,sk,target);
@@ -1758,7 +1760,7 @@ async function surpriseGo(){
 }
 $("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";$("sr-shape").value="";
   const sel=$("sr-kind"),prev=sel.value;sel.textContent="";sel.append(new Option("Alles door elkaar",""));
-  const cnt={};routes.concat(pdUse()).forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>k!=="other"||cnt[k]).forEach(k=>{const o=new Option(cnt[k]?kindLabel(k):`${kindLabel(k)} – nog geen routes`,k);if(!cnt[k]||cnt[k]<2)o.disabled=true;if(cnt[k]===1)o.text=`${kindLabel(k)} – te weinig routes`;sel.append(o)});
+  try{$("sr-pool").value=localStorage.getItem("routebak-srpool")||"all"}catch{}const cnt={};($("sr-pool").value==="list"?routes:routes.concat(pdUse())).forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>k!=="other"||cnt[k]).forEach(k=>{const o=new Option(cnt[k]?kindLabel(k):`${kindLabel(k)} – nog geen routes`,k);if(!cnt[k]||cnt[k]<2)o.disabled=true;if(cnt[k]===1)o.text=`${kindLabel(k)} – te weinig routes`;sel.append(o)});
   sel.value=[...sel.options].some(o=>o.value===prev)?prev:"";srFillPlaces();try{const pf=JSON.parse(localStorage.getItem("routebak-srpref")||"{}");if(pf["sr-src"])$("sr-src").value=pf["sr-src"]}catch{}$("surprise").showModal();srUpdateMap()};
 $("a-tree").onclick=()=>{$("a-surprise").onclick();$("sr-shape").value="tree";if(+$("sr-km").value>60){$("sr-km").value=30;$("sr-kmv").textContent="30"}srUpdateMap()};
 $("sr-km").addEventListener("input",()=>{if($("sr-shape").value==="tree"&&+$("sr-km").value>60){$("sr-km").value=60;$("sr-kmv").textContent="60"}});
