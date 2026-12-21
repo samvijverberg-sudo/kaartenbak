@@ -112,6 +112,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 #v-detail.editing #edit{margin-top:4px}
 #drawbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--card);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
 #draw-msg{font-size:.92rem}
+.snaprow{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.25}.snaprow input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--route)}.snaprow small{color:var(--muted)}
 #v-detail.drawing #map{height:62vh;touch-action:none;cursor:crosshair}
 #v-detail.drawing #edit{opacity:.35;pointer-events:none}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -465,7 +466,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     Deel je Client Secret en koppelcode met niemand.</div></details>
     <details><summary>Ik kom bij Strava steeds in het verkeerde account</summary><div>De app op je beginscherm heeft een eigen Strava-inlog, los van Safari. Verbind daarom in <b>Safari</b> (controleer op strava.com dat je je eigen ritten ziet), tik op <b>Koppelcode kopiëren</b> en plak hem in de app op je beginscherm via <b>Verkeerd account? Koppelcode plakken</b>.</div></details>
     <details><summary>Hoe wis of deel ik snel een route?</summary><div>Veeg in de lijst een route naar <b>links</b>. Dan verschijnen <b>Delen</b> en <b>Wissen</b>. Tik ergens anders om het weer dicht te doen. Je kunt een route ook openen en onderaan op <b>Wissen</b> tikken.</div></details>
-    <details><summary>Hoe teken ik een stuk anders (of een extra lusje)?</summary><div>Open de route → <b>Bewerken</b> → <b>✏️ Stuk anders tekenen</b>. De kaart wordt groot. Teken met <b>één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Het stuk ertussen (grijs gestippeld) wordt vervangen door jouw rode lijn. Begin en eindig je op dezelfde plek, dan wordt het een extra lusje. Losse tikken zetten punten; met <b>twee vingers</b> verschuif en zoom je de kaart. Tik op <b>Klaar</b> en daarna op <b>Opslaan</b>. De lijn volgt nooit vanzelf een pad.<br><b>Iets weghalen?</b> Kies bovenin de balk <b>🧽 Gum</b>, tik op de route waar het stuk begint en waar het eindigt, en tik op <b>Klaar</b>.</div></details>
+    <details><summary>Hoe teken ik een stuk anders (of een extra lusje)?</summary><div>Open de route → <b>Bewerken</b> → <b>✏️ Stuk anders tekenen</b>. De kaart wordt groot. Teken met <b>één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Het stuk ertussen (grijs gestippeld) wordt vervangen door jouw rode lijn. Begin en eindig je op dezelfde plek, dan wordt het een extra lusje. Losse tikken zetten punten; met <b>twee vingers</b> verschuif en zoom je de kaart. Tik op <b>Klaar</b> en daarna op <b>Opslaan</b>. De lijn volgt nooit vanzelf een pad.<br><b>Iets weghalen?</b> Kies bovenin de balk <b>🧽 Gum</b>, tik op de route waar het stuk begint en waar het eindigt, en tik op <b>Klaar</b>. Zet <b>🧲 Op mijn routes leggen</b> aan als je ongeveer tekent: waar je al eens gereden hebt, legt de app je lijn precies op die route. Waar geen eerdere route ligt (bijv. door een weiland), blijft je eigen lijn staan.</div></details>
     <details><summary>Te veel weggehaald, of ander begin- of eindpunt?</summary><div>Open de route → <b>Bewerken</b> → <b>📍 Beginpunt kiezen</b> (of Eindpunt) en tik op de kaart: <b>op de route</b> = daar afknippen; <b>op het grijze stippelstuk</b> (het origineel) = dat weggehaalde stuk terugzetten tot daar; <b>ergens anders</b> = nieuw beginpunt met een rechte lijn erheen. Tik op <b>Klaar</b> en <b>Opslaan</b>. Alles kwijt? <b>Origineel terugzetten</b> haalt de route terug zoals je hem binnenhaalde.</div></details>
     <details><summary>Hoe werkt de verrassingsroute?</summary><div>Kies <b>+ → 🎲 Verrassingsroute</b>, stel het aantal km in, kies eventueel soort, start en eind (bijv. <b>Kies op de kaart</b>, of een vaste plek zoals <b>Het Hof 🍻</b> via <b>＋ Vaste plek toevoegen</b>) en tik op <b>Verras me</b>. De Routebak legt al je routes over elkaar, zoekt de plekken waar ze elkaar raken en knoopt stukken aan elkaar tot een rondje vanaf je locatie. Stukken uit MTB- en gravelroutes krijgen voorrang; kies bij <b>Soort</b> bijvoorbeeld <b>MTB</b> om alleen je MTB-routes te gebruiken. Hoe meer routes je hebt, hoe leuker de verrassing. Het rondje gaat alleen over paden die in je eigen routes zitten; of iets écht onverhard of toegankelijk is, weet de app niet. Bevalt hij? <b>Opslaan</b>. Anders: <b>Andere verrassing</b>.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
@@ -595,6 +596,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
 <div id="drawbar" hidden>
   <div class="seg" id="draw-mode" style="margin:0"><button type="button" data-m="draw" aria-selected="true">✏️ Tekenen</button><button type="button" data-m="erase" aria-selected="false">🧽 Gum</button></div>
   <div id="draw-msg"></div>
+  <label class="snaprow" id="draw-snaprow"><input type="checkbox" id="draw-snap"> <span><b>🧲 Op mijn routes leggen</b><br><small>Teken ongeveer; waar je al eens gereden hebt, volgt de lijn die route</small></span></label>
   <div class="btns" id="draw-places" hidden></div>
   <div class="btns"><button class="btn ghost small" type="button" id="draw-undo">Laatste lijn weg</button><button class="btn ghost small" type="button" id="draw-cancel">Stoppen</button><button class="btn small" type="button" id="draw-done">Klaar</button></div>
 </div>
@@ -1122,8 +1124,45 @@ function drawPlan(){
   // begin en eind dicht bij elkaar: extra lusje invoegen op die plek
   if(pts.length>2&&hav(pts[0],pts[pts.length-1])<40)ib=ia;
   if(ib<ia){[ia,ib]=[ib,ia];line.reverse()}
-  return{ia,ib,line,far:Math.max(s0.m,s1.m)}
+  let snapped=null;
+  if(snapPref()){const key=ia+"|"+ib+"|"+map.getZoom()+"|"+JSON.stringify(draw.strokes);
+    if(!draw.snap||draw.snap.key!==key){let res=null;try{res=snapLine([[P[ia][0],P[ia][1]],...line.map(q=>[q[0],q[1]]),[P[ib][0],P[ib][1]]])}catch(e){res=null}draw.snap={key,res}}
+    const r=draw.snap.res;if(r&&r.line&&r.line.length>2){snapped=r;line=r.line.slice(1,-1)}}
+  return{ia,ib,line,far:Math.max(s0.m,s1.m),raw:snapped?pts:null,snapped}
 }
+// 🧲 Getekende lijn op je eerdere routes leggen. Waar geen route in de buurt ligt, blijft je eigen lijn staan.
+function snapLine(seq){
+  if(seq.length<2)return null;
+  const lat=seq[0][0],mpp=40075016*Math.cos(lat*RAD)/(256*2**map.getZoom()),T=Math.max(25,Math.min(150,mpp*18));
+  let mnLa=Infinity,mxLa=-Infinity,mnLo=Infinity,mxLo=-Infinity;for(const p of seq){mnLa=Math.min(mnLa,p[0]);mxLa=Math.max(mxLa,p[0]);mnLo=Math.min(mnLo,p[1]);mxLo=Math.max(mxLo,p[1])}
+  const pad=(T*3)/110540,padL=pad/Math.cos(lat*RAD);
+  const net=buildNet("",r=>r.id!==current.id&&r.pts.some(p=>p[0]>mnLa-pad&&p[0]<mxLa+pad&&p[1]>mnLo-padL&&p[1]<mxLo+padL));
+  if(!net.nodes.size)return{line:null,frac:0};
+  projNet(net,seq[0]);net.rad=Infinity;
+  // je tekening zelf als (dure) weg erbij, vastgeknoopt aan routes die binnen T liggen
+  addOwn(net,[{pts:seq}],3,T*.7,"drawn");
+  const xy=seq.map(p=>[(p[1]-net.S[1])*net.kx,(p[0]-net.S[0])*net.ky]);
+  // tussenpunten om de ~250 m, zodat bochten en heen-en-terug-stukken goed gaan
+  const cum=[0];for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));
+  const wp=[0];for(let i=1;i<xy.length-1;i++)if(cum[i]-cum[wp[wp.length-1]]>=250)wp.push(i);wp.push(xy.length-1);
+  let full=[];
+  for(let j=1;j<wp.length;j++){const g=xy.slice(wp[j-1],wp[j]+1);
+    const a=nearXY(net,g[0][0],g[0][1],T)[0],b=nearXY(net,g[g.length-1][0],g[g.length-1][1],T)[0];if(!a||!b)return{line:null,frac:0};if(a.k===b.k){if(!full.length)full=[a.k];continue}
+    const path=guided(net,a,b,g,T);if(!path)return{line:null,frac:0};full=full.length?full.concat(path.slice(1)):path}
+  let tot=0,dr=0;for(let i=1;i<full.length;i++){const e=net.adj.get(full[i-1]).get(full[i]);if(e){tot+=e.d;if(e.drawn)dr+=e.d}}
+  const line=full.map(k=>{const n=net.nodes.get(k);return[n.la,n.lo]});
+  return{line,frac:tot?1-dr/tot:0};
+}
+function guided(net,src,dst,G,T){
+  const g=new Map([[src.k,0]]),prev=new Map(),done=new Set(),h=[[0,src.k]];
+  const push=x=>{h.push(x);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}};
+  const pop=()=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<h.length&&h[a][0]<h[m][0])m=a;if(b<h.length&&h[b][0]<h[m][0])m=b;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
+  let n=0;while(h.length){const[,u]=pop();if(done.has(u))continue;done.add(u);if(u===dst.k)break;if(++n>60000)return null;const U=net.nodes.get(u),gu=g.get(u);
+    for(const[v,e]of net.adj.get(u)){if(done.has(v))continue;const V=net.nodes.get(v);const dv=polyDist((U.x+V.x)/2,(U.y+V.y)/2,G)/T;
+      const nd=gu+e.d*(e.drawn?3:Math.min(e.w,1))*(1+dv*dv*3);if(nd<(g.get(v)??Infinity)){g.set(v,nd);prev.set(v,u);push([nd,v])}}}
+  if(!done.has(dst.k))return null;const path=[dst.k];let u=dst.k;while(u!==src.k){u=prev.get(u);path.push(u)}return path.reverse();
+}
+function snapPref(){try{return localStorage.getItem("routebak-snap")==="1"}catch{return false}}
 function erasePlan(){const e=draw.erase;if(e.length<2)return null;let[ia,ib]=e;if(ib<ia)[ia,ib]=[ib,ia];return ib-ia<1?null:{ia,ib}}
 // Begin- of eindpunt kiezen door op de kaart te tikken
 function pickPlan(){
@@ -1145,7 +1184,7 @@ function pickPlan(){
     if(len<hav(ref,q)*4+500){const conn=[q].concat(via);return{kind:"net",pts:atStart?conn.concat(P):P.concat(conn.reverse()),gap:len,straight:da+db}}}}
   return{kind:"line",pts:atStart?[q].concat(P):P.concat([q]),gap:hav(ref,q)};
 }
-function pickPreview(){
+function pickPreview(){$("draw-snaprow").hidden=true;
   const P=editing.pts,O=current.orig||editing.undo[0],R=css("--route");layers.clearLayers();hoverMk=null;
   if(O&&O.length>1)L.polyline(O.map(ll),{color:css("--rest"),weight:4,opacity:.55,dashArray:"6 6"}).addTo(layers);
   const pl=pickPlan();const show=pl?pl.pts:P;
@@ -1162,7 +1201,7 @@ function pickPreview(){
 }
 function drawPreview(){
   if(draw.mode==="start"||draw.mode==="end"){pickPreview();return}
-  $("draw-undo").hidden=false;$("draw-mode").hidden=false;$("draw-places").hidden=true;
+  $("draw-undo").hidden=false;$("draw-mode").hidden=false;$("draw-places").hidden=true;$("draw-snaprow").hidden=draw.mode!=="draw";$("draw-snap").checked=snapPref();
   document.querySelectorAll("#draw-mode button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===draw.mode));
   if(draw.mode==="erase"){
     const P=editing.pts,R=css("--route");layers.clearLayers();hoverMk=null;const pl=erasePlan();
@@ -1179,10 +1218,11 @@ function drawPreview(){
     if(plan.ia>0)L.polyline(P.slice(0,plan.ia+1).map(ll),{color:R,weight:5}).addTo(layers);
     if(plan.ib<P.length-1)L.polyline(P.slice(plan.ib).map(ll),{color:R,weight:5}).addTo(layers);
     if(plan.ib>plan.ia)L.polyline(P.slice(plan.ia,plan.ib+1).map(ll),{color:css("--rest"),weight:4,opacity:.6,dashArray:"6 6"}).addTo(layers);
+    if(plan.raw)L.polyline(plan.raw,{color:"#E74C3C",weight:2,opacity:.5,dashArray:"4 6"}).addTo(layers);
     L.polyline([ll(P[plan.ia]),...plan.line,ll(P[plan.ib])],{color:"#E74C3C",weight:5}).addTo(layers);
     L.circleMarker(ll(P[plan.ia]),{radius:7,color:"#fff",weight:2,fillColor:"#2E9E5B",fillOpacity:1}).addTo(layers);
     L.circleMarker(ll(P[plan.ib]),{radius:7,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(layers);
-    $("draw-msg").innerHTML=plan.far>200?'Begin en eindig je lijn <b>op de route</b> (oranje). Nu ligt een uiteinde '+nf0.format(plan.far)+' m ernaast.':(plan.ib===plan.ia?'Extra lusje getekend. Tik op <b>Klaar</b>, of teken verder.':'Het <b>grijze stippelstuk</b> wordt vervangen door jouw <b style="color:#E74C3C">rode lijn</b>. Tik op <b>Klaar</b>, of teken verder.');
+    $("draw-msg").innerHTML=plan.far>200?'Begin en eindig je lijn <b>op de route</b> (oranje). Nu ligt een uiteinde '+nf0.format(plan.far)+' m ernaast.':(plan.ib===plan.ia?'Extra lusje getekend. Tik op <b>Klaar</b>, of teken verder.':'Het <b>grijze stippelstuk</b> wordt vervangen door jouw <b style="color:#E74C3C">rode lijn</b>. Tik op <b>Klaar</b>, of teken verder.')+(snapPref()?(plan.snapped?` <br>🧲 ${nf0.format(plan.snapped.frac*100)}% ligt nu op je eerdere routes${plan.snapped.frac<.98?", de rest volgt je tekening":""}.`:" <br>🧲 Hier liggen geen eerdere routes in de buurt, dus je tekening blijft zoals hij is."):"");
   }else{L.polyline(P.map(ll),{color:R,weight:5}).addTo(layers);$("draw-msg").innerHTML='<b>Teken met één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Tikken zet losse punten. Twee vingers = kaart verschuiven en zoomen.'}
   $("draw-undo").textContent="Laatste lijn weg";  $("draw-undo").disabled=!draw.strokes.length;$("draw-done").disabled=!plan;
 }
@@ -1213,6 +1253,7 @@ $("e-detour").onclick=()=>drawStart("draw");$("e-start").onclick=()=>drawStart("
 document.querySelectorAll("#draw-mode button").forEach(b=>b.onclick=()=>{if(!draw)return;draw.mode=b.dataset.m;draw.cur=null;draw.ptrs.clear();
   if(draw.mode==="erase")map.dragging.enable();else map.dragging.disable();drawPreview()});
 $("draw-cancel").onclick=drawStop;
+$("draw-snap").onchange=e=>{try{localStorage.setItem("routebak-snap",e.target.checked?"1":"0")}catch{}if(draw)drawPreview()};
 $("draw-undo").onclick=()=>{if(!draw)return;if(draw.mode==="erase"){draw.erase.pop();drawPreview();return}if(draw.strokes.length){draw.strokes.pop();drawPreview()}};
 $("draw-done").onclick=()=>{
   if(draw&&(draw.mode==="start"||draw.mode==="end")){const pl=pickPlan();if(!pl)return;const np=pl.pts.map(p=>[p[0],p[1],p[2],pl.kind==="cut"?p[3]:null]);
@@ -1354,11 +1395,11 @@ $("s-kindtile").onclick=openKindPicker;$("s-kindtile").onkeydown=e=>{if(e.key===
 
 /* ---------- Verrassingsroute: netwerk van eigen routes ---------- */
 const SR_CELL=25; // meters
-function buildNet(only){
+function buildNet(only,keep){
   const nodes=new Map(),adj=new Map();let lat0=null;
   const key=(la,lo)=>{const ky=Math.round(la*110540/SR_CELL),kx=Math.round(lo*111320*Math.cos(lat0*RAD)/SR_CELL);return ky+","+kx};
   const W={mtb:.55,gravel:.7,race:1.25,run:1.1,walk:1.1};
-  for(const r of routes){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(lat0==null)lat0=r.pts[0][0];
+  for(const r of routes){if(!r.pts||r.pts.length<2)continue;if(only&&r.kind!==only)continue;if(keep&&!keep(r))continue;if(lat0==null)lat0=r.pts[0][0];
     const w=W[r.kind]||1;let prev=null;
     // dichte punten opvullen zodat lange rechte stukken ook knooppunten krijgen
     const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/SR_CELL);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
@@ -1553,14 +1594,14 @@ function projNet(net,S){
   net.grid=grid;net.C=C;net.kx=kx;net.ky=ky;net.S=S;net.rad=Infinity;
 }
 // Eigen routes in het OSM-netwerk knopen: punten binnen 20 m van een pad worden daaraan vastgemaakt, de rest (bijv. door een weiland) komt er los bij
-function addOwn(net,list,w){
+function addOwn(net,list,w,merge=20,mark="own"){
   const add=(n)=>{const g=Math.floor(n.x/net.C)+","+Math.floor(n.y/net.C);let a=net.grid.get(g);if(!a)net.grid.set(g,a=[]);a.push(n)};
   for(const r of list){if(!r.pts||r.pts.length<2)continue;let prev=null,pp=null;
     const dense=[];for(let i=0;i<r.pts.length;i++){const p=r.pts[i];if(i){const q=r.pts[i-1],d=hav(q,p),n=Math.floor(d/25);for(let j=1;j<n;j++)dense.push([q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n])}dense.push([p[0],p[1]])}
     for(const p of dense){const x=(p[1]-net.S[1])*net.kx,y=(p[0]-net.S[0])*net.ky;if(Math.abs(x)>net.rad||Math.abs(y)>net.rad){prev=null;continue}
-      let[n,d]=nearXY(net,x,y,20);
+      let[n,d]=nearXY(net,x,y,merge);
       if(!n){const k="own:"+p[0].toFixed(6)+","+p[1].toFixed(6);n=net.nodes.get(k);if(!n){n={k,la:p[0],lo:p[1],x,y,bw:w};net.nodes.set(k,n);net.adj.set(k,new Map());add(n)}}
-      if(prev&&prev!==n){const dd=Math.hypot(n.x-prev.x,n.y-prev.y);if(dd<80){const a=net.adj.get(prev.k),e=a.get(n.k);if(!e||e.w>w){a.set(n.k,{w,d:dd,own:1});net.adj.get(n.k).set(prev.k,{w,d:dd,own:1})}prev.bw=Math.min(prev.bw,w);n.bw=Math.min(n.bw,w)}}
+      if(prev&&prev!==n){const dd=Math.hypot(n.x-prev.x,n.y-prev.y);if(dd<Math.max(80,merge*2+30)){const a=net.adj.get(prev.k),e=a.get(n.k);if(!e||e.w>w){a.set(n.k,{w,d:dd,[mark]:1});net.adj.get(n.k).set(prev.k,{w,d:dd,[mark]:1})}prev.bw=Math.min(prev.bw,w);n.bw=Math.min(n.bw,w)}}
       prev=n}}
 }
 function nearXY(net,x,y,maxR){
