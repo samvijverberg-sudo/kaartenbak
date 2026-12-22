@@ -314,7 +314,8 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
       <button class="btn ghost small" type="button" id="e-merge">＋ Andere route erachter plakken</button>
     </div>
     <div class="btns">
-      <button class="btn ghost small" type="button" id="e-undo">Ongedaan maken</button>
+      <button class="btn ghost small" type="button" id="e-undo">↶ Ongedaan maken</button>
+      <button class="btn ghost small" type="button" id="e-redo" disabled>↷ Opnieuw</button>
       <button class="btn ghost small" type="button" id="e-orig">Origineel terugzetten</button>
     </div>
     <hr>
@@ -620,7 +621,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <div id="draw-msg"></div>
   <label class="snaprow" id="draw-snaprow"><input type="checkbox" id="draw-snap"> <span><b>🧲 Op mijn routes leggen</b><br><small>Teken ongeveer over de <b style="color:#e8340c">heatmap</b> (waar je eerder reed); je lijn volgt die paden dan precies</small></span></label>
   <div class="btns" id="draw-places" hidden></div>
-  <div class="btns"><button class="btn ghost small" type="button" id="draw-undo">Laatste lijn weg</button><button class="btn ghost small" type="button" id="draw-cancel">Stoppen</button><button class="btn small" type="button" id="draw-done">Klaar</button></div>
+  <div class="btns"><button class="btn ghost small" type="button" id="draw-undo">↶</button><button class="btn ghost small" type="button" id="draw-redo" disabled>↷</button><button class="btn ghost small" type="button" id="draw-cancel">Stoppen</button><button class="btn small" type="button" id="draw-done">Klaar</button></div>
 </div>
 <nav class="tabbar" aria-label="Onderdelen">
   <a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/></svg><span>Routes</span></a>
@@ -1092,7 +1093,7 @@ $("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};
 /* ---------- Bewerken ---------- */
 let editing=null;
 function editInit(){
-  const r=current;editing={pts:r.pts.slice(),undo:[],a:0,b:r.pts.length-1};
+  const r=current;editing={pts:r.pts.slice(),undo:[],redo:[],a:0,b:r.pts.length-1};
   $("e-name").value=r.name;$("e-note").value=r.note||"";
   fillKindSelect(r.kind||"");
   $("d-actions").hidden=true;$("edit").hidden=false;$("e-orig").hidden=!r.orig;
@@ -1112,11 +1113,11 @@ function editDraw(fit){
   const whole=e.a===0&&e.b===n-1;$("e-keep").disabled=whole;$("e-cut").disabled=whole||e.b-e.a<1;
   $("e-hint").hidden=!whole;
   const sp=findSpikes(e.pts).length;$("e-spikes").textContent=sp?`GPS-uitschieters weghalen (${sp})`:"Geen GPS-uitschieters";$("e-spikes").disabled=!sp;
-  $("e-undo").disabled=!e.undo.length;
+  $("e-undo").disabled=!e.undo.length;$("e-redo").disabled=!(e.redo&&e.redo.length);
   drawEdit(e.pts,e.a,e.b,fit);drawProfile(e.pts);
   const s=stats(e.pts);$("s-dist").textContent=km(s.dist);$("s-gain").textContent=s.gain!=null?nf0.format(s.gain)+" m":"–";
 }
-function editApply(np,msg){if(np.length<2){toast("Er moet wel een stukje route overblijven");return}editing.undo.push(editing.pts);if(editing.undo.length>30)editing.undo.shift();editing.pts=np;editing.a=0;editing.b=np.length-1;editDraw(true);if(msg)toast(msg)}
+function editApply(np,msg,keepView){if(np.length<2){toast("Er moet wel een stukje route overblijven");return}editing.undo.push(editing.pts);if(editing.undo.length>30)editing.undo.shift();editing.redo=[];editing.pts=np;editing.a=0;editing.b=np.length-1;editDraw(!keepView);if(msg)toast(msg)}
 function rangeDrag(el){
   const set=x=>{const r=el.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left-15)/(r.width-30)));el.value=Math.round(f*(+el.max));el.dispatchEvent(new Event("input",{bubbles:true}))};
   el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}set(e.clientX);el._drag=e.pointerId});
@@ -1220,7 +1221,7 @@ function pickPreview(){$("draw-snaprow").hidden=true;
   const w=draw.mode==="start"?"begin":"eind";
   $("draw-msg").innerHTML=!draw.tap?`<b>Tik op de kaart</b>${places().length?" of op een vaste plek hieronder":""}, waar de route moet ${w==="begin"?"beginnen":"eindigen"}. Op de route = daar afknippen; op het grijze stippelstuk (origineel) = dat stuk terugzetten; ergens anders = rechte lijn erheen.`:
     !pl?"Dat is al het "+w+"punt. Tik ergens anders.":pl.kind==="cut"?`Route wordt ingekort; nieuw ${w}punt bij de ${w==="begin"?"groene":"rode"} stip. Tik op <b>Klaar</b>.`:pl.kind==="back"?`Het weggehaalde stuk komt terug tot waar je tikte. Tik op <b>Klaar</b>.`:pl.kind==="net"?`Aansluiting <b>over je eigen routes</b> (${km(pl.gap)}). Tik op <b>Klaar</b>.`:`Geen aansluiting over je eigen routes gevonden; nu een <b>rechte lijn</b> van ${pl.gap<1000?nf0.format(pl.gap)+" m":km(pl.gap)}. Gebruik daarna <b>Tekenen</b> voor de echte weg.`;
-  $("draw-undo").hidden=true;$("draw-done").disabled=!pl;
+  $("draw-undo").hidden=true;$("draw-redo").hidden=true;$("draw-done").disabled=!pl;
   const box=$("draw-places");const pls=places();box.hidden=!pls.length;box.textContent="";
   pls.forEach(pc=>{const b=document.createElement("button");b.type="button";b.className="btn ghost small";b.textContent="📍 "+pc.name;b.onclick=()=>{draw.tap=[pc.lat,pc.lng];try{map.panTo([pc.lat,pc.lng])}catch{}pickPreview()};box.append(b)});
 }
@@ -1233,7 +1234,7 @@ function drawKnown(){
 }
 function drawPreview(){drawKnown();
   if(draw.mode==="start"||draw.mode==="end"){pickPreview();return}
-  $("draw-undo").hidden=false;$("draw-mode").hidden=false;$("draw-places").hidden=true;$("draw-snaprow").hidden=draw.mode!=="draw";$("draw-snap").checked=snapPref();
+  $("draw-undo").hidden=false;$("draw-redo").hidden=false;$("draw-mode").hidden=false;$("draw-places").hidden=true;$("draw-snaprow").hidden=draw.mode!=="draw";$("draw-snap").checked=snapPref();
   document.querySelectorAll("#draw-mode button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===draw.mode));
   if(draw.mode==="erase"){
     const P=editing.pts,R=css("--route");layers.clearLayers();hoverMk=null;const pl=erasePlan();
@@ -1243,7 +1244,7 @@ function drawPreview(){drawKnown();
     else L.polyline(P.map(ll),{color:R,weight:5}).addTo(layers);
     draw.erase.forEach((i,n)=>L.circleMarker(ll(P[i]),{radius:8,color:"#fff",weight:2,fillColor:n?"#C0392B":"#2E9E5B",fillOpacity:1}).addTo(layers));
     $("draw-msg").innerHTML=!draw.erase.length?'<b>Tik op de route</b> waar het weg te halen stuk <b>begint</b>. Eén vinger verschuift de kaart.':draw.erase.length===1?'Tik nu op de route waar het stuk <b>eindigt</b>.':pl?'Het <b>grijze stippelstuk</b> wordt weggehaald'+(pl.ia>0&&pl.ib<P.length-1?' (het gat wordt een rechte lijn)':'')+'. Tik op <b>Klaar</b>, of tik opnieuw om andere punten te kiezen.':'Kies twee verschillende plekken.';
-    $("draw-undo").textContent="Laatste punt weg";    $("draw-undo").disabled=!draw.erase.length;$("draw-done").disabled=!pl;return;
+    $("draw-undo").textContent="↶ Ongedaan";$("draw-redo").textContent="↷ Opnieuw";$("draw-undo").disabled=!draw.erase.length;$("draw-redo").disabled=!draw.eredo.length||draw.erase.length>=2;$("draw-done").disabled=!pl;return;
   }
   const P=editing.pts;layers.clearLayers();hoverMk=null;const R=css("--route"),plan=drawPlan();
   if(plan){
@@ -1256,10 +1257,10 @@ function drawPreview(){drawKnown();
     L.circleMarker(ll(P[plan.ib]),{radius:7,color:"#fff",weight:2,fillColor:"#C0392B",fillOpacity:1}).addTo(layers);
     $("draw-msg").innerHTML=plan.far>200?'Begin en eindig je lijn <b>op de route</b> (oranje). Nu ligt een uiteinde '+nf0.format(plan.far)+' m ernaast.':(plan.ib===plan.ia?'Extra lusje getekend. Tik op <b>Klaar</b>, of teken verder.':'Het <b>grijze stippelstuk</b> wordt vervangen door jouw '+(map.getContainer().classList.contains("heat-on")?'<b style="color:#00a3ff">blauwe lijn</b>':'<b style="color:#E74C3C">rode lijn</b>')+'. Tik op <b>Klaar</b>, of teken verder.')+(snapPref()?(plan.snapped?` <br>🧲 ${nf0.format(plan.snapped.frac*100)}% ligt nu op je eerdere routes${plan.snapped.frac<.98?", de rest volgt je tekening":""}.`:" <br>🧲 Hier liggen geen eerdere routes in de buurt, dus je tekening blijft zoals hij is."):"");
   }else{L.polyline(P.map(ll),{color:R,weight:5}).addTo(layers);$("draw-msg").innerHTML='<b>Teken met één vinger</b> de nieuwe weg: begin <b>op</b> de route en eindig weer <b>op</b> de route. Tikken zet losse punten. Twee vingers = kaart verschuiven en zoomen.'+(snapPref()?'<br>🧲 De <b style="color:#e8340c">heatmap</b> laat zien waar je eerder reed (hoe feller, hoe vaker). Teken daar ongeveer overheen, dan volgt je lijn die paden precies.':'')}
-  $("draw-undo").textContent="Laatste lijn weg";  $("draw-undo").disabled=!draw.strokes.length;$("draw-done").disabled=!plan;
+  $("draw-undo").textContent="↶ Ongedaan";$("draw-redo").textContent="↷ Opnieuw";$("draw-undo").disabled=!draw.strokes.length;$("draw-redo").disabled=!draw.redo.length;$("draw-done").disabled=!plan;
 }
 function drawStart(mode){
-  draw={strokes:[],cur:null,ptrs:new Set(),mode:typeof mode==="string"?mode:"draw",erase:[],tap:null};$("draw-mode").hidden=draw.mode==="start"||draw.mode==="end";$("toast").hidden=true;$("v-detail").classList.add("drawing");$("drawbar").hidden=false;window.scrollTo(0,0);
+  draw={strokes:[],redo:[],eredo:[],cur:null,ptrs:new Set(),mode:typeof mode==="string"?mode:"draw",erase:[],tap:null};$("draw-mode").hidden=draw.mode==="start"||draw.mode==="end";$("toast").hidden=true;$("v-detail").classList.add("drawing");$("drawbar").hidden=false;window.scrollTo(0,0);
   if(draw.mode==="draw")map.dragging.disable();map.doubleClickZoom.disable();
   requestAnimationFrame(()=>{map.invalidateSize();if(draw.mode!=="draw"&&current.orig)map.fitBounds(L.polyline(current.orig.map(ll)).getBounds(),{padding:[24,24]});drawPreview()});
 }
@@ -1278,7 +1279,7 @@ function drawStop(){draw=null;drawKnown();$("draw-places").hidden=true;$("v-deta
   const up=e=>{if(!draw||draw.mode!=="draw")return;draw.ptrs.delete(e.pointerId);if(draw.ptrs.size===0)map.dragging.disable();
     if(!draw.cur||draw.cur.id!==e.pointerId)return;const c=draw.cur;draw.cur=null;if(tmp){layers.removeLayer(tmp);tmp=null}
     let pts=c.pts;if(c.moved&&pts.length>2)pts=simplify(pts.map(q=>[q[0],q[1],null,null]),2).map(q=>[q[0],q[1]]);
-    draw.strokes.push(pts);drawPreview()};
+    draw.strokes.push(pts);draw.redo=[];drawPreview()};
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",e=>{if(draw){draw.ptrs.delete(e.pointerId);if(draw.cur&&draw.cur.id===e.pointerId){draw.cur=null;if(tmp){layers.removeLayer(tmp);tmp=null}}}});
 })();
 $("e-detour").onclick=()=>drawStart("draw");$("e-start").onclick=()=>drawStart("start");$("e-end").onclick=()=>drawStart("end");
@@ -1286,15 +1287,16 @@ document.querySelectorAll("#draw-mode button").forEach(b=>b.onclick=()=>{if(!dra
   if(draw.mode==="erase")map.dragging.enable();else map.dragging.disable();drawPreview()});
 $("draw-cancel").onclick=drawStop;
 $("draw-snap").onchange=e=>{try{localStorage.setItem("routebak-snap",e.target.checked?"1":"0")}catch{}if(draw)drawPreview()};
-$("draw-undo").onclick=()=>{if(!draw)return;if(draw.mode==="erase"){draw.erase.pop();drawPreview();return}if(draw.strokes.length){draw.strokes.pop();drawPreview()}};
+$("draw-undo").onclick=()=>{if(!draw)return;if(draw.mode==="erase"){if(draw.erase.length)draw.eredo.push(draw.erase.pop());drawPreview();return}if(draw.strokes.length){draw.redo.push(draw.strokes.pop());drawPreview()}};
+$("draw-redo").onclick=()=>{if(!draw)return;if(draw.mode==="erase"){if(draw.eredo.length&&draw.erase.length<2)draw.erase.push(draw.eredo.pop());drawPreview();return}if(draw.redo.length){draw.strokes.push(draw.redo.pop());drawPreview()}};
 $("draw-done").onclick=()=>{
   if(draw&&(draw.mode==="start"||draw.mode==="end")){const pl=pickPlan();if(!pl)return;const np=pl.pts.map(p=>[p[0],p[1],p[2],pl.kind==="cut"?p[3]:null]);
     draw=null;drawKnown();$("draw-places").hidden=true;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
-    requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Aangepast. Tik op Opslaan om te bewaren.")});return}
+    requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Aangepast. Tik op Opslaan om te bewaren.",true)});return}
   if(draw&&draw.mode==="erase"){const pl=erasePlan();if(!pl)return;const P=editing.pts,n=P.length;
     const np=pl.ia===0?P.slice(pl.ib):pl.ib===n-1?P.slice(0,pl.ia+1):P.slice(0,pl.ia+1).concat(P.slice(pl.ib));
     draw=null;drawKnown();$("draw-places").hidden=true;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
-    requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk weggehaald. Tik op Opslaan om te bewaren.")});return}
+    requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk weggehaald. Tik op Opslaan om te bewaren.",true)});return}
   const plan=drawPlan();if(!plan)return;
   if(plan.far>200&&!confirm("Een uiteinde van je lijn ligt "+nf0.format(plan.far)+" m naast de route. Toch aansluiten?"))return;
   const P=editing.pts,A=P[plan.ia],B=P[plan.ib];
@@ -1302,10 +1304,10 @@ $("draw-done").onclick=()=>{
   const ea=A[2],eb=B[2];const mid=plan.line.map((q,i)=>[q[0],q[1],ea!=null&&eb!=null&&tot>0?ea+(eb-ea)*cum[i+1]/tot:(ea!=null?ea:null),null]);
   const np=P.slice(0,plan.ia+1).map(p=>[p[0],p[1],p[2],null]).concat(mid,P.slice(plan.ib).map(p=>[p[0],p[1],p[2],null]));
   draw=null;drawKnown();$("draw-places").hidden=true;$("v-detail").classList.remove("drawing");$("drawbar").hidden=true;map.dragging.enable();map.doubleClickZoom.enable();
-  requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk aangepast. Tik op Opslaan om te bewaren.")});
+  requestAnimationFrame(()=>{map.invalidateSize();editApply(np,"Stuk aangepast. Tik op Opslaan om te bewaren.",true)});
 };
 function onMapClick(ev){
-  if(draw){if(draw.mode==="start"||draw.mode==="end"){draw.tap=[ev.latlng.lat,ev.latlng.lng];pickPreview();return}if(draw.mode==="erase"){const i=nearestIdx(editing.pts,ev.latlng.lat,ev.latlng.lng).i;if(draw.erase.length>=2)draw.erase=[];draw.erase.push(i);drawPreview()}return}
+  if(draw){if(draw.mode==="start"||draw.mode==="end"){draw.tap=[ev.latlng.lat,ev.latlng.lng];pickPreview();return}if(draw.mode==="erase"){const i=nearestIdx(editing.pts,ev.latlng.lat,ev.latlng.lng).i;if(draw.erase.length>=2)draw.erase=[];draw.erase.push(i);draw.eredo=[];drawPreview()}return}
   if(!editing)return;const P=editing.pts;let bi=0,bd=Infinity;const k=Math.cos(ev.latlng.lat*RAD);
   for(let i=0;i<P.length;i++){const dy=P[i][0]-ev.latlng.lat,dx=(P[i][1]-ev.latlng.lng)*k,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}
   if(Math.abs(bi-editing.a)<=Math.abs(bi-editing.b))editing.a=bi;else editing.b=bi;editDraw(false);
@@ -1336,7 +1338,8 @@ function openMerge(){
 }
 $("e-merge").onclick=openMerge;
 $("e-rev").onclick=()=>editApply(editing.pts.slice().reverse().map(p=>[p[0],p[1],p[2],null]),"Richting omgedraaid");
-$("e-undo").onclick=()=>{if(!editing.undo.length)return;editing.pts=editing.undo.pop();editing.a=0;editing.b=editing.pts.length-1;editDraw(true)};
+$("e-undo").onclick=()=>{if(!editing.undo.length)return;(editing.redo||(editing.redo=[])).push(editing.pts);editing.pts=editing.undo.pop();editing.a=0;editing.b=editing.pts.length-1;editDraw(false)};
+$("e-redo").onclick=()=>{if(!editing.redo||!editing.redo.length)return;editing.undo.push(editing.pts);editing.pts=editing.redo.pop();editing.a=0;editing.b=editing.pts.length-1;editDraw(false)};
 $("e-orig").onclick=()=>{if(current.orig)editApply(current.orig.slice(),"Origineel teruggezet")};
 $("d-edit").onclick=editInit;
 function editClose(){if(draw)drawStop();editing=null;$("v-detail").classList.remove("editing");requestAnimationFrame(()=>{map.invalidateSize();drawRoute(current.pts,true)});$("edit").hidden=true;$("d-actions").hidden=false;showStats(current);drawRoute(current.pts,true);drawProfile(current.pts)}
