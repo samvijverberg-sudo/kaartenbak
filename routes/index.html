@@ -172,6 +172,13 @@ dialog ol .btns{margin-top:6px}
 .menu a.menu-a span{display:block;color:var(--muted);font-size:.85rem}
 .menu button b{display:block;font-weight:600}
 .menu button span{display:block;color:var(--muted);font-size:.85rem}
+#plan-map{height:56vh;min-height:280px;max-height:620px;border-radius:14px;border:1px solid var(--line);background:var(--soft);z-index:0}
+.pwp{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--route);font:700 11px/18px system-ui,sans-serif;text-align:center;color:#1b2430;box-shadow:0 1px 4px rgba(0,0,0,.35);box-sizing:border-box}
+.pwp.s{background:#2E9E5B;border-color:#fff;color:#fff}.pwp.e{background:#C0392B;border-color:#fff;color:#fff}
+.surfbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft)}.surfbar i{display:block;height:100%}
+.surfleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--muted)}.surfleg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#v-plan{display:flex;flex-direction:column;gap:12px}#v-plan[hidden]{display:none}
+#v-plan .stats{grid-template-columns:repeat(3,1fr)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
 .seg button{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:8px;border-radius:9px;cursor:pointer}
 .seg button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -331,6 +338,40 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <div class="btns"><button class="btn ghost" type="button" id="e-cancel">Annuleren</button><button class="btn" type="button" id="e-save">Opslaan</button></div>
   </div>
 </section>
+
+<!-- ===== Route plannen ===== -->
+<section id="v-plan" class="wrap" style="padding:0" hidden>
+  <div class="topbar">
+    <button class="iconbtn" id="pl-back" type="button" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>🧭 Route plannen</h2>
+  </div>
+  <div class="seg" id="pl-mode" style="margin:0"><button type="button" data-m="pts" aria-selected="true">📍 Punten tikken</button><button type="button" data-m="loop" aria-selected="false">🔁 Rondje</button></div>
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center"><label for="pl-prof" style="font-weight:600">Fiets</label>
+    <select id="pl-prof"><option value="mtb">MTB (zo veel mogelijk onverhard)</option><option value="gravel">Gravel</option><option value="fastbike">Racefiets (asfalt)</option><option value="trekking">Toerfiets / gewone fiets</option><option value="hiking-mountain">Wandelen</option></select></div>
+  <div class="panel" id="pl-loop" hidden>
+    <label style="font-weight:600">Afstand: <span id="pl-kmv">30</span> km</label>
+    <input type="range" id="pl-km" min="5" max="150" step="5" value="30" style="padding:0;border:0;background:none;accent-color:var(--route)">
+    <label style="font-weight:600" for="pl-start">Start</label>
+    <select id="pl-start"></select>
+    <div class="btns"><button class="btn" type="button" id="pl-make">Maak een rondje</button></div>
+  </div>
+  <div class="status" id="pl-hint">Tik op de kaart om punten te zetten. De route volgt vanzelf paden en wegen, ook waar je nog nooit bent geweest. Sleep een punt om het te verplaatsen, tik erop om het weg te halen.</div>
+  <div class="mapbox"><div id="plan-map"></div></div>
+  <div class="stats">
+    <div class="stat"><b id="pl-dist">–</b><span>afstand</span></div>
+    <div class="stat"><b id="pl-gain">–</b><span>hoogtemeters</span></div>
+    <div class="stat"><b id="pl-time">–</b><span>tijd (ongeveer)</span></div>
+  </div>
+  <div class="panel" id="pl-surfwrap" hidden style="gap:8px"><span style="font-weight:600">Ondergrond</span><div class="surfbar" id="pl-surf"></div><div class="surfleg" id="pl-surfleg"></div></div>
+  <div class="btns">
+    <button class="btn ghost small" type="button" id="pl-undo" disabled>↶ Ongedaan</button>
+    <button class="btn ghost small" type="button" id="pl-redo" disabled>↷ Opnieuw</button>
+    <button class="btn ghost small" type="button" id="pl-close" disabled>🔁 Terug naar start</button>
+    <button class="btn ghost small" type="button" id="pl-clear" disabled>Alles wissen</button>
+  </div>
+  <div class="btns"><button class="btn" type="button" id="pl-save" disabled>Opslaan in mijn Routebak</button></div>
+  <p class="note">Routes berekend met <a href="https://brouter.de" target="_blank" rel="noopener">BRouter</a>, kaartgegevens © OpenStreetMap. De ondergrond komt uit OpenStreetMap en klopt niet altijd.</p>
+</section>
 </div>
 
 <!-- ===== Dialogen ===== -->
@@ -339,9 +380,10 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b>, en kies hier <b>Route plakken</b>. Nog geen ‘Naar Routebak’? <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener" style="color:var(--accent)">Installeer de opdracht</a> (iPhone, één tik).</p>
   <div class="menu">
     <a class="menu-a" id="a-shortcut" href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener"><b>📲 Opdracht ‘Naar Routebak’ installeren</b><span>iPhone, eenmalig: daarna deel je bestanden uit WhatsApp met één tik naar de Routebak</span></a>
+    <button type="button" id="a-plan" class="primary"><b>🧭 Route plannen</b><span>Tik punten op de kaart of kies een rondje van zoveel km. Werkt overal, ook waar je nog nooit bent geweest</span></button>
     <button type="button" id="a-tree"><b>🎄 Kerstboomroute</b><span>Een MTB-rondje in de vorm van een kerstboom, over echte paden</span></button>
     <button type="button" id="a-surprise"><b>🎲 Verrassingsroute</b><span>Een rondje van jouw eigen paden, zo lang als je wilt</span></button>
-    <button type="button" id="a-paste" class="primary"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
+    <button type="button" id="a-paste"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
     <button type="button" id="a-backup"><b>Back-up of routes van iemand</b><span>Een back-up (.json) of gedeeld routebestand. Komt erbij, je eigen routes blijven staan</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
@@ -1073,7 +1115,7 @@ function showStats(r){
 }
 function showDetail(r,isShared){
   current=r;shared=isShared?r:null;
-  $("v-list").hidden=true;$("v-detail").hidden=false;$("edit").hidden=true;
+  $("v-plan").hidden=true;$("v-list").hidden=true;$("v-detail").hidden=false;$("edit").hidden=true;
   $("d-name").textContent=r.name;$("d-sharedbanner").hidden=!isShared;$("d-sharedbanner").textContent=r.surprise==="tree"?"🎄 Kerstboomroute. Bevalt hij? Sla hem op, of vraag een andere boom.":r.surprise?"Verrassingsroute van jouw eigen paden. Bevalt hij? Sla hem op, of vraag een andere.":"Deze route is met je gedeeld. Bekijk hem, zet hem op je Wahoo of Garmin, of sla hem op in je eigen Routebak.";$("d-again").hidden=!r.surprise;$("d-again").textContent=r.surprise==="tree"?"🎄 Andere boom":"🎲 Andere verrassing";$("s-kindtile").classList.toggle("pick",!isShared);
   $("d-actions").hidden=!!isShared;$("d-sharedactions").hidden=!isShared;$("d-share").hidden=!!isShared;
   const note=$("d-note");note.textContent="";
@@ -1084,12 +1126,13 @@ function showDetail(r,isShared){
   showStats(r);window.scrollTo(0,0);
   requestAnimationFrame(()=>{ensureMap();map.invalidateSize();drawRoute(r.pts,true);drawProfile(r.pts)});
 }
-function showList(){current=shared=null;editing=null;$("v-detail").hidden=true;$("v-list").hidden=false;renderList();backupCheck()}
+function showList(){current=shared=null;editing=null;$("v-detail").hidden=true;$("v-plan").hidden=true;$("v-list").hidden=false;renderList();backupCheck()}
 function go(h){if(location.hash===h)router();else location.hash=h}
 function router(){
   const h=location.hash;
   if(h.startsWith("#route=")){const r=routes.find(x=>x.id===h.slice(7));if(r){showDetail(r,false);return}}
   else if(h.startsWith("#r=")){openShared(h.slice(3));return}
+  else if(h==="#plan"){showPlan();return}
   cameFromList=false;showList();
 }
 addEventListener("hashchange",router);
@@ -1363,6 +1406,188 @@ $("e-save").onclick=async()=>{
   try{await dbPut(r)}catch{toast("Opslaan lukte niet");return}
   $("d-name").textContent=r.name;editClose();showDetail(r,false);toast(trimmed?"Ingekort en opgeslagen":"Opgeslagen");
 };
+
+/* ---------- Route plannen (BRouter) ---------- */
+const BROUTER="https://brouter.de/brouter";
+const PL_KIND={mtb:"mtb",gravel:"gravel",fastbike:"race",trekking:"other","hiking-mountain":"walk"};
+const PL_NAME={mtb:"MTB-",gravel:"Gravel",fastbike:"Racefiets",trekking:"Fiets","hiking-mountain":"Wandel"};
+const SURF=[["asfalt","Asfalt / verhard","#3B82F6"],["klinker","Klinkers / tegels","#93C5FD"],["half","Halfverhard / gravel","#D97706"],["onverhard","Onverhard","#65A30D"],["onbekend","Onbekend","#CBD5E1"]];
+function surfCat(tags){
+  const s=tags.surface||"",h=tags.highway||"",t=tags.tracktype||"";
+  if(/^(asphalt|concrete|paved|chipseal|concrete:plates|concrete:lanes)$/.test(s))return"asfalt";
+  if(/^(paving_stones|sett|cobblestone|unhewn_cobblestone|bricks|metal|wood)$/.test(s))return"klinker";
+  if(/^(compacted|fine_gravel|gravel|pebblestone|shells|unpaved)$/.test(s))return"half";
+  if(/^(dirt|ground|earth|grass|sand|mud|woodchips|grass_paver|rock|clay)$/.test(s))return"onverhard";
+  if(!s){if(t==="grade1")return"asfalt";if(/grade[2-3]/.test(t))return"half";if(/grade[4-5]/.test(t))return"onverhard";
+    if(/^(path|bridleway)$/.test(h))return"onverhard";if(/^(track)$/.test(h))return"half";
+    if(/^(cycleway|residential|living_street|unclassified|tertiary|secondary|primary|trunk|service|road)(_link)?$/.test(h))return"asfalt"}
+  return"onbekend";
+}
+let P={wps:[],prof:"mtb",undo:[],redo:[],busy:0,seq:0},plMap=null,plLayer=null,plMk=null,plLine=null,plHeat=null;
+const plSegs=new Map();
+try{const d=JSON.parse(localStorage.getItem("routebak-plan")||"null");if(d&&Array.isArray(d.wps))P.wps=d.wps.filter(w=>Array.isArray(w)&&isFinite(w[0])&&isFinite(w[1]));if(d&&d.prof)P.prof=d.prof}catch{}
+function plStore(){try{localStorage.setItem("routebak-plan",JSON.stringify({wps:P.wps,prof:P.prof}))}catch{}}
+function destPt(p,m,brg){const b=brg*RAD,la=p[0]+m*Math.cos(b)/110540,lo=p[1]+m*Math.sin(b)/(111320*Math.cos(p[0]*RAD));return[la,lo]}
+async function brSeg(a,b,prof){
+  const key=prof+"|"+a[0].toFixed(6)+","+a[1].toFixed(6)+"|"+b[0].toFixed(6)+","+b[1].toFixed(6);
+  if(plSegs.has(key))return plSegs.get(key);
+  const pr=(async()=>{
+    const u=`${BROUTER}?lonlats=${a[1].toFixed(6)},${a[0].toFixed(6)}|${b[1].toFixed(6)},${b[0].toFixed(6)}&profile=${prof}&alternativeidx=0&format=geojson`;
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+    let res;try{res=await fetch(u,{signal:ctl.signal})}finally{clearTimeout(to)}
+    const txt=await res.text();if(!res.ok||txt[0]!=="{")throw new Error(/not mapped|no route|target island|from-position|to-position/i.test(txt)?"nopath":"server");
+    const f=JSON.parse(txt).features[0],pr=f.properties,co=f.geometry.coordinates;
+    const pts=co.map(c=>[c[1],c[0],c[2]!=null?+c[2]:null,null]);
+    // ondergrond per punt: elke berichtregel geldt tot en met zijn eigen coordinaat
+    const ms=pr.messages||[],hd=ms[0]||[],iLo=hd.indexOf("Longitude"),iLa=hd.indexOf("Latitude"),iT=hd.indexOf("WayTags");
+    const cats=new Array(pts.length).fill("onbekend");let mi=1;
+    for(let i=0;i<co.length;i++){
+      if(mi<ms.length){const row=ms[mi],tags={};String(row[iT]||"").split(" ").forEach(t=>{const j=t.indexOf("=");if(j>0)tags[t.slice(0,j)]=t.slice(j+1)});
+        cats[i]=surfCat(tags);
+        if(Math.round(co[i][0]*1e6)===+row[iLo]&&Math.round(co[i][1]*1e6)===+row[iLa])mi++}
+      else cats[i]=cats[i-1]||"onbekend";
+    }
+    return{pts,cats,len:+pr["track-length"]||0,time:+pr["total-time"]||0};
+  })();
+  plSegs.set(key,pr);pr.catch(()=>plSegs.delete(key));
+  if(plSegs.size>400)plSegs.delete(plSegs.keys().next().value);
+  return pr;
+}
+// Heen-en-terug-stukjes bij een tussenpunt weghalen (een rondje hoeft niet een doodlopend pad in en uit)
+function plJoin(parts,trimAt){
+  let pts=[],cats=[],time=0,len=0;
+  parts.forEach((g,k)=>{
+    let gp=g.pts,gc=g.cats;
+    if(k&&pts.length){
+      if(trimAt[k]){let n=0;const near=(x,y)=>Math.abs(x[0]-y[0])<3e-5&&Math.abs(x[1]-y[1])<5e-5;
+        while(n+1<gp.length&&pts.length-2-n>0&&near(pts[pts.length-2-n],gp[n+1]))n++;
+        if(n){pts.length-=n;cats.length-=n;gp=gp.slice(n);gc=gc.slice(n)}}
+      gp=gp.slice(1);gc=gc.slice(1);
+    }
+    pts=pts.concat(gp);cats=cats.concat(gc);time+=g.time;len+=g.len;
+  });
+  return{pts,cats,time,len};
+}
+async function plRoute(wps,prof){
+  const parts=[];
+  for(let i=1;i<wps.length;i++)parts.push(brSeg(wps[i-1],wps[i],prof));
+  const got=await Promise.all(parts);
+  return plJoin(got,wps.map(w=>!!w[2]));
+}
+function plIcon(i,n){const cls=i===0?"pwp s":i===n-1?"pwp e":"pwp";const loop=n>2&&i===n-1&&hav(P.wps[0],P.wps[n-1])<15;
+  return L.divIcon({className:"",html:`<div class="${cls}">${i===0?"S":loop?"↩":i===n-1?"F":i}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}
+function plEnsureMap(){
+  if(plMap)return;
+  plMap=L.map("plan-map",{zoomControl:true,attributionControl:true});
+  const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  const cyc=L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",{maxZoom:19,subdomains:"abc",attribution:'CyclOSM · © OpenStreetMap'});
+  const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'OpenTopoMap · © OpenStreetMap'});
+  const base={"Kaart":osm,"Fietskaart (paden)":cyc,"Hoogtelijnen":topo};
+  let pick="Fietskaart (paden)";try{pick=localStorage.getItem("routebak-planlayer")||pick}catch{}
+  (base[pick]||cyc).addTo(plMap);
+  plHeat=heatLayer(()=>routes.concat(pdUse(true)));
+  L.control.layers(base,{"🔥 Mijn heatmap":plHeat},{position:"topright"}).addTo(plMap);
+  plMap.on("baselayerchange",e=>{try{localStorage.setItem("routebak-planlayer",e.name)}catch{}});
+  plLayer=L.layerGroup().addTo(plMap);plMk=L.layerGroup().addTo(plMap);
+  plMap.on("click",e=>{if(P.busy>1)return;plPush();P.wps.push([+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)]);plUpdate()});
+}
+function plPush(){P.undo.push(JSON.stringify(P.wps));if(P.undo.length>60)P.undo.shift();P.redo=[]}
+function plMarkers(){
+  plMk.clearLayers();const n=P.wps.length;
+  P.wps.forEach((w,i)=>{
+    const m=L.marker([w[0],w[1]],{icon:plIcon(i,n),draggable:true,keyboard:false,zIndexOffset:i===0?1000:0}).addTo(plMk);
+    m.on("dragend",()=>{const q=m.getLatLng();plPush();P.wps[i]=[+q.lat.toFixed(6),+q.lng.toFixed(6)];plUpdate()});
+    m.on("click",()=>{plPush();P.wps.splice(i,1);plUpdate();toast("Punt weggehaald. ↶ zet hem terug.")});
+  });
+}
+let plLast=null;
+async function plUpdate(fit){
+  plStore();plMarkers();
+  $("pl-undo").disabled=!P.undo.length;$("pl-redo").disabled=!P.redo.length;
+  $("pl-clear").disabled=!P.wps.length;$("pl-close").disabled=P.wps.length<2||hav(P.wps[0],P.wps[P.wps.length-1])<15;
+  const seq=++P.seq;plLayer.clearLayers();plLast=null;$("pl-save").disabled=true;
+  if(P.wps.length<2){plShow(null);if(fit&&P.wps.length)plMap.setView(P.wps[0],14);return}
+  const ghost=L.polyline(P.wps.map(w=>[w[0],w[1]]),{color:css("--rest"),weight:3,dashArray:"5 7",opacity:.8}).addTo(plLayer);
+  $("pl-dist").textContent="…";
+  try{
+    const r=await plRoute(P.wps,P.prof);if(seq!==P.seq)return;
+    plLayer.clearLayers();plLast=r;
+    L.polyline(r.pts.map(ll),{color:"#fff",weight:8,opacity:.85}).addTo(plLayer);
+    L.polyline(r.pts.map(ll),{color:css("--route"),weight:5,opacity:1}).addTo(plLayer);
+    if(fit)plMap.fitBounds(L.polyline(r.pts.map(ll)).getBounds(),{padding:[24,24]});
+    plShow(r);$("pl-save").disabled=false;
+  }catch(e){if(seq!==P.seq)return;plShow(null);ghost.setStyle({color:"#C0392B"});
+    toast(e.message==="nopath"?"Hier vind ik geen pad of weg. Zet het punt wat dichter bij een weg of pad.":"De routeplanner reageert niet. Heb je internet? Probeer het zo nog eens.",4500)}
+}
+function plShow(r){
+  if(!r){$("pl-dist").textContent=$("pl-gain").textContent=$("pl-time").textContent="–";$("pl-surfwrap").hidden=true;return}
+  const s=stats(r.pts);$("pl-dist").textContent=km(s.dist);$("pl-gain").textContent=s.gain!=null?nf0.format(s.gain)+" m":"–";
+  const t=r.len?r.time*s.dist/r.len:r.time;$("pl-time").textContent=t?dur(t*1000):"–";
+  const tot={};let all=0;for(let i=1;i<r.pts.length;i++){const d=hav(r.pts[i-1],r.pts[i]);tot[r.cats[i]]=(tot[r.cats[i]]||0)+d;all+=d}
+  const bar=$("pl-surf"),leg=$("pl-surfleg");bar.textContent="";leg.textContent="";
+  for(const[k,lbl,col]of SURF){const v=tot[k]||0;if(!v||!all)continue;const pc=v/all*100;
+    const i=document.createElement("i");i.style.width=pc+"%";i.style.background=col;bar.append(i);
+    const sp=document.createElement("span");const b=document.createElement("b");b.style.background=col;sp.append(b,`${lbl} ${pc<1?"<1":Math.round(pc)}% · ${km(v)}`);leg.append(sp)}
+  $("pl-surfwrap").hidden=!all;
+}
+function plSetMode(m){document.querySelectorAll("#pl-mode button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===m));$("pl-loop").hidden=m!=="loop";
+  $("pl-hint").textContent=m==="loop"?"Kies afstand en start, en tik op Maak een rondje. Daarna kun je de punten nog verslepen.":"Tik op de kaart om punten te zetten. De route volgt vanzelf paden en wegen, ook waar je nog nooit bent geweest. Sleep een punt om het te verplaatsen, tik erop om het weg te halen."}
+function plFillStart(){const sel=$("pl-start"),v=sel.value;sel.textContent="";
+  const add=(val,t)=>{const o=document.createElement("option");o.value=val;o.textContent=t;sel.append(o)};
+  add("center","Midden van de kaart");add("gps","Waar ik nu ben");if(P.wps.length)add("first","Mijn eerste punt");
+  places().forEach((p,i)=>add("place"+i,"📍 "+p.name));if([...sel.options].some(o=>o.value===v))sel.value=v}
+function showPlan(){
+  current=shared=null;editing=null;$("v-list").hidden=true;$("v-detail").hidden=true;$("v-plan").hidden=false;window.scrollTo(0,0);
+  $("pl-prof").value=P.prof;plFillStart();
+  requestAnimationFrame(()=>{const first=!plMap;plEnsureMap();plMap.invalidateSize();
+    if(first){if(P.wps.length)plUpdate(true);else{const pl=places()[0],r0=routes[0];plMap.setView(pl?[pl.lat,pl.lon]:r0?ll(r0.pts[0]):[52.1,5.1],pl||r0?13:8);plUpdate()}}else plUpdate()});
+}
+$("a-plan").onclick=()=>{$("add").close();go("#plan")};
+$("pl-back").onclick=()=>{history.replaceState(null,"",location.pathname);router()};
+document.querySelectorAll("#pl-mode button").forEach(b=>b.onclick=()=>plSetMode(b.dataset.m));
+$("pl-prof").onchange=()=>{P.prof=$("pl-prof").value;try{localStorage.setItem("routebak-planprof",P.prof)}catch{}plUpdate()};
+$("pl-km").oninput=()=>{$("pl-kmv").textContent=$("pl-km").value;$("pl-make").textContent="Maak een rondje"};
+$("pl-start").onchange=()=>$("pl-make").textContent="Maak een rondje";
+$("pl-undo").onclick=()=>{if(!P.undo.length)return;P.redo.push(JSON.stringify(P.wps));P.wps=JSON.parse(P.undo.pop());plUpdate()};
+$("pl-redo").onclick=()=>{if(!P.redo.length)return;P.undo.push(JSON.stringify(P.wps));P.wps=JSON.parse(P.redo.pop());plUpdate()};
+$("pl-close").onclick=()=>{if(P.wps.length<2)return;plPush();P.wps.push([P.wps[0][0],P.wps[0][1]]);plUpdate()};
+$("pl-clear").onclick=()=>{if(!P.wps.length)return;plPush();P.wps=[];plUpdate();toast("Gewist. ↶ zet alles terug.")};
+$("pl-make").onclick=async()=>{
+  const v=$("pl-start").value,L0=+$("pl-km").value*1000;let s;
+  try{if(v==="gps"){toast("Locatie zoeken…",10000);s=await getPos();$("toast").hidden=true}
+    else if(v==="first"&&P.wps.length)s=P.wps[0].slice(0,2);
+    else if(v.startsWith("place")){const p=places()[+v.slice(5)];s=[p.lat,p.lon]}
+    else{const c=plMap.getCenter();s=[c.lat,c.lng]}}catch{toast("Je locatie lukte niet. Kies een andere start.");return}
+  s=[+s[0].toFixed(6),+s[1].toFixed(6)];
+  const btn=$("pl-make");btn.disabled=true;btn.textContent="Rondje zoeken…";P.busy=2;
+  let best=null,R=L0/(2*Math.PI)/1.3;const th=Math.random()*360;
+  try{
+    for(let tryN=0;tryN<4;tryN++){
+      const t=th+(tryN>=2?(tryN-1)*70:0),c=destPt(s,R,t),wps=[s];
+      for(let k=1;k<=3;k++){const p=destPt(c,R*(0.85+Math.random()*0.3),t+180+90*k+(Math.random()*30-15));wps.push([+p[0].toFixed(6),+p[1].toFixed(6),1])}
+      wps.push(s.slice());
+      let r;try{r=await plRoute(wps,P.prof)}catch(e){if(e.message!=="nopath")throw e;continue}
+      const len=stats(r.pts).dist,off=Math.abs(len-L0)/L0;
+      if(!best||off<best.off)best={wps,off};
+      if(off<0.12)break;
+      R*=Math.max(.5,Math.min(2,L0/len));
+    }
+    if(!best){toast("Hier vind ik geen rondje. Kies een andere start of afstand.",4000);return}
+    plPush();P.wps=best.wps;$("pl-hint").textContent="Bevalt hij niet? Tik op 🎲 Ander rondje. Of sleep de punten om hem aan te passen.";
+    await plUpdate(true);
+  }catch{toast("De routeplanner reageert niet. Heb je internet? Probeer het zo nog eens.",4500)}
+  finally{btn.disabled=false;btn.textContent=best?"🎲 Ander rondje":"Maak een rondje";P.busy=0}
+};
+$("pl-save").onclick=async()=>{
+  if(!plLast)return;const s=stats(plLast.pts);
+  const loop=hav(P.wps[0],P.wps[P.wps.length-1])<50;
+  const r={id:uid(),name:`${PL_NAME[P.prof]||"Fiets"}${loop?"rondje":"route"} ${km(s.dist)}`,
+    kind:PL_KIND[P.prof]||"",note:"Gepland in de Routebak",format:"GPX",source:"",createdAt:Date.now(),pts:plLast.pts.map(p=>[p[0],p[1],p[2],null]),orig:null};
+  if(P.prof==="trekking"){const k=await askKind("",`“${r.name}”`);r.kind=k||""}
+  try{await dbPut(r);routes.push(r)}catch{toast("Opslaan lukte niet");return}
+  toast("Opgeslagen. Je vindt hem in je lijst.");cameFromList=false;history.replaceState(null,"",location.pathname);go("#route="+r.id);
+};
+try{const pp=localStorage.getItem("routebak-planprof");if(pp&&!localStorage.getItem("routebak-plan"))P.prof=pp}catch{}
 
 /* ---------- Delen ---------- */
 function b64u(bytes){let s="";for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
