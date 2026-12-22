@@ -384,7 +384,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <h3>Route delen</h3>
   <p>Kies wat je stuurt, bijvoorbeeld in WhatsApp.</p>
   <div class="menu">
-    <button type="button" id="sh-link"><b>Link met kaart</b><span>Met een kaartplaatje van de route erbij. Je vriend tikt op de link en ziet de route meteen op de kaart</span></button>
+    <button type="button" id="sh-link"><b>Link met kaart</b><span>Korte link met een kaartje van de route erbij. Je vriend tikt erop en ziet de route meteen op de kaart</span></button>
     <button type="button" id="sh-gpx"><b>GPX-bestand</b><span>Voor Strava, Komoot, Garmin of Wahoo</span></button>
     <button type="button" id="sh-img"><b>Kaartplaatje</b><span>Een plaatje van de route met afstand en hoogtemeters</span></button>
     <button type="button" id="sh-multi"><b>📤 Meerdere routes delen…</b><span>Deze route samen met andere routes in één bestand</span></button>
@@ -878,6 +878,7 @@ async function importFiles(files){
 async function handlePastedText(t){
   t=String(t||"").trim();if(!t)return false;
   const rl=t.match(/#r=([A-Za-z0-9_-]+)/);if(rl){$("pastedlg").close();go("#r="+rl[1]);return true}
+  const sl=t.match(SHORT_RE);if(sl){$("pastedlg").close();openShort(sl[1]);return true}
   if(/^RBSTRAVA:/i.test(t)){$("pastedlg").close();sPasteOpen();$("sapi-paste").value=t;return true}
   if(/^[\[{]/.test(t)){const bk=parseBackupText(t);if(bk){await importBackup(bk);return true}}
   if(/<gpx[\s>]|<TrainingCenterDatabase|<kml[\s>]/i.test(t)){$("pastedlg").close();await importFiles([new File([t],"geplakte route.gpx",{type:"text/xml"})]);return true}
@@ -1378,6 +1379,18 @@ async function makeLink(r){
   catch{code="u"+b64u(new TextEncoder().encode(json))}
   return location.origin+location.pathname+"#r="+code;
 }
+// Korte link met eigen voorbeeldkaartje (via de kleine Routebak-server op Cloudflare)
+const DEEL="https://routebak-deel.samvijverberg.workers.dev";
+async function shortLink(r,long){
+  try{const code=long.split("#r=")[1];let img="";
+    try{const big=await mapImage(r),bm=await createImageBitmap(big),cv=document.createElement("canvas");cv.width=cv.height=800;cv.getContext("2d").drawImage(bm,0,0,800,800);
+      const jb=await new Promise(res=>cv.toBlob(res,"image/jpeg",.8));img=b64u(new Uint8Array(await jb.arrayBuffer())).replace(/-/g,"+").replace(/_/g,"/")}catch{}
+    const s=r._s||stats(r.pts),d=[kindLabel?kindLabel(r.kind):"",km(s.dist),s.gain!=null?hm(s.gain):""].filter(Boolean).join(" · ");
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+    const res=await fetch(DEEL+"/s",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,n:r.name,d,img}),signal:ctl.signal});clearTimeout(to);
+    if(!res.ok)return null;const j=await res.json();return j.url||null}catch{return null}}
+const SHORT_RE=/routebak-deel\.samvijverberg\.workers\.dev\/r\/([A-Za-z0-9]{8})/;
+async function openShort(id){try{const r=await fetch(DEEL+"/c/"+id);const j=await r.json();if(j.c){go("#r="+j.c);return}}catch{}toast("Deze link kan ik niet openen. Heb je internet?",4000)}
 async function readLink(code){
   let json;const bytes=unb64u(code.slice(1));
   if(code[0]==="z")json=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
@@ -1390,12 +1403,9 @@ function shareText(r){const s=r._s||stats(r.pts);return`${r.name} (${[km(s.dist)
 $("d-share").onclick=$("d-share2").onclick=()=>$("share").showModal();
 $("sh-close").onclick=()=>$("share").close();
 $("sh-link").onclick=async()=>{
-  const r=current,url=await makeLink(r),text=shareText(r)+"\nBekijk de route op de kaart en zet hem op je Wahoo of Garmin:\n"+url;$("share").close();
-  // kaartplaatje van de route meesturen, zodat WhatsApp de route laat zien; de link staat eronder
-  if(navigator.share&&navigator.canShare){toast("Kaartje maken…",8000);let file=null;
-    try{const blob=await mapImage(r);file=new File([blob],safeName(r.name)+".png",{type:"image/png"})}catch{}
-    $("toast").hidden=true;
-    if(file&&navigator.canShare({files:[file],text})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==="AbortError")return}}}
+  const r=current;$("share").close();toast("Link met kaartje maken…",15000);
+  let url=await makeLink(r);const short=await shortLink(r,url);$("toast").hidden=true;if(short)url=short;
+  const text=shareText(r)+"\nBekijk de route op de kaart en zet hem op je Wahoo of Garmin:\n"+url;
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Link gekopieerd. Plak hem in WhatsApp.")}catch{toast("Delen lukte niet")}
 };
@@ -2152,7 +2162,8 @@ async function receiveShare(){
     await caches.delete("routebak-share");
     if(files.length)await importFiles(files);
     const t=meta.text||"";const rl=t.match(/#r=([A-Za-z0-9_-]+)/);
-    if(rl)go("#r="+rl[1]);else if(/strava/i.test(t)){const u=t.match(/https?:\/\/\S+/);openStrava(u?u[0]:t)}
+    const sl=t.match(SHORT_RE);
+    if(rl)go("#r="+rl[1]);else if(sl)openShort(sl[1]);else if(/strava/i.test(t)){const u=t.match(/https?:\/\/\S+/);openStrava(u?u[0]:t)}
   }catch{toast("Het gedeelde bestand kon ik niet openen")}
 }
 
