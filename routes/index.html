@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Routebak</title>
 <meta name="description" content="Je fietsroutes op je telefoon: GPX, FIT en TCX bewaren, bekijken, bewerken en delen. Alles blijft op je eigen toestel.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Routebak">
+<meta property="og:title" content="Routebak: bekijk deze fietsroute">
+<meta property="og:description" content="Open de link om de route op de kaart te zien en hem op je Wahoo of Garmin te zetten.">
+<meta property="og:image" content="https://samvijverberg-sudo.github.io/kaartenbak/routes/deel.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://samvijverberg-sudo.github.io/kaartenbak/routes/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11161B" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -375,7 +384,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <h3>Route delen</h3>
   <p>Kies wat je stuurt, bijvoorbeeld in WhatsApp.</p>
   <div class="menu">
-    <button type="button" id="sh-link"><b>Link met kaart</b><span>Je vriend ziet de route meteen op de kaart en kan hem als GPX opslaan</span></button>
+    <button type="button" id="sh-link"><b>Link met kaart</b><span>Met een kaartplaatje van de route erbij. Je vriend tikt op de link en ziet de route meteen op de kaart</span></button>
     <button type="button" id="sh-gpx"><b>GPX-bestand</b><span>Voor Strava, Komoot, Garmin of Wahoo</span></button>
     <button type="button" id="sh-img"><b>Kaartplaatje</b><span>Een plaatje van de route met afstand en hoogtemeters</span></button>
     <button type="button" id="sh-multi"><b>📤 Meerdere routes delen…</b><span>Deze route samen met andere routes in één bestand</span></button>
@@ -1382,6 +1391,11 @@ $("d-share").onclick=$("d-share2").onclick=()=>$("share").showModal();
 $("sh-close").onclick=()=>$("share").close();
 $("sh-link").onclick=async()=>{
   const r=current,url=await makeLink(r),text=shareText(r)+"\nBekijk de route op de kaart en zet hem op je Wahoo of Garmin:\n"+url;$("share").close();
+  // kaartplaatje van de route meesturen, zodat WhatsApp de route laat zien; de link staat eronder
+  if(navigator.share&&navigator.canShare){toast("Kaartje maken…",8000);let file=null;
+    try{const blob=await mapImage(r);file=new File([blob],safeName(r.name)+".png",{type:"image/png"})}catch{}
+    $("toast").hidden=true;
+    if(file&&navigator.canShare({files:[file],text})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==="AbortError")return}}}
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Link gekopieerd. Plak hem in WhatsApp.")}catch{toast("Delen lukte niet")}
 };
