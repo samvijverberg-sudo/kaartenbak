@@ -1428,14 +1428,26 @@ const plSegs=new Map();
 try{const d=JSON.parse(localStorage.getItem("routebak-plan")||"null");if(d&&Array.isArray(d.wps))P.wps=d.wps.filter(w=>Array.isArray(w)&&isFinite(w[0])&&isFinite(w[1]));if(d&&d.prof)P.prof=d.prof}catch{}
 function plStore(){try{localStorage.setItem("routebak-plan",JSON.stringify({wps:P.wps,prof:P.prof}))}catch{}}
 function destPt(p,m,brg){const b=brg*RAD,la=p[0]+m*Math.cos(b)/110540,lo=p[1]+m*Math.sin(b)/(111320*Math.cos(p[0]*RAD));return[la,lo]}
+let brBusy=0;const brQ=[];
+function brSlot(){return new Promise(r=>{if(brBusy<2){brBusy++;r()}else brQ.push(r)})}
+function brFree(){const n=brQ.shift();if(n)n();else brBusy--}
 async function brSeg(a,b,prof){
   const key=prof+"|"+a[0].toFixed(6)+","+a[1].toFixed(6)+"|"+b[0].toFixed(6)+","+b[1].toFixed(6);
   if(plSegs.has(key))return plSegs.get(key);
   const pr=(async()=>{
     const u=`${BROUTER}?lonlats=${a[1].toFixed(6)},${a[0].toFixed(6)}|${b[1].toFixed(6)},${b[0].toFixed(6)}&profile=${prof}&alternativeidx=0&format=geojson`;
-    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
-    let res;try{res=await fetch(u,{signal:ctl.signal})}finally{clearTimeout(to)}
-    const txt=await res.text();if(!res.ok||txt[0]!=="{")throw new Error(/not mapped|no route|target island|from-position|to-position/i.test(txt)?"nopath":"server");
+    // de gratis server weigert soms even als het druk is: dan rustig opnieuw proberen
+    let txt="",res=null;
+    for(let att=0;att<4;att++){
+      if(att)await new Promise(r=>setTimeout(r,800*att+Math.random()*600));
+      await brSlot();
+      try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+        try{res=await fetch(u,{signal:ctl.signal});txt=await res.text()}finally{clearTimeout(to)}}
+      catch{res=null;txt=""}finally{brFree()}
+      if(res&&res.ok&&txt[0]==="{")break;
+      if(/not mapped|no route|target island|from-position|to-position/i.test(txt))throw new Error("nopath");
+    }
+    if(!res||!res.ok||txt[0]!=="{")throw new Error("server");
     const f=JSON.parse(txt).features[0],pr=f.properties,co=f.geometry.coordinates;
     const pts=co.map(c=>[c[1],c[0],c[2]!=null?+c[2]:null,null]);
     // ondergrond per punt: elke berichtregel geldt tot en met zijn eigen coordinaat
@@ -1540,7 +1552,7 @@ function showPlan(){
   current=shared=null;editing=null;$("v-list").hidden=true;$("v-detail").hidden=true;$("v-plan").hidden=false;window.scrollTo(0,0);
   $("pl-prof").value=P.prof;plFillStart();
   requestAnimationFrame(()=>{const first=!plMap;plEnsureMap();plMap.invalidateSize();
-    if(first){if(P.wps.length)plUpdate(true);else{const pl=places()[0],r0=routes[0];plMap.setView(pl?[pl.lat,pl.lon]:r0?ll(r0.pts[0]):[52.1,5.1],pl||r0?13:8);plUpdate()}}else plUpdate()});
+    if(first){if(P.wps.length)plUpdate(true);else{const pl=places()[0],r0=routes[0];plMap.setView(pl?[pl.lat,pl.lng]:r0?ll(r0.pts[0]):[52.1,5.1],pl||r0?13:8);plUpdate()}}else plUpdate()});
 }
 $("a-plan").onclick=()=>{$("add").close();go("#plan")};
 $("pl-back").onclick=()=>{history.replaceState(null,"",location.pathname);router()};
@@ -1556,7 +1568,7 @@ $("pl-make").onclick=async()=>{
   const v=$("pl-start").value,L0=+$("pl-km").value*1000;let s;
   try{if(v==="gps"){toast("Locatie zoeken…",10000);s=await getPos();$("toast").hidden=true}
     else if(v==="first"&&P.wps.length)s=P.wps[0].slice(0,2);
-    else if(v.startsWith("place")){const p=places()[+v.slice(5)];s=[p.lat,p.lon]}
+    else if(v.startsWith("place")){const p=places()[+v.slice(5)];s=[p.lat,p.lng]}
     else{const c=plMap.getCenter();s=[c.lat,c.lng]}}catch{toast("Je locatie lukte niet. Kies een andere start.");return}
   s=[+s[0].toFixed(6),+s[1].toFixed(6)];
   const btn=$("pl-make");btn.disabled=true;btn.textContent="Rondje zoeken…";P.busy=2;
