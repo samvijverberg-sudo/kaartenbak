@@ -525,6 +525,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     Voortaan: in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b> (onderaan of bij Toon meer). Open daarna de Routebak → <b>+ → Route plakken</b>.<br>
     Werkt voor FIT, GPX en TCX.<br>Zo hoort hij eruit te zien. Let op dat er in het laatste blok <b>Gecodeerd met Base64</b> staat (blauw), niet een grijs <i>Content</i>:<br><img src="opdracht-voorbeeld.jpg" alt="Voorbeeld van de opdracht Naar Routebak" loading="lazy" style="width:100%;max-width:340px;border-radius:12px;margin-top:8px;display:block"></div></details>
     <details><summary>Waarom springt mijn route niet naar een fietspad?</summary><div>Met opzet. Andere apps leggen een route over bekende paden, waardoor stukken door het bos of over een weiland verdwijnen. De Routebak doet dat nooit: wat je knipt of wist, verdwijnt; de rest blijft precies zoals je hem reed.</div></details>
+    <details><summary>Ik heb alleen Garmin, geen Strava</summary><div>Dat werkt ook prima.<br><b>Ritten:</b> open je rit op <b>connect.garmin.com</b>, tik op het tandwieltje en kies <b>Exporteren naar GPX</b> of <b>Exporteer origineel</b> (een zip-bestand). Zet het bestand in de Routebak met <b>+ → Bestand kiezen</b>.<br><b>Rechtstreeks van je Garmin:</b> sluit hem met een kabel aan op de computer; in de map <b>Garmin/Activity</b> staan je ritten als FIT-bestand.<br><b>Koersen:</b> kopieer de link van een koers in Garmin Connect en kies <b>+ → Link plakken</b>.<br><b>Naar je Garmin:</b> open een route en kies <b>GPX openen / delen → Garmin Connect</b>. Plannen, tekenen en delen werken allemaal zonder Strava. Alleen de padenkaart en heatmap van al je ritten hebben Strava nodig.</div></details>
     <details><summary>Hoe haal ik routes uit Strava?</summary><div><b>Voor iedereen:</b> kopieer de link van je rit of route in Strava en kies <b>+ → Link plakken</b>, of download de GPX en kies <b>+ → Route plakken</b> of <b>Bestand kiezen</b>. Een route van een ander sla je in Strava eerst op bij je eigen routes.<br><b>Verbinden met Strava</b> (+ → Uit mijn Strava) haalt je ritten met één tik binnen. Zolang Strava de Routebak nog niet heeft goedgekeurd, werkt dat alleen voor de maker van de app, of met een <b>eigen Strava-sleutel</b> (zie hieronder).</div></details>
     <details><summary>Strava zegt: limiet van verbonden sporters overschreden</summary><div>Strava laat nieuwe apps eerst maar één persoon koppelen. Zolang de Routebak nog niet is goedgekeurd door Strava, werkt Verbinden met Strava alleen voor de maker. Sluit dat scherm en gebruik <b>Link plakken</b>; dat werkt voor iedereen.</div></details>
     <details><summary>Strava koppelen met een eigen sleutel (niet wachten)</summary><div>Wil je nu al Strava koppelen? Maak dan je eigen Strava-sleutel (±5 minuten, eenmalig):<br>
@@ -829,6 +830,25 @@ function parseFIT(buf){
   return{pts,name,format:"FIT",kind:fitSport(sport,sub),maker:{1:"Garmin",32:"Wahoo"}[maker]||null};
 }
 async function gunzip(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}
+// Zip-bestanden (zoals Garmin "Exporteer origineel") uitpakken: alleen route- en ritbestanden
+async function unzipRoutes(f){
+  const buf=await f.arrayBuffer(),u8=new Uint8Array(buf),dv=new DataView(buf),out=[];
+  let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error("dit zip-bestand kan ik niet openen");
+  let n=dv.getUint16(e+10,true),off=dv.getUint32(e+16,true);
+  for(let k=0;k<n&&off+46<=u8.length;k++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+    const name=new TextDecoder().decode(u8.subarray(off+46,off+46+nl));off+=46+nl+xl+cl;
+    if(!/\.(fit|gpx|tcx|kml)$/i.test(name)||/(^|\/)(__MACOSX|\.)/.test(name))continue;
+    const ds=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),raw=u8.subarray(ds,ds+csize);
+    let data;if(method===0)data=raw;else if(method===8)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());else continue;
+    out.push(new File([data],name.split("/").pop()));
+  }
+  if(!out.length)throw new Error("in dit zip-bestand staat geen GPX, FIT, TCX of KML");
+  return out;
+}
+const isZip=async f=>{try{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());return h[0]===0x50&&h[1]===0x4b&&h[2]===3&&h[3]===4}catch{return false}};
 async function parseFile(f){
   let buf=await f.arrayBuffer(),u8=new Uint8Array(buf);
   if(u8[0]===0x1f&&u8[1]===0x8b){buf=await gunzip(buf);u8=new Uint8Array(buf)}
@@ -841,7 +861,8 @@ async function parseFile(f){
   if(pts.length<2)throw new Error("er staat geen route met GPS-punten in");
   const ok=q=>q[0]!=null&&q[1]!=null&&Math.abs(q[0])<=90&&Math.abs(q[1])<=180&&!(q[0]===0&&q[1]===0);
   const tracks=r.tracks?r.tracks.map(t=>({...t,pts:t.pts.filter(ok)})).filter(t=>t.pts.length>1):null;
-  return{name:(r.name&&r.name.trim())||prettyFile(f.name),pts,format:r.format,maker:r.maker||null,kind:r.kind||guessKind(f.name),tracks:tracks&&tracks.length>1?tracks:null,places:r.places||[]};
+  const gName=/^\d+_(ACTIVITY|COURSE)\b/i.test(f.name)&&!(r.name&&r.name.trim())?`Garmin-${/COURSE/i.test(f.name)?"koers":"rit"}${pts[0][3]!=null?" "+fdate(pts[0][3]):""}`:null;
+  return{name:gName||(r.name&&r.name.trim())||prettyFile(f.name),pts,format:r.format,maker:r.maker||null,kind:r.kind||guessKind(f.name),tracks:tracks&&tracks.length>1?tracks:null,places:r.places||[]};
 }
 
 /* ---------- GPX schrijven ---------- */
@@ -881,6 +902,7 @@ async function confirmKinds(list){
 }
 async function importFiles(files){
   let parsed=[];const backups=[];
+  {const all=[];for(const f of files){if(await isZip(f)){try{all.push(...await unzipRoutes(f))}catch(e){toast(`${f.name}: ${e.message}`,5000)}}else all.push(f)}files=all}
   for(const f of files){const bk=await readBackup(f);if(bk){backups.push(bk);continue}
     try{parsed.push({f,p:await parseFile(f)})}catch(e){toast(`${f.name}: ${e.message||"niet gelukt"}`,5000)}}
   for(const bk of backups)await importBackup(bk);
