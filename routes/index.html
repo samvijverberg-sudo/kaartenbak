@@ -381,7 +381,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <div class="menu">
     <a class="menu-a" id="a-shortcut" href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener"><b>📲 Opdracht ‘Naar Routebak’ installeren</b><span>iPhone, eenmalig: daarna deel je bestanden uit WhatsApp met één tik naar de Routebak</span></a>
     <button type="button" id="a-plan" class="primary"><b>🧭 Route plannen</b><span>Tik punten op de kaart of kies een rondje van zoveel km. Werkt overal, ook waar je nog nooit bent geweest</span></button>
-    <button type="button" id="a-tree"><b>🎄 Kerstboomroute</b><span>Een MTB-rondje in de vorm van een kerstboom, over echte paden</span></button>
+    <button type="button" id="a-tree"><b>✨ Vormroute (Strava-art)</b><span>Een rondje in de vorm van een kerstboom, hart, bierglas of 2027, over echte paden. Ook om hard te lopen</span></button>
     <button type="button" id="a-surprise"><b>🎲 Verrassingsroute</b><span>Een rondje van jouw eigen paden, zo lang als je wilt</span></button>
     <button type="button" id="a-paste"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
@@ -500,7 +500,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
 
 <dialog id="paden">
   <h3>🗺️ Mijn padenkaart</h3>
-  <p>Al je gereden ritten als achtergrondkaart. Ze komen <b>niet</b> in je lijst, maar de 🎄 kerstboom, 🎲 verrassingsroute en 🧲 tekenen gebruiken ze wél. Zo doen ook paden mee waar je ooit reed, bijvoorbeeld in het Uithofpark.</p>
+  <p>Al je gereden ritten als achtergrondkaart. Ze komen <b>niet</b> in je lijst, maar de ✨ vormroute, 🎲 verrassingsroute en 🧲 tekenen gebruiken ze wél. Zo doen ook paden mee waar je ooit reed, bijvoorbeeld in het Uithofpark.</p>
   <div id="pd-map" style="height:240px;border-radius:12px;margin-bottom:10px"></div>
   <div class="status" id="pd-stat" style="margin-bottom:10px"></div>
   <label style="display:block;font-weight:600;margin-bottom:6px">Welke ritten?</label>
@@ -541,7 +541,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <details><summary>Hoe werkt de verrassingsroute?</summary><div>Kies <b>+ → 🎲 Verrassingsroute</b>, stel het aantal km in, kies eventueel soort, start en eind (bijv. <b>Kies op de kaart</b>, of een vaste plek zoals <b>Het Hof 🍻</b> via <b>＋ Vaste plek toevoegen</b>) en tik op <b>Verras me</b>. De Routebak legt al je routes over elkaar, zoekt de plekken waar ze elkaar raken en knoopt stukken aan elkaar tot een rondje vanaf je locatie. Stukken uit MTB- en gravelroutes krijgen voorrang; kies bij <b>Soort</b> bijvoorbeeld <b>MTB</b> om alleen je MTB-routes te gebruiken. Hoe meer routes je hebt, hoe leuker de verrassing. Het rondje gaat alleen over paden die in je eigen routes zitten; of iets écht onverhard of toegankelijk is, weet de app niet. Bevalt hij? <b>Opslaan</b>. Anders: <b>Andere verrassing</b>.</div></details>
     <details><summary>Hoe voeg ik twee routes samen?</summary><div>Open de eerste route → <b>Bewerken</b> → <b>Andere route erachter plakken</b> en kies de tweede. De app draait die zelf om als hij dan beter aansluit; het gat ertussen wordt een rechte lijn. Kort het geheel daarna eventueel in met de schuifjes en tik op <b>Opslaan</b>. Wil je de losse routes houden? Maak dan eerst een kopie via Delen → GPX-bestand, of gebruik <b>Origineel terugzetten</b> als je spijt hebt.</div></details>
     <details><summary>Kan ik mijn routes met een vriend delen?</summary><div>Ja. Tik op <b>📤 Delen</b> boven je lijst (of ••• → 📤 Routes delen), vink de routes aan en tik op <b>Delen</b>. Tijden en datums worden standaard weggelaten; vaste plekken zoals Het Hof kunnen mee. Je vriend zet het bestand in zijn Routebak met <b>Naar Routebak → Route plakken</b> of <b>Bestand kiezen</b>; alle routes komen er los in. Een volledige back-up (••• → Back-up maken) kan ook, maar bevat alles, ook tijden.</div></details>
-    <details><summary>Hoe maak ik een kerstboomroute?</summary><div>Tik op <b>+ → 🎄 Kerstboomroute</b>, kies je start (bijv. Het Hof) en de afstand (tot 60 km). De app legt een kerstboom over de kaart en zoekt echte paden die de vorm volgen. Bij <b>MTB</b> krijgen je eigen MTB-routes en onverharde paden voorrang; kies <b>Ook fietspaden</b> voor een strakkere boom. Bevalt hij niet? Tik op <b>🎄 Andere boom</b>. De paden komen van OpenStreetMap: kijk zelf of je overal mag fietsen. Rijd je hem met je Wahoo of Garmin, dan staat er na afloop een kerstboom in Strava.</div></details>
+    <details><summary>Hoe maak ik een vormroute (Strava-art)?</summary><div>Tik op <b>+ → ✨ Vormroute</b>, kies een vorm (🎄 kerstboom, ❤️ hart, 🍺 bierglas of 🎆 2027), je start (bijv. Het Hof) en de afstand. De app legt de vorm over de kaart en zoekt echte paden die hem volgen. Bij <b>MTB</b> krijgen je eigen MTB-routes en onverharde paden voorrang; <b>Ook fietspaden</b> geeft een strakkere vorm. Kies <b>🏃 Hardlopen</b> voor een looproute (3 tot 42 km) over voetpaden, parken en straatjes. Bevalt hij niet? Tik op <b>Andere</b>. Tip: 2027 wordt pas goed leesbaar vanaf zo’n 40 km fietsen of 15 km lopen. De paden komen van OpenStreetMap: kijk zelf of je er overal mag komen. Rijd of loop je hem met je Wahoo, Garmin of telefoon, dan staat de vorm na afloop in Strava.</div></details>
     <details><summary>Wat is Mijn padenkaart?</summary><div>Via <b>••• → 🗺️ Mijn padenkaart</b> haalt de app met één tik al je ritten uit Strava op (kies zelf welke soorten, standaard MTB en gravel). Ze komen <b>niet</b> in je lijst, maar dienen als achtergrond: de 🎄 kerstboom, 🎲 verrassingsroute en 🧲 tekenen gebruiken ze, zodat ook paden meedoen waar je ooit reed. Strava geeft eerst een grove lijn; de precieze lijnen komen daarna vanzelf binnen terwijl de app open is (Strava staat ongeveer 85 per kwartier toe). Geen Strava? Voeg GPX- of FIT-bestanden toe met <b>＋ Bestanden</b>. Nieuwe ritten komen er elke dag vanzelf bij als je de app opent.</div></details>
     <details><summary>Kan ik een heatmap van mijn ritten zien?</summary><div>Ja. Tik op een routekaart op het <b>lagen-icoon</b> rechtsboven en zet <b>🔥 Mijn heatmap</b> aan: hoe feller de kleur, hoe vaker je er reed. De heatmap gebruikt je routes en je 🗺️ padenkaart. Bij tekenen met 🧲 verschijnt hij vanzelf, zodat je ziet waar je lijn naartoe kan. De heatmap van álle Strava-sporters kan de app niet tonen; die geeft Strava niet vrij.</div></details>
     <details><summary>Iemand stuurt me zijn back-up. Hoe zet ik die erbij?</summary><div>Tik op <b>+ → Back-up of routes van iemand</b> en kies het bestand (.json). <b>Route plakken</b>, <b>Bestand kiezen</b> en <b>Naar Routebak</b> herkennen een back-up ook. De routes komen <b>erbij</b>: je eigen routes blijven staan, en routes die je al hebt worden overgeslagen. Staan er vaste plekken in, dan vraagt de app of je die wilt overnemen.</div></details>
@@ -582,10 +582,10 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <h3 id="sr-title">🎲 Verrassingsroute</h3>
   <p id="sr-intro">De Routebak knoopt stukken van al je routes aan elkaar tot een rondje. MTB- en gravelstukken krijgen voorrang.</p>
   <label style="display:block;font-weight:600;margin-bottom:4px">Vorm</label>
-  <select id="sr-shape" style="margin-bottom:12px"><option value="">Vrij rondje</option><option value="tree">🎄 Kerstboom</option></select>
+  <select id="sr-shape" style="margin-bottom:12px"><option value="">Vrij rondje</option><option value="tree">🎄 Kerstboom</option><option value="heart">❤️ Hart</option><option value="beer">🍺 Bierglas</option><option value="y2027">🎆 2027</option></select>
   <div id="sr-treeopts" hidden><label style="display:block;font-weight:600;margin-bottom:4px">Paden</label>
-  <select id="sr-src" style="margin-bottom:8px"><option value="osm-mtb">MTB: zo veel mogelijk onverhard</option><option value="osm-all">Ook fietspaden en straatjes (strakkere boom)</option><option value="own">Alleen mijn MTB-routes en 🗺️ padenkaart</option><option value="list">Alleen MTB-routes uit mijn lijst</option></select>
-  <div class="status" style="margin-bottom:12px">De boom start en eindigt bij je start. Je eigen MTB-routes krijgen voorrang, de rest komt van OpenStreetMap; daarvoor gaat het gebied rond je start naar overpass-api.de. Rijd je hem straks, dan staat er een kerstboom in Strava.<button class="btn ghost small" type="button" id="sr-paden" style="margin-top:8px">🗺️ Meer paden: Mijn padenkaart</button></div></div>
+  <select id="sr-src" style="margin-bottom:8px"><option value="osm-mtb">MTB: zo veel mogelijk onverhard</option><option value="osm-all">Ook fietspaden en straatjes (strakkere boom)</option><option value="own">Alleen mijn MTB-routes en 🗺️ padenkaart</option><option value="list">Alleen MTB-routes uit mijn lijst</option><option value="run">🏃 Hardlopen: voetpaden, parken en straatjes</option></select>
+  <div class="status" style="margin-bottom:12px">De boom start en eindigt bij je start. Je eigen MTB-routes krijgen voorrang, de rest komt van OpenStreetMap; daarvoor gaat het gebied rond je start naar overpass-api.de. Rijd of loop je hem straks, dan staat de vorm in Strava.<span id="sr-shapetip"></span><button class="btn ghost small" type="button" id="sr-paden" style="margin-top:8px">🗺️ Meer paden: Mijn padenkaart</button></div></div>
   <label style="display:block;font-weight:600;margin-bottom:4px">Afstand: <span id="sr-kmv">35</span> km</label>
   <input type="range" id="sr-km" min="10" max="120" step="5" value="35" style="padding:0;border:0;background:none;accent-color:var(--route);margin-bottom:12px">
   <div id="sr-poolwrap"><label style="display:block;font-weight:600;margin-bottom:4px">Paden</label>
@@ -634,7 +634,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
-    <button type="button" id="m-paden"><b>🗺️ Mijn padenkaart</b><span id="m-paden-sub">Haal al je ritten uit Strava als achtergrond voor kerstboom, verrassing en tekenen</span></button>
+    <button type="button" id="m-paden"><b>🗺️ Mijn padenkaart</b><span id="m-paden-sub">Haal al je ritten uit Strava als achtergrond voor vormroute, verrassing en tekenen</span></button>
     <button type="button" id="m-places"><b>📍 Vaste plekken</b><span id="m-places-sub">Bijv. Het Hof, Werk, Thuis: hernoemen of wissen</span></button>
     <button type="button" id="m-sharesel"><b>📤 Routes delen</b><span>Kies welke routes je naar een vriend stuurt (één bestand)</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes. iPhone: kies Bewaar in Bestanden → iCloud Drive</span></button>
@@ -1138,7 +1138,7 @@ function showStats(r){
 function showDetail(r,isShared){
   current=r;shared=isShared?r:null;
   $("v-plan").hidden=true;$("v-list").hidden=true;$("v-detail").hidden=false;$("edit").hidden=true;
-  $("d-name").textContent=r.name;$("d-sharedbanner").hidden=!isShared;$("d-sharedbanner").textContent=r.surprise==="tree"?"🎄 Kerstboomroute. Bevalt hij? Sla hem op, of vraag een andere boom.":r.surprise?"Verrassingsroute van jouw eigen paden. Bevalt hij? Sla hem op, of vraag een andere.":"Deze route is met je gedeeld. Bekijk hem, zet hem op je Wahoo of Garmin, of sla hem op in je eigen Routebak.";$("d-again").hidden=!r.surprise;$("d-again").textContent=r.surprise==="tree"?"🎄 Andere boom":"🎲 Andere verrassing";$("s-kindtile").classList.toggle("pick",!isShared);
+  $("d-name").textContent=r.name;$("d-sharedbanner").hidden=!isShared;$("d-sharedbanner").textContent=r.surprise==="tree"?`${r.shapeEmoji||"🎄"} ${r.shapeName||"Kerstboom"}-route. Bevalt hij? Sla hem op, of vraag een andere.`:r.surprise?"Verrassingsroute van jouw eigen paden. Bevalt hij? Sla hem op, of vraag een andere.":"Deze route is met je gedeeld. Bekijk hem, zet hem op je Wahoo of Garmin, of sla hem op in je eigen Routebak.";$("d-again").hidden=!r.surprise;$("d-again").textContent=r.surprise==="tree"?`${r.shapeEmoji||"🎄"} ${r.shapeAnder||"Andere boom"}`:"🎲 Andere verrassing";$("s-kindtile").classList.toggle("pick",!isShared);
   $("d-actions").hidden=!!isShared;$("d-sharedactions").hidden=!isShared;$("d-share").hidden=!!isShared;
   const note=$("d-note");note.textContent="";
   if(r.note)note.append(r.note);
@@ -1163,7 +1163,7 @@ $("back").onclick=()=>{if(cameFromList){cameFromList=false;history.back()}else{h
 $("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast(IOS?"Tik op het deel-icoon en kies ELEMNT, Garmin Connect of WhatsApp":"GPX gedownload",5000)};
 $("d-del").onclick=async()=>{if(!await ask("Route wissen?",`"${current.name}" wordt van dit toestel gewist.`,"Wissen"))return;
   await dbDel(current.id);routes=routes.filter(r=>r!==current);toast("Gewist");$("back").onclick()};
-$("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;delete r.surprise;{const k=await askKind(r.kind||"",`“${r.name}”`);if(k!==undefined)r.kind=k}await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
+$("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;delete r.surprise;delete r.shapeName;delete r.shapeEmoji;delete r.shapeAnder;{const k=await askKind(r.kind||"",`“${r.name}”`);if(k!==undefined)r.kind=k}await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
 
 /* ---------- Bewerken ---------- */
 let editing=null;
@@ -1812,9 +1812,9 @@ function srFillPlaces(){
 }
 function srPlacePt(v){if(!v||!v.startsWith("place:"))return null;const p=places()[+v.slice(6)];return p?[p.lat,p.lng]:null}
 function srUpdateMap(){
-  const tree=$("sr-shape").value==="tree";$("sr-treeopts").hidden=!tree;$("sr-kindwrap").hidden=tree;$("sr-poolwrap").hidden=tree;$("sr-endwrap").hidden=tree;if(tree)$("sr-end").value="same";
-  $("sr-go").textContent=tree?"🎄 Maak de kerstboom":"Verras me";$("sr-title").textContent=tree?"🎄 Kerstboomroute":"🎲 Verrassingsroute";
-  $("sr-intro").textContent=tree?"De Routebak legt een kerstboom over de kaart en zoekt echte paden die de vorm zo goed mogelijk volgen.":"De Routebak knoopt stukken van al je routes aan elkaar tot een rondje. MTB- en gravelstukken krijgen voorrang.";
+  const tree=!!SHAPES[$("sr-shape").value],SH=SHAPES[$("sr-shape").value];$("sr-treeopts").hidden=!tree;srKmRange();if(tree)$("sr-shapetip").textContent=SH.tip||"";$("sr-kindwrap").hidden=tree;$("sr-poolwrap").hidden=tree;$("sr-endwrap").hidden=tree;if(tree)$("sr-end").value="same";
+  $("sr-go").textContent=tree?`${SH.emoji} Maak ${SH.maak}`:"Verras me";$("sr-title").textContent=tree?"✨ Vormroute":"🎲 Verrassingsroute";
+  $("sr-intro").textContent=tree?`De Routebak legt een ${SH.name==="2027"?"2027":SH.name.toLowerCase()} over de kaart en zoekt echte paden die de vorm zo goed mogelijk volgen. Rijd of loop hem, en de vorm staat in Strava.`:"De Routebak knoopt stukken van al je routes aan elkaar tot een rondje. MTB- en gravelstukken krijgen voorrang.";
   $("sr-abnote").hidden=$("sr-end").value==="same";
   const sm=$("sr-start").value==="map",em=$("sr-end").value==="map";$("sr-mapwrap").hidden=!(sm||em||srAdding);if(!(sm||em||srAdding))return;
   if(!srMap){srMap=L.map("sr-map",{zoomControl:true,attributionControl:false});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(srMap);srLayer=L.layerGroup().addTo(srMap);
@@ -1870,16 +1870,26 @@ function makePath(net,start,end,target){
     const score=Math.abs(L2-target)/target+reuse/target*1.5;if(!best||score<best.score)best={full,len:L2,score,reuse};if(score<0.12)break}
   return best;
 }
-/* ---------- Vormroute: 🎄 kerstboom over echte paden ---------- */
+/* ---------- Vormroute: kerstboom, hart, bierglas, 2027 over echte paden ---------- */
 // Omtrek van een boom (hoogte 1). Start/eind onderaan midden de stam, daarna met de klok mee.
 const TREE=[[0,0],[-.07,0],[-.07,.12],[-.42,.12],[-.16,.40],[-.32,.40],[-.10,.66],[-.22,.66],[0,.97],[.22,.66],[.10,.66],[.32,.40],[.16,.40],[.42,.12],[.07,.12],[.07,0]];
-const TREE_PER=(()=>{let l=0;for(let i=0;i<TREE.length;i++){const a=TREE[i],b=TREE[(i+1)%TREE.length];l+=Math.hypot(b[0]-a[0],b[1]-a[1])}return l})();
+const HEART=(()=>{const o=[];for(let i=0;i<28;i++){const t=Math.PI+i/28*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);o.push([x/34,(y+17)/34])}return o})();
+const BEER=[[0,0],[.55,0],[.55,.25],[.82,.25],[.82,.65],[.55,.65],[.55,.82],[.46,1],[.37,.82],[.28,1],[.19,.82],[.1,1],[0,.82]];
+// één doorgaande lijn: 2 – 0 – 2 – 7, en terug over een streep boven de cijfers
+const Y2027=[[0,1],[.5,1],[.5,.5],[0,.5],[0,0],[.5,0],[.67,0],[.67,1],[1.17,1],[1.17,0],[.67,0],[1.17,0],[1.17,1],[1.34,1],[1.84,1],[1.84,.5],[1.34,.5],[1.34,0],[1.84,0],[2.2,0],[2.51,1],[2.01,1],[2.01,1.3],[0,1.3]];
+const perOf=P=>{let l=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];l+=Math.hypot(b[0]-a[0],b[1]-a[1])}return l};
+const SHAPES={tree:{pts:TREE,name:"Kerstboom",emoji:"🎄",rots:[-20,-10,0,10,20],maak:"de kerstboom",ander:"Andere boom"},heart:{pts:HEART,name:"Hart",emoji:"❤️",rots:[-20,-10,0,10,20],maak:"het hart",ander:"Ander hart"},
+  beer:{pts:BEER,name:"Bierglas",emoji:"🍺",rots:[-10,0,10],maak:"het bierglas",ander:"Ander bierglas"},y2027:{pts:Y2027,name:"2027",emoji:"🎆",rots:[-8,0,8],maak:"2027",ander:"Andere 2027",tip:" Tip: cijfers worden pas leesbaar vanaf zo’n 40 km fietsen; het rechte wegenraster van het Westland werkt het best."}};
+Object.values(SHAPES).forEach(S=>{S.per=perOf(S.pts);S.ht=Math.max(...S.pts.map(p=>p[1]))-Math.min(...S.pts.map(p=>p[1]));S.wd=Math.max(...S.pts.map(p=>p[0]))-Math.min(...S.pts.map(p=>p[0]))});
+let SHAPE=SHAPES.tree;
+const TREE_PER=perOf(TREE);
 const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const osmCache=new Map();const treeSeen=new Set();
-async function fetchOsm(c,rad){
-  const key=c[0].toFixed(3)+","+c[1].toFixed(3)+","+Math.ceil(rad/1000);if(osmCache.has(key))return osmCache.get(key);
+async function fetchOsm(c,rad,run){
+  const key=(run?"run:":"")+c[0].toFixed(3)+","+c[1].toFixed(3)+","+Math.ceil(rad/1000);if(osmCache.has(key))return osmCache.get(key);
   const dla=rad/110540,dlo=rad/(111320*Math.cos(c[0]*RAD));const bb=[c[0]-dla,c[1]-dlo,c[0]+dla,c[1]+dlo].map(v=>v.toFixed(5)).join(",");
-  const q=`[out:json][timeout:120];(way["highway"~"^(path|track|cycleway|bridleway|unclassified|residential|living_street|tertiary|pedestrian|road|service)$"]["access"!~"^(private|no)$"]["bicycle"!~"^(no|dismount)$"]["service"!~"^(parking_aisle|driveway|drive-through)$"](${bb});way["highway"="footway"]["bicycle"~"^(yes|designated|permissive)$"](${bb}););out tags geom qt;`;
+  const q=run?`[out:json][timeout:120];way["highway"~"^(path|track|footway|pedestrian|steps|cycleway|bridleway|unclassified|residential|living_street|tertiary|road|service)$"]["access"!~"^(private|no)$"]["foot"!~"^(no|private)$"]["service"!~"^(parking_aisle|driveway|drive-through)$"](${bb});out tags geom qt;`
+    :`[out:json][timeout:120];(way["highway"~"^(path|track|cycleway|bridleway|unclassified|residential|living_street|tertiary|pedestrian|road|service)$"]["access"!~"^(private|no)$"]["bicycle"!~"^(no|dismount)$"]["service"!~"^(parking_aisle|driveway|drive-through)$"](${bb});way["highway"="footway"]["bicycle"~"^(yes|designated|permissive)$"](${bb}););out tags geom qt;`;
   let last;
   for(const url of OVERPASS){
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),150000);
@@ -1891,6 +1901,7 @@ async function fetchOsm(c,rad){
 const UNPAVED=/^(unpaved|ground|dirt|earth|grass|sand|gravel|fine_gravel|compacted|mud|woodchips|pebblestone|rock)$/;
 function osmWeight(t,mode){
   const h=t.highway,s=t.surface||"",mtb=mode!=="all";
+  if(mode==="run"){const w={footway:.7,path:.6,pedestrian:.8,track:.7,bridleway:.8,living_street:.9,residential:1,service:1.3,unclassified:1.2,road:1.3,cycleway:1.3,tertiary:1.8,steps:2}[h];return w==null?null:w}
   let w={path:mtb?.5:.8,track:mtb?.5:.8,bridleway:mtb?.55:.9,cycleway:mtb?1:.75,footway:mtb?1.1:1.1,residential:mtb?1.35:1,living_street:mtb?1.4:1.1,unclassified:mtb?1.3:1,road:1.3,service:mtb?1.5:1.3,pedestrian:mtb?1.6:1.4,tertiary:mtb?1.9:1.4}[h];
   if(w==null)return null;
   if(mtb){if(UNPAVED.test(s)||t["mtb:scale"])w*=.8;else if(/^(asphalt|paved|concrete)$/.test(s)&&(h==="path"||h==="track"))w*=1.4}
@@ -1931,8 +1942,8 @@ function segDist(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=
 function polyDist(px,py,P){let m=Infinity;for(let i=1;i<P.length;i++)m=Math.min(m,segDist(px,py,P[i-1],P[i]));return m}
 // Boom plaatsen: ankerpunt (hoek van de boom) op de start, draaien en schalen
 function treeShape(H,anchor,rot,sc){
-  const a=TREE[anchor],c=Math.cos(rot),s=Math.sin(rot),out=[];
-  for(let i=0;i<=TREE.length;i++){const p=TREE[(anchor+i)%TREE.length],x=(p[0]-a[0])*H*sc,y=(p[1]-a[1])*H*sc;out.push([x*c-y*s,x*s+y*c])}
+  const P=SHAPE.pts,a=P[anchor],c=Math.cos(rot),s=Math.sin(rot),out=[];
+  for(let i=0;i<=P.length;i++){const p=P[(anchor+i)%P.length],x=(p[0]-a[0])*H*sc,y=(p[1]-a[1])*H*sc;out.push([x*c-y*s,x*s+y*c])}
   return out;
 }
 function samplePoly(P,step){const out=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/step));for(let j=0;j<n;j++)out.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return out}
@@ -1970,51 +1981,53 @@ function routeTree(net,shape,T){
 }
 async function treeGo(){
   const st=$("sr-status");st.classList.remove("err");const fail=m=>{st.classList.add("err");st.textContent=m};
-  const target=+$("sr-km").value*1000;if(target>60000)return fail("Kies voor de kerstboom maximaal 60 km. Groter wordt de kaart te zwaar voor je telefoon.");
+  SHAPE=SHAPES[$("sr-shape").value]||SHAPES.tree;const SN=SHAPE.name.toLowerCase(),run=$("sr-src").value==="run";
+  const target=+$("sr-km").value*1000;if(target>60000)return fail("Kies voor een vormroute maximaal 60 km. Groter wordt de kaart te zwaar voor je telefoon.");
   let from;const sp=srPlacePt($("sr-start").value);
   if(sp)from=sp;else if($("sr-start").value==="map"){if(!srPick.start)return fail("Tik eerst je start op de kaart.");from=srPick.start}
   else if($("sr-start").value==="gps"){try{from=await getPos()}catch{return fail("Je locatie is niet beschikbaar. Kies een vaste plek of tik je start op de kaart.")}}
   else{if(!routes.length)return fail("Kies een start.");const r=[...routes].sort((a,b)=>b.createdAt-a.createdAt)[0];from=[r.pts[0][0],r.pts[0][1]]}
-  try{localStorage.setItem("routebak-srpref",JSON.stringify({"sr-start":$("sr-start").value,"sr-end":"same","sr-shape":"tree","sr-src":$("sr-src").value}))}catch{}
-  const src=$("sr-src").value;const H=target/(TREE_PER*1.18);const rad=H*1.25*1.06+800;let net,own=false;
+  try{localStorage.setItem("routebak-srpref",JSON.stringify({"sr-start":$("sr-start").value,"sr-end":"same","sr-shape":$("sr-shape").value,"sr-src":$("sr-src").value}))}catch{}
+  const src=$("sr-src").value;const H=target/(SHAPE.per*1.18);const rad=H*Math.max(SHAPE.ht,SHAPE.wd)*1.25*1.06+800;let net,own=false;
   $("sr-go").disabled=true;
   try{
     if(src!=="own"&&src!=="list"){st.textContent="Paden ophalen bij OpenStreetMap… (kan even duren)";
-      try{net=osmNet(await fetchOsm(from,rad),src==="osm-all"?"all":"mtb")}catch(e){own=true;st.textContent="OpenStreetMap is nu niet bereikbaar. Ik gebruik je eigen routes…"}}
-    const listOnly=src==="list",inBox=nearBox(from,rad),allOwn=(listOnly?routes:routes.concat(pdUse())).filter(inBox),mtbR=allOwn.filter(r=>r.kind==="mtb"||r.kind==="gravel"),ownList=src==="osm-all"?allOwn:(mtbR.length?mtbR:allOwn);
+      try{net=osmNet(await fetchOsm(from,rad,run),run?"run":src==="osm-all"?"all":"mtb")}catch(e){own=true;st.textContent="OpenStreetMap is nu niet bereikbaar. Ik gebruik je eigen routes…"}}
+    const listOnly=src==="list",inBox=nearBox(from,rad),allOwn=(listOnly?routes:routes.concat(pdUse())).filter(inBox),mtbR=allOwn.filter(r=>run?(r.kind==="run"||r.kind==="walk"):(r.kind==="mtb"||r.kind==="gravel")),ownList=src==="osm-all"?allOwn:run?mtbR:(mtbR.length?mtbR:allOwn);
     if(!net){own=true;net=buildNet(mtbR.length&&src!=="osm-all"?"mtb":"",inBox,listOnly);if(src!=="osm-all"&&!net.nodes.size)net=buildNet("",inBox,listOnly)}
     projNet(net,from);
-    if(!own){net.rad=rad;addOwn(net,ownList,src==="osm-all"?.7:.5)}
+    if(!own){net.rad=rad;if(ownList.length)addOwn(net,ownList,src==="osm-all"||run?.7:.5)}
     const[sn,sd]=nearXY(net,0,0,3000);if(!sn)return fail(own?"Er ligt geen route van je binnen 3 km van je start. Probeer het met paden van OpenStreetMap.":"Rond je start vind ik geen paden.");
-    st.textContent="Boom passen op de kaart…";await new Promise(r=>setTimeout(r,20));
-    const T=Math.max(100,H*(src==="osm-all"?.03:.04));
+    st.textContent=`${SHAPE.name} passen op de kaart…`;await new Promise(r=>setTimeout(r,20));
+    const T=Math.max(run?60:100,H*(src==="osm-all"||run?.03:.04));
     // snelle voorselectie: hoeveel van de boom ligt dicht bij een (goed) pad?
     const cands=[];
-    for(let a=0;a<TREE.length;a++){await new Promise(r=>setTimeout(r,0));for(const rot of[-20,-10,0,10,20])for(const sc of[.85,1,1.15]){
+    const anchors=SHAPE.pts.length>16?SHAPE.pts.map((_,i)=>i).filter(i=>i%Math.ceil(SHAPE.pts.length/16)===0):SHAPE.pts.map((_,i)=>i);
+    for(const a of anchors){await new Promise(r=>setTimeout(r,0));for(const rot of SHAPE.rots)for(const sc of[.85,1,1.15]){
       const sh=treeShape(H,a,rot*RAD,sc);let s=0;const sm=samplePoly(sh,Math.max(60,H/60));
       for(const p of sm){const[n,d]=nearXY(net,p[0],p[1],T*1.5);s+=n?d/T+.35*n.bw:2.2}
-      cands.push({sig:a+"/"+rot+"/"+sc,sh,sc,rot,pre:s/sm.length+Math.abs(sc-1)*.3+Math.abs(rot)/20*.5})}}
+      cands.push({sig:SHAPE.name+a+"/"+rot+"/"+sc,sh,sc,rot,pre:s/sm.length+Math.abs(sc-1)*.3+Math.abs(rot)/20*.5})}}
     cands.sort((x,y)=>x.pre-y.pre);
     const pick=cands.filter(c=>!treeSeen.has(c.sig)).slice(0,6);if(!pick.length){treeSeen.clear();pick.push(...cands.slice(0,6))}
     let best=null;
-    for(let i=0;i<pick.length;i++){st.textContent=`Boom passen op de kaart… ${i+1}/${pick.length}`;await new Promise(r=>setTimeout(r,0));
+    for(let i=0;i<pick.length;i++){st.textContent=`${SHAPE.name} passen op de kaart… ${i+1}/${pick.length}`;await new Promise(r=>setTimeout(r,0));
       const c=pick[i],res=routeTree(net,c.sh,T);if(!res)continue;
       res.score=res.dev/T+Math.abs(res.len-target)/target*1.5+(own?0:.25*res.mw)+Math.abs(c.rot)/20*.6;res.sig=c.sig;if(!best||res.score<best.score)best=res}
-    if(best&&own&&best.dev>T*.75)return fail(src==="own"||src==="list"?"Met je eigen routes wordt het hier geen herkenbare boom. Kies bij Paden ‘MTB’, dan gebruik ik de paden van OpenStreetMap.":"OpenStreetMap is nu niet bereikbaar, en met je eigen routes wordt het geen herkenbare boom. Probeer het zo nog eens.");
-    if(!best)return fail(own?"Met je eigen routes lukt hier geen kerstboom. Probeer de paden van OpenStreetMap.":"Ik kon hier geen kerstboom maken. Probeer een andere afstand.");
+    if(best&&own&&best.dev>T*.75)return fail(src==="own"||src==="list"?`Met je eigen routes wordt het hier geen herkenbare ${SN}. Kies bij Paden ‘MTB’ of ‘Hardlopen’, dan gebruik ik de paden van OpenStreetMap.`:`OpenStreetMap is nu niet bereikbaar, en met je eigen routes wordt het geen herkenbare ${SN}. Probeer het zo nog eens.`);
+    if(!best)return fail(own?`Met je eigen routes lukt hier geen ${SN}. Probeer de paden van OpenStreetMap.`:`Ik kon hier geen ${SN} maken. Probeer een andere afstand.`);
     treeSeen.add(best.sig);
     const pts=best.full.map(k=>{const n=net.nodes.get(k);return[n.la,n.lo,null,null]});
     if(sd>30)pts.unshift([from[0],from[1],null,null]),pts.push([from[0],from[1],null,null]);
-    const kind=src==="osm-all"?"":"mtb";lastSurprise={target:$("sr-km").value,start:$("sr-start").value,tree:true};
+    const kind=run?"run":src==="osm-all"?"":"mtb";lastSurprise={target:$("sr-km").value,start:$("sr-start").value,tree:true};
     const startName=$("sr-start").selectedOptions[0].text.replace(/^📍 /,"");
-    const r={id:"verrassing",name:`🎄 Kerstboom ${nf0.format(best.len/1000)} km`,kind,
-      note:[`Kerstboomroute vanaf ${startName}.`,own?(src==="list"?"Gemaakt van de routes in je lijst.":src==="own"?"Gemaakt van je eigen routes en je padenkaart.":"OpenStreetMap was niet bereikbaar, dus gemaakt van je eigen routes."):(best.ownLen>500?`${(Math.round(best.ownLen/100)/10).toLocaleString("nl-NL")} km gaat over je eigen ${src==="osm-all"?"":"MTB-"}routes, de rest over paden uit OpenStreetMap: kijk zelf of je daar overal mag fietsen.`:"Paden uit OpenStreetMap: kijk zelf of je overal mag fietsen."),best.dev>T*.6?"De vorm is hier wat hoekig: er liggen niet overal paden. Probeer ‘Andere boom’ of een andere afstand.":""].filter(Boolean).join(" "),
-      format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:"tree"};
+    const r={id:"verrassing",name:`${SHAPE.emoji} ${SHAPE.name}${run?" hardlopen":""} ${(best.len/1000).toLocaleString("nl-NL",{maximumFractionDigits:best.len<20000?1:0})} km`,kind,
+      note:[`${SHAPE.name}-route vanaf ${startName}.`,own?(src==="list"?"Gemaakt van de routes in je lijst.":src==="own"?"Gemaakt van je eigen routes en je padenkaart.":"OpenStreetMap was niet bereikbaar, dus gemaakt van je eigen routes."):(best.ownLen>500?`${(Math.round(best.ownLen/100)/10).toLocaleString("nl-NL")} km gaat over je eigen ${src==="osm-all"?"":"MTB-"}routes, de rest over paden uit OpenStreetMap: kijk zelf of je daar overal mag fietsen.`:`Paden uit OpenStreetMap: kijk zelf of je overal mag ${run?"lopen":"fietsen"}.`),best.dev>T*.6?"De vorm is hier wat hoekig: er liggen niet overal paden. Tik op ‘Andere’ of kies een andere afstand.":""].filter(Boolean).join(" "),
+      format:"GPX",source:"",createdAt:Date.now(),pts,orig:null,surprise:"tree",shapeName:SHAPE.name,shapeEmoji:SHAPE.emoji,shapeAnder:SHAPE.ander};
     st.textContent="";$("surprise").close();cameFromList=false;showDetail(r,true);
   }finally{$("sr-go").disabled=false}
 }
 async function surpriseGo(){
-  if($("sr-shape").value==="tree")return treeGo();
+  if(SHAPES[$("sr-shape").value])return treeGo();
   const st=$("sr-status");st.classList.remove("err");
   const noPd=$("sr-pool").value==="list";try{localStorage.setItem("routebak-srpool",$("sr-pool").value)}catch{}const all=noPd?routes.slice():routes.concat(pdUse());
   if(all.length<2){st.classList.add("err");st.textContent=noPd?"Je hebt minstens een paar routes in je lijst nodig. Kies bij Paden ‘Mijn routes én padenkaart’ om ook je padenkaart te gebruiken.":"Je hebt minstens een paar routes nodig. Hoe meer routes, hoe leuker de verrassing. Tip: ••• → 🗺️ Mijn padenkaart haalt al je ritten uit Strava.";return}
@@ -2048,8 +2061,12 @@ $("a-surprise").onclick=()=>{$("add").close();$("sr-status").textContent="";$("s
   const sel=$("sr-kind"),prev=sel.value;sel.textContent="";sel.append(new Option("Alles door elkaar",""));
   try{$("sr-pool").value=localStorage.getItem("routebak-srpool")||"all"}catch{}const cnt={};($("sr-pool").value==="list"?routes:routes.concat(pdUse())).forEach(r=>{if(r.kind)cnt[r.kind]=(cnt[r.kind]||0)+1});allKinds().filter(k=>k!=="other"||cnt[k]).forEach(k=>{const o=new Option(cnt[k]?kindLabel(k):`${kindLabel(k)} – nog geen routes`,k);if(!cnt[k]||cnt[k]<2)o.disabled=true;if(cnt[k]===1)o.text=`${kindLabel(k)} – te weinig routes`;sel.append(o)});
   sel.value=[...sel.options].some(o=>o.value===prev)?prev:"";srFillPlaces();try{const pf=JSON.parse(localStorage.getItem("routebak-srpref")||"{}");if(pf["sr-src"])$("sr-src").value=pf["sr-src"]}catch{}$("surprise").showModal();srUpdateMap()};
-$("a-tree").onclick=()=>{$("a-surprise").onclick();$("sr-shape").value="tree";if(+$("sr-km").value>60){$("sr-km").value=30;$("sr-kmv").textContent="30"}srUpdateMap()};
-$("sr-km").addEventListener("input",()=>{if($("sr-shape").value==="tree"&&+$("sr-km").value>60){$("sr-km").value=60;$("sr-kmv").textContent="60"}});
+$("a-tree").onclick=()=>{$("a-surprise").onclick();let pf={};try{pf=JSON.parse(localStorage.getItem("routebak-srpref")||"{}")}catch{}$("sr-shape").value=SHAPES[pf["sr-shape"]]?pf["sr-shape"]:"tree";if(+$("sr-km").value>60){$("sr-km").value=30;$("sr-kmv").textContent="30"}srUpdateMap()};
+// afstandsschuif: hardlopen 3–42 km, fietsen 10–60 km (vorm) of 10–120 km
+function srKmRange(){const sh=!!SHAPES[$("sr-shape").value],run=sh&&$("sr-src").value==="run",e=$("sr-km");
+  const[mn,mx,st,df]=run?[3,42,1,10]:sh?[10,60,5,30]:[10,120,5,35];const was=e.dataset.mode,mode=run?"run":sh?"shape":"free";
+  e.min=mn;e.max=mx;e.step=st;if(was!==mode&&(was==="run"||mode==="run"))e.value=df;if(+e.value>mx)e.value=mx;if(+e.value<mn)e.value=mn;e.dataset.mode=mode;$("sr-kmv").textContent=e.value}
+$("sr-src").addEventListener("change",srKmRange);
 $("sr-km").oninput=e=>$("sr-kmv").textContent=e.target.value;
 $("sr-go").onclick=surpriseGo;
 $("d-again").onclick=()=>{$("surprise").showModal();surpriseGo()};
@@ -2475,7 +2492,7 @@ const PD_KINDS=[["mtb","MTB"],["gravel","Gravel"],["race","Racefiets en gewone r
 function pdStat(msg){
   const use=pdUse(true),fine=use.filter(p=>p.fine).length,dup=use.filter(p=>p.dup).length,km0=use.reduce((s,p)=>s+(p.km||0),0);
   $("pd-stat").innerHTML=(msg?msg+"<br>":"")+(use.length?`<b>${use.length}</b> ${use.length===1?"rit":"ritten"} (${nf0.format(km0)} km) op je padenkaart`+(use.some(p=>p.src==="strava")&&fine<use.length?` · ${fine} klaar, de rest volgt vanzelf`:"")+(dup?` · ${dup} dubbele ritten overgeslagen (die gaan over paden die al nauwkeurig zijn)`:""):"Nog leeg.");
-  $("m-paden-sub").textContent=use.length?`${use.length} ritten · gebruikt voor kerstboom, verrassing en 🧲 tekenen`:"Haal al je ritten uit Strava als achtergrond voor kerstboom, verrassing en tekenen";
+  $("m-paden-sub").textContent=use.length?`${use.length} ritten · gebruikt voor vormroute, verrassing en 🧲 tekenen`:"Haal al je ritten uit Strava als achtergrond voor vormroute, verrassing en tekenen";
 }
 function pdDraw(){
   if(!pdMap){pdMap=L.map("pd-map",{zoomControl:true,attributionControl:false,preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(pdMap);pdLayer=L.layerGroup().addTo(pdMap)}
