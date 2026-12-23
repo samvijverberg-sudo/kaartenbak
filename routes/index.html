@@ -1874,12 +1874,15 @@ function makePath(net,start,end,target){
 // Omtrek van een boom (hoogte 1). Start/eind onderaan midden de stam, daarna met de klok mee.
 const TREE=[[0,0],[-.07,0],[-.07,.12],[-.42,.12],[-.16,.40],[-.32,.40],[-.10,.66],[-.22,.66],[0,.97],[.22,.66],[.10,.66],[.32,.40],[.16,.40],[.42,.12],[.07,.12],[.07,0]];
 const HEART=(()=>{const o=[];for(let i=0;i<28;i++){const t=Math.PI+i/28*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);o.push([x/34,(y+17)/34])}return o})();
-const BEER=[[0,0],[.55,0],[.55,.25],[.82,.25],[.82,.65],[.55,.65],[.55,.82],[.46,1],[.37,.82],[.28,1],[.19,.82],[.1,1],[0,.82]];
+// pul met een open oor rechts en drie bolle schuimkoppen die over de rand hangen
+const BEER=(()=>{const o=[[0,0],[.55,0],[.55,.14],[.92,.14],[.92,.66],[.55,.66],[.55,.52],[.76,.52],[.76,.28],[.55,.28],[.55,.76],[.66,.76]];
+  const x0=.66,x1=-.11,w=(x0-x1)/3,r=w/2;for(let k=0;k<3;k++){const cx=x0-w*k-r;for(let j=0;j<=6;j++){const t=j/6*Math.PI;o.push([cx+r*Math.cos(t),.8+.26*Math.sin(t)])}}
+  o.push([-.11,.76],[0,.76]);return o})();
 // één doorgaande lijn: 2 – 0 – 2 – 7, en terug over een streep boven de cijfers
 const Y2027=[[0,1],[.5,1],[.5,.5],[0,.5],[0,0],[.5,0],[.67,0],[.67,1],[1.17,1],[1.17,0],[.67,0],[1.17,0],[1.17,1],[1.34,1],[1.84,1],[1.84,.5],[1.34,.5],[1.34,0],[1.84,0],[2.2,0],[2.51,1],[2.01,1],[2.01,1.3],[0,1.3]];
 const perOf=P=>{let l=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];l+=Math.hypot(b[0]-a[0],b[1]-a[1])}return l};
 const SHAPES={tree:{pts:TREE,name:"Kerstboom",emoji:"🎄",rots:[-20,-10,0,10,20],maak:"de kerstboom",ander:"Andere boom"},heart:{pts:HEART,name:"Hart",emoji:"❤️",rots:[-20,-10,0,10,20],maak:"het hart",ander:"Ander hart"},
-  beer:{pts:BEER,name:"Bierglas",emoji:"🍺",rots:[-10,0,10],maak:"het bierglas",ander:"Ander bierglas"},y2027:{pts:Y2027,name:"2027",emoji:"🎆",rots:[-8,0,8],maak:"2027",ander:"Andere 2027",tip:" Tip: cijfers worden pas leesbaar vanaf zo’n 40 km fietsen; het rechte wegenraster van het Westland werkt het best."}};
+  beer:{pts:BEER,name:"Bierglas",emoji:"🍺",rots:[-6,0,6],tf:.7,maak:"het bierglas",ander:"Ander bierglas"},y2027:{pts:Y2027,name:"2027",emoji:"🎆",rots:[-8,0,8],maak:"2027",ander:"Andere 2027",tip:" Tip: cijfers worden pas leesbaar vanaf zo’n 40 km fietsen; het rechte wegenraster van het Westland werkt het best."}};
 Object.values(SHAPES).forEach(S=>{S.per=perOf(S.pts);S.ht=Math.max(...S.pts.map(p=>p[1]))-Math.min(...S.pts.map(p=>p[1]));S.wd=Math.max(...S.pts.map(p=>p[0]))-Math.min(...S.pts.map(p=>p[0]))});
 let SHAPE=SHAPES.tree;
 const TREE_PER=perOf(TREE);
@@ -1999,7 +2002,7 @@ async function treeGo(){
     if(!own){net.rad=rad;if(ownList.length)addOwn(net,ownList,src==="osm-all"||run?.7:.5)}
     const[sn,sd]=nearXY(net,0,0,3000);if(!sn)return fail(own?"Er ligt geen route van je binnen 3 km van je start. Probeer het met paden van OpenStreetMap.":"Rond je start vind ik geen paden.");
     st.textContent=`${SHAPE.name} passen op de kaart…`;await new Promise(r=>setTimeout(r,20));
-    const T=Math.max(run?60:100,H*(src==="osm-all"||run?.03:.04));
+    const T=Math.max(run?60:100,H*(src==="osm-all"||run?.03:.04)*(SHAPE.tf||1));
     // snelle voorselectie: hoeveel van de boom ligt dicht bij een (goed) pad?
     const cands=[];
     const anchors=SHAPE.pts.length>16?SHAPE.pts.map((_,i)=>i).filter(i=>i%Math.ceil(SHAPE.pts.length/16)===0):SHAPE.pts.map((_,i)=>i);
