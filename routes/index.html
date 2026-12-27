@@ -1560,7 +1560,9 @@ function plEnsureMap(){
   const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'OpenTopoMap · © OpenStreetMap'});
   const base={"Kaart":osm,"Fietskaart (paden)":cyc,"Hoogtelijnen":topo};
   let pick="Fietskaart (paden)";try{pick=localStorage.getItem("routebak-planlayer")||pick}catch{}
-  (base[pick]||cyc).addTo(plMap);
+  const first=(base[pick]||cyc).addTo(plMap);
+  // fietskaart-server ligt er soms uit: dan vanzelf de gewone kaart
+  {let bad=0,ok=0;first.on("tileload",()=>ok++);first.on("tileerror",()=>{if(++bad>=4&&!ok&&first!==osm&&plMap.hasLayer(first)){plMap.removeLayer(first);osm.addTo(plMap);toast("Die kaart laadt nu niet; ik gebruik de gewone kaart")}})}
   plHeat=heatLayer(()=>routes.concat(pdUse(true)));
   L.control.layers(base,{"🔥 Mijn heatmap":plHeat},{position:"topright"}).addTo(plMap);
   plMap.on("baselayerchange",e=>{try{localStorage.setItem("routebak-planlayer",e.name)}catch{}});
@@ -1588,8 +1590,10 @@ function tplDraw(){if(!tplLayer)tplLayer=L.layerGroup().addTo(plMap);tplLayer.cl
 function tplRedrawLine(){const g=TPL.g;tplLayer.eachLayer(l=>{if(l instanceof L.Polyline){const ring=g.pts.map(([x,y])=>tplLL(x,y));ring.push(ring[0]);l.setLatLngs(ring)}})}
 function tplHint(){const h=$("pl-tplhint");h.hidden=!TPL;if(!TPL)return;const km=TPL.g.per*TPL.s/1000;
   h.innerHTML=`Sleep <b>✥</b> om de vorm te verschuiven en <b>⤡</b> om hem groter, kleiner of schuin te zetten. Tik daarna punten <b>langs de stippellijn</b>: op elke hoek en punt een tik. De lijn is nu zo’n <b>${Math.round(km)} km</b>; over echte wegen wordt het meestal 20–40% meer.${TPL.k==="deer"?" Een gewei wordt pas mooi vanaf zo’n 80 km.":""}`}
-$("pl-tpl").onchange=()=>{const k=$("pl-tpl").value;if(!k){TPL=null;tplDraw();tplHint();return}plEnsureMap();
-  const g=tplPts(k),c=plMap.getCenter(),keep=TPL;TPL={k,g,c:keep?keep.c:[c.lat,c.lng],s:TPLS[k].km*1000/g.per,rot:keep?keep.rot:0};tplDraw();
+$("pl-tpl").onchange=()=>{const k=$("pl-tpl").value;if(!k){TPL=null;tplDraw();tplHint();return}plEnsureMap();plMap.invalidateSize();
+  let c;try{c=plMap.getCenter();if(!isFinite(c.lat))throw 0}catch{const pl=places()[0];c=pl?{lat:pl.lat,lng:pl.lng}:{lat:52.0,lng:4.3}}
+  if(TPL&&!plMap.getBounds().contains(TPL.c))TPL.c=[c.lat,c.lng];
+  const g=tplPts(k),keep=TPL;TPL={k,g,c:keep?keep.c:[c.lat,c.lng],s:TPLS[k].km*1000/g.per,rot:keep?keep.rot:0};tplDraw();
   try{const ring=g.pts.map(([x,y])=>tplLL(x,y));plMap.fitBounds(L.latLngBounds(ring).pad(.15))}catch{}};
 function plPush(){P.undo.push(JSON.stringify(P.wps));if(P.undo.length>60)P.undo.shift();P.redo=[]}
 function plMarkers(){
