@@ -257,7 +257,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   </header>
   <div class="chips" id="chips"></div>
   <div class="sortrow" id="sortrow" hidden><input id="search" type="search" placeholder="Zoek een route" hidden><select id="sort" aria-label="Sorteren"><option value="new">Nieuwste eerst</option><option value="long">Langste eerst</option><option value="short">Kortste eerst</option><option value="climb">Meeste hoogtemeters</option><option value="name">Op naam (A–Z)</option></select><button type="button" id="multishare" class="mshare" aria-label="Meerdere routes delen">📤 Delen</button></div>
-  <div class="banner" id="pq-banner" hidden style="display:flex;align-items:center;gap:10px"><div style="flex:1;line-height:1.3"><b>Net ‘Naar Routebak’ gedaan?</b><br><span style="font-size:.88rem">Tik op Plakken, en daarna op het zwarte knopje <b>Plak</b>.</span></div><button class="btn" type="button" id="pq-go" style="white-space:nowrap">📋 Plakken</button><button class="iconbtn" type="button" id="pq-x" aria-label="Sluiten" style="width:34px;height:34px;font-size:1rem">✕</button></div>
+  <div class="banner" id="pq-banner" hidden style="display:flex;align-items:center;gap:10px"><div style="flex:1;line-height:1.3"><b>Net ‘Naar Routebak’ gedaan?</b><br><span style="font-size:.88rem">Tik op Plakken, en daarna op het woord <b>Plak</b> in het zwarte balkje.</span></div><button class="btn" type="button" id="pq-go" style="white-space:nowrap">📋 Plakken</button><button class="iconbtn" type="button" id="pq-x" aria-label="Sluiten" style="width:34px;height:34px;font-size:1rem">✕</button></div>
   <div class="banner" id="sc-banner" hidden style="display:flex;flex-direction:column;gap:8px">
     <div><b>📲 Nieuwe versie van de opdracht ‘Naar Routebak’</b><br><span style="font-size:.9rem">Heb je die opdracht op je iPhone? De nieuwe laat je weten wanneer je kunt plakken. Gooi in de app Opdrachten de oude weg en installeer de nieuwe.</span></div>
     <div class="btns"><a class="btn small" id="sc-go" href="https://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b" target="_blank" rel="noopener">Nieuwe installeren</a><button class="btn ghost small" type="button" id="sc-x">Heb ik niet nodig</button></div>
@@ -572,11 +572,11 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <ol class="steps">
     <li>In WhatsApp: tik op het bestand → <b>Deel</b> → <b>Naar Routebak</b>. <span style="color:var(--muted)">Al gedaan? Dan staat de route nu klaar.</span></li>
     <li>Tik hieronder op de grote knop <b>📋 Plakken</b>.</li>
-    <li id="paste-ios">Er verschijnt een klein zwart knopje <b>Plak</b> (of <b>Plakken</b>). <b>Tik daar ook op.</b> Pas dan komt de route binnen.</li>
+    <li id="paste-ios">Er verschijnt een zwart balkje met <b>Plak</b>, net boven de knop. <b>Tik op het woord Plak</b>, niet nog eens op de blauwe knop. Pas dan komt de route binnen.</li>
   </ol>
   <button class="btn bigpaste" type="button" id="paste-try">📋 Plakken</button>
   <div class="status" id="paste-status" style="margin:10px 0 4px"></div>
-  <details style="margin-top:8px"><summary style="color:var(--muted);font-size:.9rem">Lukt het niet? Plak hier met de hand</summary>
+  <details id="paste-hand" style="margin-top:8px"><summary style="color:var(--muted);font-size:.9rem">Lukt het niet? Plak hier met de hand</summary>
   <p style="font-size:.9rem;margin:6px 0">Houd je vinger in het vak hieronder tot <b>Plak</b> verschijnt, en tik daarop.</p>
   <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text"></div></details>
   <div class="btns" style="margin-top:12px"><button hidden class="btn ghost" type="button" id="paste-close">Sluiten</button></div>
@@ -991,11 +991,11 @@ async function tryClipboard(){
         if(it.types.includes("text/uri-list")){const tx=await (await it.getType("text/uri-list")).text();if(await handlePastedText(tx))return true}
       }
     }else if(navigator.clipboard&&navigator.clipboard.readText){const tx=await navigator.clipboard.readText();describeClip("text",tx);if(await handlePastedText(tx))return true}
-  }catch(e){clipInfo="niets: de iPhone gaf geen toegang ("+(e.name||"fout")+"). Tik op Plakken en daarna op het knopje Plak dat verschijnt."}
+  }catch(e){clipInfo="niets, de iPhone gaf geen toegang ("+(e.name||"fout")+")"}
   return false;
 }
 async function openPaste(){
-  $("add").close();const z=$("pastezone");z.textContent="";$("paste-status").textContent="";$("paste-status").classList.remove("err");$("paste-ios").hidden=!IOS;
+  $("add").close();const z=$("pastezone");z.textContent="";$("paste-status").textContent="";$("paste-status").classList.remove("err");$("paste-ios").hidden=!IOS;$("paste-hand").open=false;
   $("pastedlg").showModal();
 }
 // iPhone: na ‘Naar Routebak’ in WhatsApp kom je terug in de app; dan staat de plakknop meteen bovenaan
@@ -1003,10 +1003,14 @@ let pqTimer=0;
 function pqShow(){if(!IOS||document.visibilityState!=="visible"||!$("v-detail").hidden||!$("v-plan").hidden)return;$("pq-banner").hidden=false;clearTimeout(pqTimer);pqTimer=setTimeout(()=>$("pq-banner").hidden=true,90000)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pqShow()});setTimeout(pqShow,600);
 $("pq-x").onclick=()=>{$("pq-banner").hidden=true};
-$("pq-go").onclick=async()=>{$("pq-banner").hidden=true;if(await tryClipboard())return;openPaste();const st=$("paste-status");st.classList.add("err");st.innerHTML="Nog geen route gevonden. Tik op de grote knop en daarna op het zwarte knopje <b>Plak</b>."};
+// Lukt automatisch plakken niet: open meteen het plakvak (houd je vinger erin → Plak); dat werkt op de iPhone zonder toestemmingsknopje
+function pasteFail(){const st=$("paste-status");st.classList.add("err");
+  st.innerHTML=(IOS&&/toegang/.test(clipInfo)?"Dat ging net mis: het woord <b>Plak</b> moet je aantikken. ":"Geen route gevonden op je klembord. ")+"<b>Andere manier:</b> houd je vinger in het vak hieronder en kies <b>Plak</b>. Lukt dat ook niet, doe dan stap 1 nog eens in WhatsApp."+"<br><small>Gevonden: "+clipInfo.replace(/[<>&]/g,"")+"</small>";
+  $("paste-hand").open=true;setTimeout(()=>$("paste-hand").scrollIntoView({block:"nearest"}),50)}
+$("pq-go").onclick=async()=>{$("pq-banner").hidden=true;if(await tryClipboard())return;openPaste();pasteFail()};
 $("a-paste").onclick=async()=>{$("add").close();if(!IOS&&await tryClipboard())return;openPaste()};
 $("paste-close").onclick=()=>$("pastedlg").close();
-$("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.innerHTML="Geen route gevonden op je klembord. Doe stap 1 nog eens in WhatsApp en kom dan terug."+(IOS?" Zie je na het tikken een zwart knopje <b>Plak</b>? Tik daarop.":"")+"<br><small>Gevonden: "+clipInfo.replace(/[<>&]/g,"")+"</small>"}};
+$("paste-try").onclick=async()=>{if(!await tryClipboard())pasteFail()};
 $("pastezone").addEventListener("paste",async e=>{
   e.preventDefault();const d=e.clipboardData;const st=$("paste-status");st.classList.remove("err");
   if(d&&d.files&&d.files.length&&await handlePastedFiles(d.files))return;
