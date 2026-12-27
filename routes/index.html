@@ -917,7 +917,7 @@ async function confirmKinds(list){
   const k=await askKind(guess,label,mixed);if(k===undefined)return;
   for(const r of list){if(r.kind!==k){r.kind=k;delete r._s;try{await dbPut(r)}catch{}}}
 }
-async function importFiles(files){
+async function importFiles(files,opt={}){
   let parsed=[];const backups=[];
   {const all=[];for(const f of files){if(await isZip(f)){try{all.push(...await unzipRoutes(f))}catch(e){toast(`${f.name}: ${e.message}`,5000)}}else all.push(f)}files=all}
   for(const f of files){const bk=await readBackup(f);if(bk){backups.push(bk);continue}
@@ -929,7 +929,8 @@ async function importFiles(files){
     const one=conv.length===1;
     const text=one?`"${conv[0].f.name}" is ${kindOfFile(conv[0].p)}. Zal ik het omzetten naar GPX? Dan kun je de route bekijken, bewerken en doorsturen.`
       :`${conv.length} bestanden zijn geen GPX (${[...new Set(conv.map(x=>x.p.format))].join(", ")}). Zal ik ze omzetten naar GPX?`;
-    converted=await ask(one?"Omzetten naar GPX?":"Omzetten naar GPX?",text,"Ja, omzetten");
+    // geplakt (bijv. via de iPhone-opdracht): niet vragen, gewoon omzetten
+    converted=opt.quick?true:await ask(one?"Omzetten naar GPX?":"Omzetten naar GPX?",text,"Ja, omzetten");
     if(!converted){parsed=parsed.filter(x=>x.p.format==="GPX");if(!parsed.length){toast("Niet omgezet");return}}
   }
   // bestanden met meerdere routes (Routes delen) uitsplitsen; vaste plekken overnemen
@@ -952,7 +953,7 @@ async function importFiles(files){
   if(added.length===1&&/^(geplakte route|route|track|activity|untitled)\b/i.test(added[0].name||"")){const r=added[0];
     const n=(prompt("Hoe heet deze route? (later wijzigen: tik op de naam bovenaan)",r.name)||"").trim().slice(0,120);if(n&&n!==r.name){r.name=n;try{await dbPut(r)}catch{}}}
   if(added.length===1){cameFromList=true;go("#route="+added[0].id)}else renderList();
-  if(converted&&added.length===1&&added[0].format!=="GPX"){
+  if(converted&&!opt.quick&&added.length===1&&added[0].format!=="GPX"){
     const r=added[0];await new Promise(res=>setTimeout(res,700));
     if(await ask("Klaar, omgezet naar GPX","De route staat in je Routebak. Wil je het GPX-bestand ook opslaan of doorsturen?","GPX delen"))
       await shareOrDownload(gpxFile(r),r.name,"GPX opgeslagen in Downloads.");
@@ -965,17 +966,17 @@ async function handlePastedText(t){
   const sl=t.match(SHORT_RE);if(sl){$("pastedlg").close();openShort(sl[1]);return true}
   if(/^RBSTRAVA:/i.test(t)){$("pastedlg").close();sPasteOpen();$("sapi-paste").value=t;return true}
   if(/^[\[{]/.test(t)){const bk=parseBackupText(t);if(bk){await importBackup(bk);return true}}
-  if(/<gpx[\s>]|<TrainingCenterDatabase|<kml[\s>]/i.test(t)){$("pastedlg").close();await importFiles([new File([t],"geplakte route.gpx",{type:"text/xml"})]);return true}
+  if(/<gpx[\s>]|<TrainingCenterDatabase|<kml[\s>]/i.test(t)){$("pastedlg").close();await importFiles([new File([t],"geplakte route.gpx",{type:"text/xml"})],{quick:true});return true}
   // Bestand als base64-tekst (bijv. via de iPhone-opdracht "Naar Routebak")
   const b64=t.replace(/^RBFILE:[^:]*:/i,"").replace(/^data:[^,]*,/i,"").replace(/\s+/g,"");
   if(b64.length>200&&/^[A-Za-z0-9+/_-]+=*$/.test(b64)){
     try{const bin=atob(b64.replace(/-/g,"+").replace(/_/g,"/"));const u8=Uint8Array.from(bin,c=>c.charCodeAt(0));
-      $("pastedlg").close();await importFiles([new File([u8],"geplakte route",{type:"application/octet-stream"})]);return true}catch(e){}
+      $("pastedlg").close();await importFiles([new File([u8],"geplakte route",{type:"application/octet-stream"})],{quick:true});return true}catch(e){}
   }
   if(/strava\.(com|app\.link)|connect\.garmin\.com/i.test(t)){$("pastedlg").close();openStrava((t.match(/https?:\/\/\S+/)||[t])[0]);return true}
   return false;
 }
-async function handlePastedFiles(list){const fs=[...list].filter(f=>f&&f.size);if(!fs.length)return false;$("pastedlg").close();await importFiles(fs.map((f,i)=>f.name?f:new File([f],"geplakte route "+(i+1),{type:f.type})));return true}
+async function handlePastedFiles(list){const fs=[...list].filter(f=>f&&f.size);if(!fs.length)return false;$("pastedlg").close();await importFiles(fs.map((f,i)=>f.name?f:new File([f],"geplakte route "+(i+1),{type:f.type})),{quick:true});return true}
 let clipInfo="";
 function describeClip(kind,val){if(kind==="text"){const t=String(val||"");clipInfo=t?`tekst van ${t.length} tekens, begint met “${t.slice(0,24).replace(/\s+/g," ")}…”`:"lege tekst"}else clipInfo=kind}
 async function tryClipboard(){
