@@ -635,6 +635,11 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <div class="menu" id="ak-list"></div>
 </dialog>
 
+<dialog id="kcheckdlg">
+  <h3>🔍 Soorten nakijken</h3>
+  <p id="kc-intro" style="font-size:.92rem">Deze racefietsritten gaan grotendeels over paden die je verder alleen met de MTB rijdt. Klopt de soort niet? Tik op <b>Maak MTB</b>. In Strava zelf blijft hij staan zoals hij stond; daar pas je hem aan via <b>Open in Strava</b> → bewerken.</p>
+  <ul class="list" id="kc-list"></ul>
+</dialog>
 <dialog id="placesdlg">
   <h3>📍 Vaste plekken</h3>
   <p>Gebruik ze als start of eind bij de verrassingsroute en bij Bewerken. Een nieuwe plek voeg je toe bij de verrassingsroute (op de kaart tikken en bewaren).</p>
@@ -651,6 +656,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
     <button type="button" id="m-paden"><b>🗺️ Mijn padenkaart</b><span id="m-paden-sub">Haal al je ritten uit Strava als achtergrond voor vormroute, verrassing en tekenen</span></button>
+    <button type="button" id="m-kcheck"><b>🔍 Soorten nakijken</b><span>Zoekt racefietsritten die vooral over je MTB-paden gaan (misschien verkeerd ingesteld in Strava)</span></button>
     <button type="button" id="m-places"><b>📍 Vaste plekken</b><span id="m-places-sub">Bijv. Het Hof, Werk, Thuis: hernoemen of wissen</span></button>
     <button type="button" id="m-sharesel"><b>📤 Routes delen</b><span>Kies welke routes je naar een vriend stuurt (één bestand)</span></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes. iPhone: kies Bewaar in Bestanden → iCloud Drive</span></button>
@@ -2033,7 +2039,7 @@ async function treeGo(){
     const listOnly=src==="list",inBox=nearBox(from,rad),allOwn=(listOnly?routes:routes.concat(pdUse())).filter(inBox),mtbR=allOwn.filter(r=>run?(r.kind==="run"||r.kind==="walk"):race?r.kind==="race":(r.kind==="mtb"||r.kind==="gravel")),ownList=src==="osm-all"?allOwn:run||race?mtbR:(mtbR.length?mtbR:allOwn);
     if(!net){own=true;net=buildNet(mtbR.length&&src!=="osm-all"?(race?"race":"mtb"):"",inBox,listOnly);if(src!=="osm-all"&&!net.nodes.size)net=buildNet("",inBox,listOnly)}
     projNet(net,from);
-    if(!own){net.rad=rad;if(ownList.length)addOwn(net,ownList,src==="osm-all"||run||race?.7:.5)}
+    if(!own){net.rad=rad;if(ownList.length&&!race)addOwn(net,ownList,src==="osm-all"||run?.7:.5)}
     const[sn,sd]=nearXY(net,0,0,3000);if(!sn)return fail(own?"Er ligt geen route van je binnen 3 km van je start. Probeer het met paden van OpenStreetMap.":"Rond je start vind ik geen paden.");
     st.textContent=`${SHAPE.name} passen op de kaart…`;await new Promise(r=>setTimeout(r,20));
     const T=Math.max(run?60:100,H*(src==="osm-all"||run||race?.03:.04)*(SHAPE.tf||1));
@@ -2115,6 +2121,32 @@ function renderPlaces(){const ul=$("pl-list");ul.textContent="";const a=places()
     const rn=document.createElement("button");rn.type="button";rn.className="btn ghost small";rn.textContent="Hernoem";rn.onclick=()=>{const n=(prompt("Nieuwe naam:",pc.name)||"").trim().slice(0,40);if(!n)return;const b=places();b[i].name=n;savePlaces(b);renderPlaces()};
     const del=document.createElement("button");del.type="button";del.className="btn danger small";del.textContent="Wis";del.onclick=async()=>{if(!await ask("Plek wissen?",`“${pc.name}” wordt gewist.`,"Wissen"))return;const b=places();b.splice(i,1);savePlaces(b);try{localStorage.removeItem("routebak-srpref")}catch{}renderPlaces()};
     li.append(t,rn,del);ul.append(li)})}
+// Racefietsritten die vooral over 'MTB-only' paden gaan opsporen
+function kcCells(list){const C=35,m=new Map();for(const r of list){if(!r.pts||r.pts.length<2)continue;const k0=Math.cos(r.pts[0][0]*RAD),seen=new Set();
+  for(let i=0;i<r.pts.length;i++){const p=r.pts[i],q=r.pts[i-1]||p,d=hav(q,p),n=Math.max(1,Math.min(200,Math.ceil(d/C)));if(d>3000)continue;
+    for(let j=1;j<=n;j++){const la=q[0]+(p[0]-q[0])*j/n,lo=q[1]+(p[1]-q[1])*j/n,c=Math.round(la*110540/C)+","+Math.round(lo*111320*k0/C);if(!seen.has(c)){seen.add(c);m.set(c,(m.get(c)||0)+1)}}}r._kc=seen}return m}
+function kcCheck(){const ok=new Set(JSON.parse(lsGet("routebak-kcok")||"[]"));const all=routes.concat(paden).filter(r=>r.pts&&r.pts.length>1);
+  const mtb=all.filter(r=>r.kind==="mtb"||r.kind==="gravel"),race=all.filter(r=>r.kind==="race");if(!mtb.length||!race.length)return[];
+  const mc=kcCells(mtb),rc=kcCells(race),out=[];
+  for(const r of race){if(ok.has(r.id))continue;let n=0,hit=0;for(const c of r._kc){n++;const mm=mc.get(c)||0,rr=(rc.get(c)||1)-1;
+      if(mm>0&&mm>=rr)hit++}
+    const frac=n?hit/n:0,kmHit=hit*35/1000;if(frac>=.35&&kmHit>=2)out.push({r,frac,kmHit})}
+  all.forEach(r=>delete r._kc);return out.sort((a,b)=>b.frac-a.frac)}
+function kcRender(){const ul=$("kc-list");ul.innerHTML="";const res=kcCheck();$("kc-intro").hidden=!res.length;
+  if(!res.length){const li=document.createElement("li");li.className="empty";li.textContent="Niets verdachts gevonden: je racefietsritten gaan niet opvallend vaak over je MTB-paden.";ul.append(li);return}
+  for(const {r,frac,kmHit} of res){const li=document.createElement("li");li.className="item";li.style.cssText="grid-template-columns:1fr;cursor:default;gap:8px";
+    const t=document.createElement("div");t.className="t";const d=r.date||r.createdAt;
+    t.innerHTML=`<b></b><div style="font-size:.85rem;color:var(--muted)">${r.src==="strava"?"Strava (padenkaart)":"In je lijst"}${d?" · "+new Date(d).toLocaleDateString("nl-NL",{day:"numeric",month:"short",year:"numeric"}):""} · ${Math.round(frac*100)}% over MTB-paden (${kmHit.toFixed(1).replace(".",",")} km)</div>`;t.querySelector("b").textContent=r.name||"Rit";
+    const bt=document.createElement("div");bt.className="btns";bt.style.cssText="flex-wrap:wrap;gap:6px";
+    const mk=document.createElement("button");mk.type="button";mk.className="btn small";mk.textContent="Maak MTB";
+    mk.onclick=async()=>{r.kind="mtb";delete r._s;try{if(r.src==="strava")await pdPut(r);else await dbPut(r)}catch{}toast("Op MTB gezet");kcRender();if(!$("v-list").hidden)renderList()};
+    const okb=document.createElement("button");okb.type="button";okb.className="btn ghost small";okb.textContent="Klopt, is race";
+    okb.onclick=()=>{const a=JSON.parse(lsGet("routebak-kcok")||"[]");a.push(r.id);lsSet("routebak-kcok",JSON.stringify(a));kcRender()};
+    bt.append(mk,okb);
+    if(r.src==="strava"){const a=document.createElement("a");a.className="btn ghost small";a.textContent="Open in Strava";a.target="_blank";a.rel="noopener";a.href="https://www.strava.com/activities/"+String(r.id).replace(/^s:/,"");bt.append(a)}
+    else{const v=document.createElement("button");v.type="button";v.className="btn ghost small";v.textContent="Bekijk";v.onclick=()=>{$("kcheckdlg").close();cameFromList=true;go("#route="+r.id)};bt.append(v)}
+    li.append(t,bt);ul.append(li)}}
+$("m-kcheck").onclick=()=>{$("menu").close();kcRender();$("kcheckdlg").showModal()};
 $("m-places").onclick=()=>{$("menu").close();renderPlaces();$("placesdlg").showModal()};
 
 /* ---------- Routes delen (selectie als één GPX) ---------- */
