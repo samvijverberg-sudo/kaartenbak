@@ -364,6 +364,9 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <select id="pl-start"></select>
     <div class="btns"><button class="btn" type="button" id="pl-make">Maak een rondje</button></div>
   </div>
+  <div class="panel" id="pl-tplwrap" style="gap:6px"><div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center"><label for="pl-tpl" style="font-weight:600">Voorbeeld</label>
+    <select id="pl-tpl"><option value="">Geen (vrij tekenen)</option><option value="deer">🦌 Hertenkop met gewei</option><option value="heart">❤️ Hart</option><option value="tree">🎄 Kerstboom</option></select></div>
+    <div class="status" id="pl-tplhint" hidden></div></div>
   <div class="status" id="pl-hint">Tik op de kaart om punten te zetten. De route volgt vanzelf paden en wegen, ook waar je nog nooit bent geweest. Sleep een punt om het te verplaatsen, tik erop om het weg te halen.</div>
   <div class="mapbox"><div id="plan-map"></div></div>
   <div class="stats">
@@ -1564,6 +1567,30 @@ function plEnsureMap(){
   plLayer=L.layerGroup().addTo(plMap);plMk=L.layerGroup().addTo(plMap);
   plMap.on("click",e=>{if(P.busy>1)return;plPush();P.wps.push([+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)]);plUpdate()});
 }
+/* ---------- Voorbeeld-vorm over de planner-kaart (zelf natekenen, Strava-art) ---------- */
+// eigen, eenvoudige hertenkop: rechterhelft van kin tot voorhoofd, links gespiegeld
+const DEER=(()=>{const R=[[0,0],[.10,.02],[.16,.10],[.17,.25],[.22,.40],[.30,.50],[.52,.56],[.60,.62],[.48,.66],[.30,.62],[.22,.68],[.30,.80],[.46,.82],[.33,.87],[.38,.98],[.56,1.02],[.41,1.06],[.46,1.18],[.58,1.36],[.40,1.20],[.30,1.32],[.33,1.12],[.28,.96],[.20,.82],[.12,.72],[0,.70]];
+  return R.concat(R.slice(1,-1).reverse().map(([x,y])=>[-x,y]))})();
+const TPLS={deer:{pts:DEER,km:90},heart:{pts:null,km:35},tree:{pts:null,km:35}};
+let TPL=null,tplLayer=null;
+function tplPts(k){const t=TPLS[k];const pts=t.pts||(k==="heart"?HEART:TREE);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;return{pts:pts.map(([x,y])=>[x-cx,y-cy]),hx:x1-cx,hy:y1-cy,per:perOf(pts)}}
+function tplLL(x,y){const r=TPL.rot,c=Math.cos(r),sn=Math.sin(r),dx=(x*c-y*sn)*TPL.s,dy=(x*sn+y*c)*TPL.s;return[TPL.c[0]+dy/110540,TPL.c[1]+dx/(111320*Math.cos(TPL.c[0]*RAD))]}
+function tplDraw(){if(!tplLayer)tplLayer=L.layerGroup().addTo(plMap);tplLayer.clearLayers();if(!TPL)return;const g=TPL.g;
+  const ring=g.pts.map(([x,y])=>tplLL(x,y));ring.push(ring[0]);
+  L.polyline(ring,{color:"#7b3fbf",weight:5,opacity:.55,dashArray:"8 8",interactive:false}).addTo(tplLayer);
+  const mv=L.marker(TPL.c,{draggable:true,icon:L.divIcon({className:"",html:'<div class="pwp" style="border-color:#7b3fbf;font-size:14px;line-height:17px">✥</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(tplLayer);
+  const sz=L.marker(tplLL(g.hx,g.hy),{draggable:true,icon:L.divIcon({className:"",html:'<div class="pwp" style="border-color:#7b3fbf;font-size:14px;line-height:17px">⤡</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(tplLayer);
+  mv.on("drag",e=>{const ll=e.target.getLatLng();TPL.c=[ll.lat,ll.lng];tplRedrawLine()});mv.on("dragend",tplDraw);
+  sz.on("drag",e=>{const ll=e.target.getLatLng(),k=111320*Math.cos(TPL.c[0]*RAD),dx=(ll.lng-TPL.c[1])*k,dy=(ll.lat-TPL.c[0])*110540;
+    TPL.s=Math.max(50,Math.hypot(dx,dy)/Math.hypot(g.hx,g.hy));TPL.rot=Math.atan2(dy,dx)-Math.atan2(g.hy,g.hx);tplRedrawLine()});sz.on("dragend",tplDraw);
+  tplHint()}
+function tplRedrawLine(){const g=TPL.g;tplLayer.eachLayer(l=>{if(l instanceof L.Polyline){const ring=g.pts.map(([x,y])=>tplLL(x,y));ring.push(ring[0]);l.setLatLngs(ring)}})}
+function tplHint(){const h=$("pl-tplhint");h.hidden=!TPL;if(!TPL)return;const km=TPL.g.per*TPL.s/1000;
+  h.innerHTML=`Sleep <b>✥</b> om de vorm te verschuiven en <b>⤡</b> om hem groter, kleiner of schuin te zetten. Tik daarna punten <b>langs de stippellijn</b>: op elke hoek en punt een tik. De lijn is nu zo’n <b>${Math.round(km)} km</b>; over echte wegen wordt het meestal 20–40% meer.${TPL.k==="deer"?" Een gewei wordt pas mooi vanaf zo’n 80 km.":""}`}
+$("pl-tpl").onchange=()=>{const k=$("pl-tpl").value;if(!k){TPL=null;tplDraw();tplHint();return}plEnsureMap();
+  const g=tplPts(k),c=plMap.getCenter(),keep=TPL;TPL={k,g,c:keep?keep.c:[c.lat,c.lng],s:TPLS[k].km*1000/g.per,rot:keep?keep.rot:0};tplDraw();
+  try{const ring=g.pts.map(([x,y])=>tplLL(x,y));plMap.fitBounds(L.latLngBounds(ring).pad(.15))}catch{}};
 function plPush(){P.undo.push(JSON.stringify(P.wps));if(P.undo.length>60)P.undo.shift();P.redo=[]}
 function plMarkers(){
   plMk.clearLayers();const n=P.wps.length;
