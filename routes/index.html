@@ -258,6 +258,10 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <div class="chips" id="chips"></div>
   <div class="sortrow" id="sortrow" hidden><input id="search" type="search" placeholder="Zoek een route" hidden><select id="sort" aria-label="Sorteren"><option value="new">Nieuwste eerst</option><option value="long">Langste eerst</option><option value="short">Kortste eerst</option><option value="climb">Meeste hoogtemeters</option><option value="name">Op naam (A–Z)</option></select><button type="button" id="multishare" class="mshare" aria-label="Meerdere routes delen">📤 Delen</button></div>
   <div class="banner" id="pq-banner" hidden style="display:flex;align-items:center;gap:10px"><div style="flex:1;line-height:1.3"><b>Net ‘Naar Routebak’ gedaan?</b><br><span style="font-size:.88rem">Tik op Plakken, en daarna op het zwarte knopje <b>Plak</b>.</span></div><button class="btn" type="button" id="pq-go" style="white-space:nowrap">📋 Plakken</button><button class="iconbtn" type="button" id="pq-x" aria-label="Sluiten" style="width:34px;height:34px;font-size:1rem">✕</button></div>
+  <div class="banner" id="sc-banner" hidden style="display:flex;flex-direction:column;gap:8px">
+    <div><b>📲 Nieuwe versie van de opdracht ‘Naar Routebak’</b><br><span style="font-size:.9rem">Heb je die opdracht op je iPhone? De nieuwe laat je weten wanneer je kunt plakken. Gooi in de app Opdrachten de oude weg en installeer de nieuwe.</span></div>
+    <div class="btns"><a class="btn small" id="sc-go" href="https://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b" target="_blank" rel="noopener">Nieuwe installeren</a><button class="btn ghost small" type="button" id="sc-x">Heb ik niet nodig</button></div>
+  </div>
   <div class="banner" id="bk-banner" hidden style="display:flex;flex-direction:column;gap:8px">
     <div><b>💾 Tijd voor een back-up?</b> <span id="bk-text"></span></div>
     <div class="btns"><button class="btn small" type="button" id="bk-now">Back-up maken</button><button class="btn ghost small" type="button" id="bk-later">Later</button></div>
@@ -2396,8 +2400,13 @@ $("m-help").onclick=()=>{$("menu").close();$("help").showModal()};
 $("h-close").onclick=()=>$("help").close();
 function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+// Eenmalige melding: nieuwe versie van de iPhone-opdracht (met plak-melding)
+function scCheck(){const b=$("sc-banner");if(b)b.hidden=!(IOS&&routes.length>0&&!lsGet("routebak-sc2"))}
+function scDone(){lsSet("routebak-sc2","1");scCheck()}
+$("sc-go").addEventListener("click",scDone);$("sc-x").onclick=scDone;$("a-shortcut").addEventListener("click",()=>lsSet("routebak-sc2","1"));
 // Maandelijkse herinnering voor een back-up
 function backupCheck(){
+  scCheck();
   const b=$("bk-banner");if(!b)return;const now=Date.now(),last=+lsGet("routebak-lastbackup")||0,snooze=+lsGet("routebak-bksnooze")||0;
   const oldest=routes.reduce((m,r)=>Math.min(m,r.createdAt||now),now);
   const due=routes.length>=3&&now>snooze&&(last?now-last>30*864e5:now-oldest>7*864e5);
