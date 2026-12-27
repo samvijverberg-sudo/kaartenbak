@@ -110,6 +110,10 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .btn:disabled{opacity:.45;cursor:default}
 .topbar{display:flex;align-items:center;gap:10px}
 .topbar h2{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:0;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+#d-name.can{cursor:pointer}#d-name.can::after{content:" ✏️";font-size:.8em;opacity:.75}
+.steps{list-style:none;padding:0;margin:0 0 12px;counter-reset:st}.steps li{counter-increment:st;position:relative;padding:4px 0 8px 36px;line-height:1.35}
+.steps li::before{content:counter(st);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--route);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.9rem}
+.bigpaste{width:100%;font-size:1.25rem;padding:18px;border-radius:16px}
 .mapbox{position:relative}
 #map{height:52vh;min-height:260px;max-height:560px;border-radius:14px;border:1px solid var(--line);background:var(--soft);z-index:0}
 .leaflet-container{font-family:var(--body)}
@@ -383,7 +387,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <button type="button" id="a-plan" class="primary"><b>🧭 Route plannen</b><span>Tik punten op de kaart of kies een rondje van zoveel km. Werkt overal, ook waar je nog nooit bent geweest</span></button>
     <button type="button" id="a-tree"><b>✨ Vormroute (Strava-art)</b><span>Een rondje in de vorm van een kerstboom, hart, bierglas of 2027, over echte paden. Ook om hard te lopen</span></button>
     <button type="button" id="a-surprise"><b>🎲 Verrassingsroute</b><span>Een rondje van jouw eigen paden, zo lang als je wilt</span></button>
-    <button type="button" id="a-paste"><b>Route plakken</b><span>Gekopieerd bestand (GPX, FIT, TCX) of een link</span></button>
+    <button type="button" id="a-paste"><b>📋 Route plakken</b><span>Na ‘Naar Routebak’ in WhatsApp, of een gekopieerde link of GPX</span></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
     <button type="button" id="a-backup"><b>Back-up of routes van iemand</b><span>Een back-up (.json) of gedeeld routebestand. Komt erbij, je eigen routes blijven staan</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
@@ -516,7 +520,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <details><summary>Hoe zet ik de Routebak op mijn beginscherm?</summary><div><b>iPhone:</b> open de link in Safari → tik op <b>Deel</b> → <b>Zet op beginscherm</b> → <b>Voeg toe</b>.<br><b>Android:</b> open de link in Chrome → <b>⋮</b> → <b>App installeren</b>.<br>Dan opent hij als een gewone app en werkt hij ook zonder internet.</div></details>
     <details><summary>Waar staan mijn routes? Kan ik ze kwijtraken?</summary><div>Je routes staan alleen op je eigen telefoon, in de opslag van de app. Wis je de websitegegevens van Safari of Chrome, of verwijder je de app, dan zijn ze weg. Maak daarom af en toe een back-up: <b>••• → Back-up maken</b>. Op een iPhone kies je dan <b>Bewaar in Bestanden → iCloud Drive</b> (bijv. een map ‘Routebak’); dan staat hij veilig, ook als je telefoon kwijt is. De app herinnert je eens per maand. Op een nieuwe telefoon: <b>••• → Back-up terugzetten</b> en kies het bestand uit Bestanden.</div></details>
     <details><summary>Hoe zet ik een Wahoo- of Garmin-bestand om naar GPX?</summary><div>Kies <b>+ → Bestand kiezen</b> en selecteer het .fit- of .tcx-bestand. De app vraagt of hij het moet omzetten; tik op <b>Ja, omzetten</b>. Daarna kun je de GPX bekijken, bewerken en doorsturen.</div></details>
-    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>iPhone:</b> installeer eenmalig de <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener">opdracht ‘Naar Routebak’</a> (één tik, <b>Voeg opdracht toe</b>). Daarna: tik in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>. Een GPX-bestand kan ook met <b>Kopieer</b>. Kies in de Routebak <b>+ → Route plakken</b> en tik op <b>Plakken</b> (of houd je vinger in het vak en kies Plak).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
+    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>iPhone:</b> installeer eenmalig de <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener">opdracht ‘Naar Routebak’</a> (één tik, <b>Voeg opdracht toe</b>). Daarna: tik in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>. Een GPX-bestand kan ook met <b>Kopieer</b>. Kies in de Routebak <b>+ → 📋 Route plakken</b>, tik op de grote knop <b>📋 Plakken</b> en daarna op het kleine zwarte knopje <b>Plak</b> dat de iPhone laat zien. Naam aanpassen? Tik op de naam bovenaan de route (✏️).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
     <details><summary>iPhone: plakken van een FIT-bestand lukt niet</summary><div><b>Makkelijkst:</b> installeer de kant-en-klare opdracht met één tik: <a href="https://www.icloud.com/shortcuts/9881f11c18c045d6a1e6e826bd9b95f6" target="_blank" rel="noopener"><b>Opdracht ‘Naar Routebak’ installeren</b></a> en kies <b>Voeg opdracht toe</b>. Daarna: in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>, en in de Routebak <b>+ → Route plakken</b>.<br><br><i>Liever zelf maken?</i> De iPhone geeft een gekopieerd FIT-bestand niet door aan web apps (een GPX-bestand soms wel). Maak daarom één keer een opdracht in de app <b>Opdrachten</b>:<br>
     1. Open <b>Opdrachten</b> → <b>+</b>. Noem hem <b>Naar Routebak</b>.<br>
     2. Tik op <b>ⓘ</b> (onderin) en zet <b>Toon in deelpaneel</b> aan. Kies bij invoer alleen <b>Bestanden</b>.<br>
@@ -559,10 +563,17 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
 
 <dialog id="pastedlg">
   <h3>Route plakken</h3>
-  <p>Deel het bestand eerst naar <b>Naar Routebak</b> (in WhatsApp: Deel → Naar Routebak). Houd daarna je vinger in het vak hieronder en kies <b>Plak</b>.</p>
-  <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text"></div>
-  <div class="status" id="paste-status" style="margin-top:8px"></div>
-  <div class="btns" style="margin-top:8px"><button hidden class="btn ghost" type="button" id="paste-close">Sluiten</button><button class="btn" type="button" id="paste-try">Plakken</button></div>
+  <ol class="steps">
+    <li>In WhatsApp: tik op het bestand → <b>Deel</b> → <b>Naar Routebak</b>. <span style="color:var(--muted)">Al gedaan? Dan staat de route nu klaar.</span></li>
+    <li>Tik hieronder op de grote knop <b>📋 Plakken</b>.</li>
+    <li id="paste-ios">Er verschijnt een klein zwart knopje <b>Plak</b> (of <b>Plakken</b>). <b>Tik daar ook op.</b> Pas dan komt de route binnen.</li>
+  </ol>
+  <button class="btn bigpaste" type="button" id="paste-try">📋 Plakken</button>
+  <div class="status" id="paste-status" style="margin:10px 0 4px"></div>
+  <details style="margin-top:8px"><summary style="color:var(--muted);font-size:.9rem">Lukt het niet? Plak hier met de hand</summary>
+  <p style="font-size:.9rem;margin:6px 0">Houd je vinger in het vak hieronder tot <b>Plak</b> verschijnt, en tik daarop.</p>
+  <div id="pastezone" contenteditable="true" inputmode="none" aria-label="Plak hier" style="min-height:110px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:.95rem;overflow:hidden;word-break:break-all;-webkit-user-select:text;user-select:text"></div></details>
+  <div class="btns" style="margin-top:12px"><button hidden class="btn ghost" type="button" id="paste-close">Sluiten</button></div>
 </dialog>
 
 <dialog id="videodlg" style="width:min(420px,calc(100vw - 24px));padding:14px">
@@ -931,6 +942,9 @@ async function importFiles(files){
   }
   if(!added.length)return;
   await confirmKinds(added);
+  // naamloze geplakte route (bijv. FIT uit WhatsApp): meteen om een naam vragen
+  if(added.length===1&&/^(geplakte route|route|track|activity|untitled)\b/i.test(added[0].name||"")){const r=added[0];
+    const n=(prompt("Hoe heet deze route? (later wijzigen: tik op de naam bovenaan)",r.name)||"").trim().slice(0,120);if(n&&n!==r.name){r.name=n;try{await dbPut(r)}catch{}}}
   if(added.length===1){cameFromList=true;go("#route="+added[0].id)}else renderList();
   if(converted&&added.length===1&&added[0].format!=="GPX"){
     const r=added[0];await new Promise(res=>setTimeout(res,700));
@@ -975,12 +989,12 @@ async function tryClipboard(){
   return false;
 }
 async function openPaste(){
-  $("add").close();const z=$("pastezone");z.textContent="";$("paste-status").textContent="";
+  $("add").close();const z=$("pastezone");z.textContent="";$("paste-status").textContent="";$("paste-status").classList.remove("err");$("paste-ios").hidden=!IOS;
   $("pastedlg").showModal();
 }
-$("a-paste").onclick=async()=>{$("add").close();if(await tryClipboard())return;openPaste()};
+$("a-paste").onclick=async()=>{$("add").close();if(!IOS&&await tryClipboard())return;openPaste()};
 $("paste-close").onclick=()=>$("pastedlg").close();
-$("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.textContent="Geen route herkend. Gevonden: "+clipInfo+". Houd anders je vinger in het vak en kies Plak."}};
+$("paste-try").onclick=async()=>{if(!await tryClipboard()){const st=$("paste-status");st.classList.add("err");st.innerHTML="Geen route gevonden op je klembord. Doe stap 1 nog eens in WhatsApp en kom dan terug."+(IOS?" Zie je na het tikken een zwart knopje <b>Plak</b>? Tik daarop.":"")+"<br><small>Gevonden: "+clipInfo.replace(/[<>&]/g,"")+"</small>"}};
 $("pastezone").addEventListener("paste",async e=>{
   e.preventDefault();const d=e.clipboardData;const st=$("paste-status");st.classList.remove("err");
   if(d&&d.files&&d.files.length&&await handlePastedFiles(d.files))return;
@@ -1138,7 +1152,7 @@ function showStats(r){
 function showDetail(r,isShared){
   current=r;shared=isShared?r:null;
   $("v-plan").hidden=true;$("v-list").hidden=true;$("v-detail").hidden=false;$("edit").hidden=true;
-  $("d-name").textContent=r.name;$("d-sharedbanner").hidden=!isShared;$("d-sharedbanner").textContent=r.surprise==="tree"?`${r.shapeEmoji||"🎄"} ${r.shapeName||"Kerstboom"}-route. Bevalt hij? Sla hem op, of vraag een andere.`:r.surprise?"Verrassingsroute van jouw eigen paden. Bevalt hij? Sla hem op, of vraag een andere.":"Deze route is met je gedeeld. Bekijk hem, zet hem op je Wahoo of Garmin, of sla hem op in je eigen Routebak.";$("d-again").hidden=!r.surprise;$("d-again").textContent=r.surprise==="tree"?`${r.shapeEmoji||"🎄"} ${r.shapeAnder||"Andere boom"}`:"🎲 Andere verrassing";$("s-kindtile").classList.toggle("pick",!isShared);
+  $("d-name").textContent=r.name;$("d-name").classList.toggle("can",!isShared);$("d-name").title=isShared?"":"Tik om de naam te wijzigen";$("d-sharedbanner").hidden=!isShared;$("d-sharedbanner").textContent=r.surprise==="tree"?`${r.shapeEmoji||"🎄"} ${r.shapeName||"Kerstboom"}-route. Bevalt hij? Sla hem op, of vraag een andere.`:r.surprise?"Verrassingsroute van jouw eigen paden. Bevalt hij? Sla hem op, of vraag een andere.":"Deze route is met je gedeeld. Bekijk hem, zet hem op je Wahoo of Garmin, of sla hem op in je eigen Routebak.";$("d-again").hidden=!r.surprise;$("d-again").textContent=r.surprise==="tree"?`${r.shapeEmoji||"🎄"} ${r.shapeAnder||"Andere boom"}`:"🎲 Andere verrassing";$("s-kindtile").classList.toggle("pick",!isShared);
   $("d-actions").hidden=!!isShared;$("d-sharedactions").hidden=!isShared;$("d-share").hidden=!!isShared;
   const note=$("d-note");note.textContent="";
   if(r.note)note.append(r.note);
@@ -1163,6 +1177,9 @@ $("back").onclick=()=>{if(cameFromList){cameFromList=false;history.back()}else{h
 $("d-gpx").onclick=$("d-gpx2").onclick=()=>{download(gpxFile(current),safeName(current.name)+".gpx");toast(IOS?"Tik op het deel-icoon en kies ELEMNT, Garmin Connect of WhatsApp":"GPX gedownload",5000)};
 $("d-del").onclick=async()=>{if(!await ask("Route wissen?",`"${current.name}" wordt van dit toestel gewist.`,"Wissen"))return;
   await dbDel(current.id);routes=routes.filter(r=>r!==current);toast("Gewist");$("back").onclick()};
+$("d-name").onclick=async()=>{const r=current;if(!r||shared||editing)return;
+  const n=(prompt("Nieuwe naam van de route:",r.name)||"").trim().slice(0,120);if(!n||n===r.name)return;
+  r.name=n;delete r._s;try{await dbPut(r)}catch{toast("Opslaan lukte niet");return}$("d-name").textContent=n;toast("Naam aangepast")};
 $("d-keep").onclick=async()=>{const r={...shared,id:uid(),createdAt:Date.now()};delete r._s;delete r.surprise;delete r.shapeName;delete r.shapeEmoji;delete r.shapeAnder;{const k=await askKind(r.kind||"",`“${r.name}”`);if(k!==undefined)r.kind=k}await dbPut(r);routes.push(r);toast("Opgeslagen in je Routebak");cameFromList=false;history.replaceState(null,"","#route="+r.id);router()};
 
 /* ---------- Bewerken ---------- */
@@ -1874,12 +1891,15 @@ function makePath(net,start,end,target){
 // Omtrek van een boom (hoogte 1). Start/eind onderaan midden de stam, daarna met de klok mee.
 const TREE=[[0,0],[-.07,0],[-.07,.12],[-.42,.12],[-.16,.40],[-.32,.40],[-.10,.66],[-.22,.66],[0,.97],[.22,.66],[.10,.66],[.32,.40],[.16,.40],[.42,.12],[.07,.12],[.07,0]];
 const HEART=(()=>{const o=[];for(let i=0;i<28;i++){const t=Math.PI+i/28*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);o.push([x/34,(y+17)/34])}return o})();
-const BEER=[[0,0],[.55,0],[.55,.25],[.82,.25],[.82,.65],[.55,.65],[.55,.82],[.46,1],[.37,.82],[.28,1],[.19,.82],[.1,1],[0,.82]];
+// pul met een open oor rechts en drie bolle schuimkoppen die over de rand hangen
+const BEER=(()=>{const o=[[0,0],[.55,0],[.55,.14],[.92,.14],[.92,.66],[.55,.66],[.55,.52],[.76,.52],[.76,.28],[.55,.28],[.55,.76],[.66,.76]];
+  const x0=.66,x1=-.11,w=(x0-x1)/3,r=w/2;for(let k=0;k<3;k++){const cx=x0-w*k-r;for(let j=0;j<=6;j++){const t=j/6*Math.PI;o.push([cx+r*Math.cos(t),.8+.26*Math.sin(t)])}}
+  o.push([-.11,.76],[0,.76]);return o})();
 // één doorgaande lijn: 2 – 0 – 2 – 7, en terug over een streep boven de cijfers
 const Y2027=[[0,1],[.5,1],[.5,.5],[0,.5],[0,0],[.5,0],[.67,0],[.67,1],[1.17,1],[1.17,0],[.67,0],[1.17,0],[1.17,1],[1.34,1],[1.84,1],[1.84,.5],[1.34,.5],[1.34,0],[1.84,0],[2.2,0],[2.51,1],[2.01,1],[2.01,1.3],[0,1.3]];
 const perOf=P=>{let l=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];l+=Math.hypot(b[0]-a[0],b[1]-a[1])}return l};
 const SHAPES={tree:{pts:TREE,name:"Kerstboom",emoji:"🎄",rots:[-20,-10,0,10,20],maak:"de kerstboom",ander:"Andere boom"},heart:{pts:HEART,name:"Hart",emoji:"❤️",rots:[-20,-10,0,10,20],maak:"het hart",ander:"Ander hart"},
-  beer:{pts:BEER,name:"Bierglas",emoji:"🍺",rots:[-10,0,10],maak:"het bierglas",ander:"Ander bierglas"},y2027:{pts:Y2027,name:"2027",emoji:"🎆",rots:[-8,0,8],maak:"2027",ander:"Andere 2027",tip:" Tip: cijfers worden pas leesbaar vanaf zo’n 40 km fietsen; het rechte wegenraster van het Westland werkt het best."}};
+  beer:{pts:BEER,name:"Bierglas",emoji:"🍺",rots:[-6,0,6],tf:.7,maak:"het bierglas",ander:"Ander bierglas"},y2027:{pts:Y2027,name:"2027",emoji:"🎆",rots:[-8,0,8],maak:"2027",ander:"Andere 2027",tip:" Tip: cijfers worden pas leesbaar vanaf zo’n 40 km fietsen; het rechte wegenraster van het Westland werkt het best."}};
 Object.values(SHAPES).forEach(S=>{S.per=perOf(S.pts);S.ht=Math.max(...S.pts.map(p=>p[1]))-Math.min(...S.pts.map(p=>p[1]));S.wd=Math.max(...S.pts.map(p=>p[0]))-Math.min(...S.pts.map(p=>p[0]))});
 let SHAPE=SHAPES.tree;
 const TREE_PER=perOf(TREE);
@@ -1999,7 +2019,7 @@ async function treeGo(){
     if(!own){net.rad=rad;if(ownList.length)addOwn(net,ownList,src==="osm-all"||run?.7:.5)}
     const[sn,sd]=nearXY(net,0,0,3000);if(!sn)return fail(own?"Er ligt geen route van je binnen 3 km van je start. Probeer het met paden van OpenStreetMap.":"Rond je start vind ik geen paden.");
     st.textContent=`${SHAPE.name} passen op de kaart…`;await new Promise(r=>setTimeout(r,20));
-    const T=Math.max(run?60:100,H*(src==="osm-all"||run?.03:.04));
+    const T=Math.max(run?60:100,H*(src==="osm-all"||run?.03:.04)*(SHAPE.tf||1));
     // snelle voorselectie: hoeveel van de boom ligt dicht bij een (goed) pad?
     const cands=[];
     const anchors=SHAPE.pts.length>16?SHAPE.pts.map((_,i)=>i).filter(i=>i%Math.ceil(SHAPE.pts.length/16)===0):SHAPE.pts.map((_,i)=>i);
