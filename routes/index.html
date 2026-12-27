@@ -259,8 +259,8 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <div class="sortrow" id="sortrow" hidden><input id="search" type="search" placeholder="Zoek een route" hidden><select id="sort" aria-label="Sorteren"><option value="new">Nieuwste</option><option value="long">Langste</option><option value="short">Kortste</option><option value="climb">Meeste hoogtemeters</option><option value="name">Op naam</option></select><button type="button" id="pq-btn" class="mshare" aria-label="Route plakken">📋 Plakken</button><button type="button" id="multishare" class="mshare" aria-label="Meerdere routes delen">📤 Delen</button></div>
   <div class="banner" id="pq-banner" hidden style="display:flex;align-items:center;gap:10px"><div style="flex:1;line-height:1.3"><b>Net ‘Naar Routebak’ gedaan?</b><br><span style="font-size:.88rem">Tik op Plakken, en daarna op het woord <b>Plak</b> in het zwarte balkje.</span></div><button class="btn" type="button" id="pq-go" style="white-space:nowrap">📋 Plakken</button><button class="iconbtn" type="button" id="pq-x" aria-label="Sluiten" style="width:34px;height:34px;font-size:1rem">✕</button></div>
   <div class="banner" id="sc-banner" hidden style="display:flex;flex-direction:column;gap:8px">
-    <div><b>📲 Nieuwe versie van de opdracht ‘Naar Routebak’</b><br><span style="font-size:.9rem">Heb je die opdracht op je iPhone? De nieuwe laat je weten wanneer je kunt plakken. Gooi in de app Opdrachten de oude weg en installeer de nieuwe.</span></div>
-    <div class="btns"><a class="btn small" id="sc-go" href="https://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b" target="_blank" rel="noopener">Nieuwe installeren</a><button class="btn ghost small" type="button" id="sc-x">Heb ik niet nodig</button></div>
+    <div><b>📬 Nieuw: routes uit WhatsApp komen vanzelf binnen</b><br><span style="font-size:.9rem">Geen plakken meer. Met de nieuwe opdracht ‘Naar Routebak’ open je na het delen gewoon de Routebak, en de route staat erin. Eenmalig instellen, 2 minuten.</span></div>
+    <div class="btns"><button class="btn small" type="button" id="sc-go">Instellen</button><button class="btn ghost small" type="button" id="sc-x">Heb ik niet nodig</button></div>
   </div>
   <div class="banner" id="bk-banner" hidden style="display:flex;flex-direction:column;gap:8px">
     <div><b>💾 Tijd voor een back-up?</b> <span id="bk-text"></span></div>
@@ -389,9 +389,9 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
 <!-- ===== Dialogen ===== -->
 <dialog id="add">
   <h3>Route toevoegen</h3>
-  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b>, en kies hier <b>Route plakken</b>. Nog geen ‘Naar Routebak’? <a href="https://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b" target="_blank" rel="noopener" style="color:var(--accent)">Installeer de opdracht</a> (iPhone, één tik).</p>
+  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b>, en open daarna de Routebak: de route komt vanzelf binnen. Nog geen ‘Naar Routebak’? <a href="https://www.icloud.com/shortcuts/e78c97a85ce54491b0e98b895b77fef8" target="_blank" rel="noopener" style="color:var(--accent)">Installeer de opdracht</a> (iPhone, één tik).</p>
   <div class="menu">
-    <a class="menu-a" id="a-shortcut" href="https://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b" target="_blank" rel="noopener"><b>📲 Opdracht ‘Naar Routebak’ installeren</b><span>iPhone, eenmalig: daarna deel je bestanden uit WhatsApp met één tik naar de Routebak</span></a>
+    <a class="menu-a" id="a-shortcut" href="https://www.icloud.com/shortcuts/e78c97a85ce54491b0e98b895b77fef8" target="_blank" rel="noopener"><b>📲 Opdracht ‘Naar Routebak’ installeren</b><span>iPhone, eenmalig: daarna deel je bestanden uit WhatsApp met één tik naar de Routebak</span></a>
     <button type="button" id="a-plan" class="primary"><b>🧭 Route plannen</b><span>Tik punten op de kaart of kies een rondje van zoveel km. Werkt overal, ook waar je nog nooit bent geweest</span></button>
     <button type="button" id="a-surprise"><b>🎲 Verrassings- of vormroute</b><span>Een rondje van je eigen paden, of in de vorm van een kerstboom of hart (Strava-art). Ook om hard te lopen</span></button>
     <button type="button" id="a-paste"><b>📋 Route plakken</b><span>Na ‘Naar Routebak’ in WhatsApp, of een gekopieerde link of GPX</span></button>
@@ -527,8 +527,8 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <details><summary>Hoe zet ik de Routebak op mijn beginscherm?</summary><div><b>iPhone:</b> open de link in Safari → tik op <b>Deel</b> → <b>Zet op beginscherm</b> → <b>Voeg toe</b>.<br><b>Android:</b> open de link in Chrome → <b>⋮</b> → <b>App installeren</b>.<br>Dan opent hij als een gewone app en werkt hij ook zonder internet.</div></details>
     <details><summary>Waar staan mijn routes? Kan ik ze kwijtraken?</summary><div>Je routes staan alleen op je eigen telefoon, in de opslag van de app. Wis je de websitegegevens van Safari of Chrome, of verwijder je de app, dan zijn ze weg. Maak daarom af en toe een back-up: <b>••• → Back-up maken</b>. Op een iPhone kies je dan <b>Bewaar in Bestanden → iCloud Drive</b> (bijv. een map ‘Routebak’); dan staat hij veilig, ook als je telefoon kwijt is. De app herinnert je eens per maand. Op een nieuwe telefoon: <b>••• → Back-up terugzetten</b> en kies het bestand uit Bestanden.</div></details>
     <details><summary>Hoe zet ik een Wahoo- of Garmin-bestand om naar GPX?</summary><div>Kies <b>+ → Bestand kiezen</b> en selecteer het .fit- of .tcx-bestand. De app vraagt of hij het moet omzetten; tik op <b>Ja, omzetten</b>. Daarna kun je de GPX bekijken, bewerken en doorsturen.</div></details>
-    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>iPhone:</b> installeer eenmalig de <a href="https://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b" target="_blank" rel="noopener">opdracht ‘Naar Routebak’</a> (één tik, <b>Voeg opdracht toe</b>). Daarna: tik in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>. Een GPX-bestand kan ook met <b>Kopieer</b>. Kies in de Routebak <b>+ → 📋 Route plakken</b>, tik op de grote knop <b>📋 Plakken</b> en daarna op het kleine zwarte knopje <b>Plak</b> dat de iPhone laat zien. Naam aanpassen? Tik op de naam bovenaan de route (✏️).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
-    <details><summary>iPhone: plakken van een FIT-bestand lukt niet</summary><div><b>Makkelijkst:</b> installeer de kant-en-klare opdracht met één tik: <a href="https://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b" target="_blank" rel="noopener"><b>Opdracht ‘Naar Routebak’ installeren</b></a> en kies <b>Voeg opdracht toe</b>. Daarna: in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>, en in de Routebak <b>+ → Route plakken</b>.<br><br><i>Liever zelf maken?</i> De iPhone geeft een gekopieerd FIT-bestand niet door aan web apps (een GPX-bestand soms wel). Maak daarom één keer een opdracht in de app <b>Opdrachten</b>:<br>
+    <details><summary>Ik krijg een route in WhatsApp. Hoe open ik die?</summary><div><b>iPhone:</b> installeer eenmalig de <a href="https://www.icloud.com/shortcuts/e78c97a85ce54491b0e98b895b77fef8" target="_blank" rel="noopener">opdracht ‘Naar Routebak’</a> (één tik, <b>Voeg opdracht toe</b>). De iPhone vraagt daarbij om je <b>brievenbus-link</b>: die kopieer je eerst in de Routebak via <b>••• → 📬 Brievenbus</b>. Daarna: tik in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b> en open de Routebak: de route komt vanzelf binnen. Lukt dat niet (geen internet)? Kies dan <b>📋 Plakken</b> en tik op het zwarte knopje <b>Plak</b>. Naam aanpassen? Tik op de naam bovenaan de route (✏️).<br><b>Android</b> (app op beginscherm): je kunt ook <b>Delen</b> → <b>Routebak</b> kiezen.<br><b>Lukt plakken niet:</b> bewaar het bestand in <b>Bestanden</b> en kies het met <b>+ → Bestand kiezen</b>.<br>Krijg je een Routebak-link, tik er dan gewoon op.</div></details>
+    <details><summary>iPhone: plakken van een FIT-bestand lukt niet</summary><div><b>Makkelijkst:</b> installeer de kant-en-klare opdracht met één tik: <a href="https://www.icloud.com/shortcuts/e78c97a85ce54491b0e98b895b77fef8" target="_blank" rel="noopener"><b>Opdracht ‘Naar Routebak’ installeren</b></a> en kies <b>Voeg opdracht toe</b>. Daarna: in WhatsApp op het bestand → <b>Deel</b> → <b>Naar Routebak</b>, en in de Routebak <b>+ → Route plakken</b>.<br><br><i>Liever zelf maken?</i> De iPhone geeft een gekopieerd FIT-bestand niet door aan web apps (een GPX-bestand soms wel). Maak daarom één keer een opdracht in de app <b>Opdrachten</b>:<br>
     1. Open <b>Opdrachten</b> → <b>+</b>. Noem hem <b>Naar Routebak</b>.<br>
     2. Tik op <b>ⓘ</b> (onderin) en zet <b>Toon in deelpaneel</b> aan. Kies bij invoer alleen <b>Bestanden</b>.<br>
     3. Voeg de actie <b>Codeer met Base64</b> toe (zoek op “base64”). Invoer: <b>Opdrachtinvoer</b>. Tik op het pijltje en zet <b>Regeleinden</b> op <b>Geen</b>.<br>
@@ -643,10 +643,11 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <p style="font-size:.92rem">Met de brievenbus komt een route uit WhatsApp vanzelf in je Routebak: <b>Deel → Naar Routebak</b>, open de Routebak, klaar. Geen plakken meer.</p>
   <ol style="font-size:.92rem;padding-left:20px;margin:6px 0">
     <li>Tik op <b>Kopieer mijn brievenbus-link</b>.</li>
-    <li id="bus-inst">Open de app <b>Opdrachten</b>, houd <b>Naar Routebak</b> ingedrukt → <b>Wijzig</b>. Zoek in de actie <b>Haal inhoud van</b> de lange link en vervang hem door jouw link (plakken).</li>
+    <li>Heb je al een oude opdracht ‘Naar Routebak’? Verwijder die eerst in de app <b>Opdrachten</b> (ingedrukt houden → <b>Verwijder</b>).</li>
+    <li>Tik op <b>Installeer de opdracht</b>. De iPhone vraagt om je brievenbus-link: houd je vinger in het vak, kies <b>Plak</b> en tik op <b>Voeg opdracht toe</b>.</li>
   </ol>
   <input id="bus-url" readonly style="font-size:.8rem;width:100%">
-  <div class="btns"><button class="btn" type="button" id="bus-copy">Kopieer mijn brievenbus-link</button></div>
+  <div class="btns"><button class="btn" type="button" id="bus-copy">1. Kopieer mijn brievenbus-link</button><a class="btn ghost" id="bus-inst" href="https://www.icloud.com/shortcuts/e78c97a85ce54491b0e98b895b77fef8" target="_blank" rel="noopener">2. Installeer de opdracht</a></div>
   <p class="note">Deze link is van jou alleen: deel hem niet. Een route blijft hooguit 3 dagen in de brievenbus en wordt gewist zodra de Routebak hem heeft opgehaald.</p>
 </dialog>
 <dialog id="kcheckdlg">
@@ -2470,7 +2471,7 @@ $("m-invite").onclick=async()=>{
 "Let op: het is een hobbyproject van een vriend, geen officiële app. Hij wordt nog regelmatig bijgewerkt, dus soms verandert er iets of werkt iets even niet. Maak af en toe een back-up (menu •••). Gebruik op eigen risico 🙂\n"+
 "Strava koppelen werkt nog niet voor iedereen (Strava moet het eerst goedkeuren); Link plakken werkt wel.\n\n"+
 "Open de link en zet hem op je beginscherm (iPhone: Safari → Deel → Zet op beginscherm):\n"+APPURL+
-"\n\niPhone: installeer ook de opdracht ‘Naar Routebak’ (één tik), dan deel je routes uit WhatsApp zo naar de app:\nhttps://www.icloud.com/shortcuts/9af11288f264450095e728eee370095b\n\nUitleg en filmpje staan in het menu •••.";
+"\n\niPhone: zet de app op je beginscherm (Safari → Deel → Zet op beginscherm) en kies daarna in de app ••• → 📬 Brievenbus. Dan komen routes die je in WhatsApp krijgt vanzelf in je Routebak.\n\nUitleg en filmpje staan in het menu •••.";
   try{if(navigator.share){await navigator.share({title:"Routebak",text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Uitnodiging gekopieerd. Plak hem in WhatsApp.",3500)}catch{prompt("Kopieer deze uitnodiging:",text)}
 };
@@ -2480,9 +2481,11 @@ $("h-close").onclick=()=>$("help").close();
 function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch{}}
 // Eenmalige melding: nieuwe versie van de iPhone-opdracht (met plak-melding)
-function scCheck(){const b=$("sc-banner");if(b)b.hidden=!(IOS&&routes.length>0&&!lsGet("routebak-sc2"))}
-function scDone(){lsSet("routebak-sc2","1");scCheck()}
-$("sc-go").addEventListener("click",scDone);$("sc-x").onclick=scDone;$("a-shortcut").addEventListener("click",()=>lsSet("routebak-sc2","1"));
+function scCheck(){const b=$("sc-banner");if(b)b.hidden=!(IOS&&routes.length>0&&!lsGet("routebak-sc3")&&!lsGet("routebak-bus"))}
+function scDone(){lsSet("routebak-sc3","1");scCheck()}
+$("sc-go").onclick=()=>{scDone();busOpen()};$("sc-x").onclick=scDone;
+// elke installatielink van de opdracht eerst langs de brievenbus (de iPhone vraagt bij installeren om de link)
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href*="icloud.com/shortcuts/"]');if(!a||a.id==="bus-inst")return;e.preventDefault();document.querySelectorAll("dialog[open]").forEach(d=>d.close());lsSet("routebak-sc3","1");busOpen()},true);
 // Maandelijkse herinnering voor een back-up
 /* ---------- Brievenbus: routes die de iPhone-opdracht heeft afgegeven ophalen ---------- */
 function busCode(make){let c=lsGet("routebak-bus");if((!c||!/^[A-Za-z0-9]{24}$/.test(c))&&make){const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";c=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>a[x%a.length]).join("");lsSet("routebak-bus",c)}return c}
@@ -2496,8 +2499,9 @@ async function busCheck(){const c=busCode();if(!c||busBusy||!navigator.onLine)re
     toast(items.length>1?`📬 ${items.length} routes uit je brievenbus`:"📬 Route uit je brievenbus");
     await importFiles(files,{quick:true})}catch(e){}finally{busBusy=false}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(busCheck,300)});
-$("m-bus").onclick=()=>{$("menu").close();$("bus-url").value=DEEL+"/b/"+busCode(true);$("busdlg").showModal()};
-$("bus-copy").onclick=async()=>{const v=$("bus-url").value;try{await navigator.clipboard.writeText(v);toast("Gekopieerd. Plak hem in de opdracht.")}catch{$("bus-url").select();toast("Houd je vinger op de link en kies Kopieer")}};
+function busOpen(){$("bus-url").value=DEEL+"/b/"+busCode(true);$("busdlg").showModal()}
+$("m-bus").onclick=()=>{$("menu").close();busOpen()};
+$("bus-copy").onclick=async()=>{const v=$("bus-url").value;try{await navigator.clipboard.writeText(v);toast("Gekopieerd. Tik nu op 2. Installeer de opdracht")}catch{$("bus-url").select();toast("Houd je vinger op de link en kies Kopieer")}};
 function backupCheck(){
   scCheck();
   const b=$("bk-banner");if(!b)return;const now=Date.now(),last=+lsGet("routebak-lastbackup")||0,snooze=+lsGet("routebak-bksnooze")||0;
