@@ -221,9 +221,9 @@ details.more .btns{justify-content:center;margin-top:6px}
 #sapi-list .item.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 #ak-list button.guess{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 #ak-list button.guess span{color:var(--accent);font-weight:600}
-.sortrow{display:flex;gap:8px}
-.sortrow #search{flex:1}
-.sortrow select{width:auto;flex:0 0 auto;max-width:55%}
+.sortrow{display:flex;gap:8px;flex-wrap:wrap}
+.sortrow #search{flex:1 1 100%}
+.sortrow select{width:0;flex:1 1 0;min-width:0}
 .sortrow #search[hidden]+select{margin-left:auto}
 .mshare{flex:0 0 auto;width:auto;padding:0 12px;border-radius:12px;border:1px solid var(--line,#333);background:transparent;color:inherit;font:inherit;font-size:14px;white-space:nowrap}
 .help h4{margin:14px 0 4px;font-size:.95rem}
@@ -256,7 +256,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     </div>
   </header>
   <div class="chips" id="chips"></div>
-  <div class="sortrow" id="sortrow" hidden><input id="search" type="search" placeholder="Zoek een route" hidden><select id="sort" aria-label="Sorteren"><option value="new">Nieuwste eerst</option><option value="long">Langste eerst</option><option value="short">Kortste eerst</option><option value="climb">Meeste hoogtemeters</option><option value="name">Op naam (A–Z)</option></select><button type="button" id="multishare" class="mshare" aria-label="Meerdere routes delen">📤 Delen</button></div>
+  <div class="sortrow" id="sortrow" hidden><input id="search" type="search" placeholder="Zoek een route" hidden><select id="sort" aria-label="Sorteren"><option value="new">Nieuwste</option><option value="long">Langste</option><option value="short">Kortste</option><option value="climb">Meeste hoogtemeters</option><option value="name">Op naam</option></select><button type="button" id="pq-btn" class="mshare" aria-label="Route plakken">📋 Plakken</button><button type="button" id="multishare" class="mshare" aria-label="Meerdere routes delen">📤 Delen</button></div>
   <div class="banner" id="pq-banner" hidden style="display:flex;align-items:center;gap:10px"><div style="flex:1;line-height:1.3"><b>Net ‘Naar Routebak’ gedaan?</b><br><span style="font-size:.88rem">Tik op Plakken, en daarna op het woord <b>Plak</b> in het zwarte balkje.</span></div><button class="btn" type="button" id="pq-go" style="white-space:nowrap">📋 Plakken</button><button class="iconbtn" type="button" id="pq-x" aria-label="Sluiten" style="width:34px;height:34px;font-size:1rem">✕</button></div>
   <div class="banner" id="sc-banner" hidden style="display:flex;flex-direction:column;gap:8px">
     <div><b>📲 Nieuwe versie van de opdracht ‘Naar Routebak’</b><br><span style="font-size:.9rem">Heb je die opdracht op je iPhone? De nieuwe laat je weten wanneer je kunt plakken. Gooi in de app Opdrachten de oude weg en installeer de nieuwe.</span></div>
@@ -1002,12 +1002,12 @@ async function openPaste(){
 // iPhone: na ‘Naar Routebak’ in WhatsApp kom je terug in de app; dan staat de plakknop meteen bovenaan
 let pqTimer=0;
 function pqShow(){if(!IOS||document.visibilityState!=="visible"||!$("v-detail").hidden||!$("v-plan").hidden)return;$("pq-banner").hidden=false;clearTimeout(pqTimer);pqTimer=setTimeout(()=>$("pq-banner").hidden=true,90000)}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pqShow()});setTimeout(pqShow,600);
 $("pq-x").onclick=()=>{$("pq-banner").hidden=true};
 // Lukt automatisch plakken niet: open meteen het plakvak (houd je vinger erin → Plak); dat werkt op de iPhone zonder toestemmingsknopje
 function pasteFail(){const st=$("paste-status");st.classList.add("err");
   st.innerHTML=(IOS&&/toegang/.test(clipInfo)?"Dat ging net mis: het woord <b>Plak</b> moet je aantikken. ":"Geen route gevonden op je klembord. ")+"<b>Andere manier:</b> houd je vinger in het vak hieronder en kies <b>Plak</b>. Lukt dat ook niet, doe dan stap 1 nog eens in WhatsApp."+"<br><small>Gevonden: "+clipInfo.replace(/[<>&]/g,"")+"</small>";
   $("paste-hand").open=true;setTimeout(()=>$("paste-hand").scrollIntoView({block:"nearest"}),50)}
+$("pq-btn").onclick=()=>$("pq-go").onclick();
 $("pq-go").onclick=async()=>{$("pq-banner").hidden=true;if(await tryClipboard())return;openPaste();pasteFail()};
 $("a-paste").onclick=async()=>{$("add").close();if(!IOS&&await tryClipboard())return;openPaste()};
 $("paste-close").onclick=()=>$("pastedlg").close();
@@ -2000,10 +2000,14 @@ function routeTree(net,shape,T){
   for(let i=1;i<shape.length;i++){if(snaps[i].k===snaps[i-1].k)continue;
     const seg=corridor(net,snaps[i-1],snaps[i],shape[i-1],shape[i],T,used,150000);if(!seg)return null;
     for(let j=1;j<seg.length;j++){const a=seg[j-1],b=seg[j];used.add(a<b?a+"|"+b:b+"|"+a)}full=full.length?full.concat(seg.slice(1)):seg}
-  // korte doodlopende stukjes (heen en meteen terug, < 150 m) weghalen; de punten van de boom blijven staan
+  // doodlopende stukjes (heen en meteen weer terug) weghalen
   const out=[],cum=[];for(const k of full){if(out[out.length-1]===k)continue;
-    if(out.length>1&&out[out.length-2]===k){const e=net.adj.get(out[out.length-2]).get(out[out.length-1]);if(e&&e.d<150){out.pop();cum.pop();continue}}
+    if(out.length>1&&out[out.length-2]===k){out.pop();cum.pop();continue}
     const pv=out[out.length-1],e=pv?net.adj.get(pv).get(k):null;cum.push((cum.length?cum[cum.length-1]:0)+(e?e.d:0));out.push(k)}
+  // kleine lusjes (< 1,5 km terug bij hetzelfde punt) eruit knippen
+  {const seen=new Map();for(let i=0;i<out.length;i++){const k=out[i],j=seen.get(k);
+    if(j!=null&&i<out.length-1&&cum[i]-cum[j]<1500){const d=cum[i]-cum[j];out.splice(j+1,i-j);cum.splice(j+1,i-j);for(let m=j+1;m<cum.length;m++)cum[m]-=d;
+      for(const[kk,v]of seen)if(v>j)seen.delete(kk);i=j;continue}seen.set(k,i)}}
   let len=0,wsum=0,ownLen=0;for(let i=1;i<out.length;i++){const e=net.adj.get(out[i-1]).get(out[i]);if(e){len+=e.d;wsum+=e.d*e.w;if(e.own)ownLen+=e.d}}
   const xy=out.map(k=>{const n=net.nodes.get(k);return[n.x,n.y]});
   const samp=samplePoly(shape,60);
