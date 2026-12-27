@@ -4,11 +4,18 @@
 // /i/<id>  het kaartplaatje (jpg)
 // /c/<id>  de route-code (voor plakken in de Routebak)
 // POST /s  nieuwe link maken (alleen vanaf de Routebak)
+// Brievenbus (iPhone-opdracht 'Naar Routebak'):
+// POST /b/<code>        route afgeven (base64-tekst of het bestand zelf); blijft max. 3 dagen staan
+// GET  /b/<code>        de Routebak haalt de wachtende routes op
+// POST /b/<code>/ok     de Routebak meldt welke routes binnen zijn; die worden gewist
 
 const APP = "https://samvijverberg-sudo.github.io/kaartenbak/routes/";
 const ALLOWED_ORIGINS = ["https://samvijverberg-sudo.github.io", "http://localhost:8765"];
 const CODE_RE = /^[A-Za-z0-9_-]{4,30000}$/;
 const ID_RE = /^[A-Za-z0-9]{8}$/;
+const BUS_RE = /^\/b\/([A-Za-z0-9]{20,40})(\/ok)?$/;
+const B64_RE = /^[A-Za-z0-9+/=_\-\s]+$/;
+function b64(u) { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 
 function cors(origin) {
   return {
@@ -33,6 +40,36 @@ export default {
     const url = new URL(request.url);
     const p = url.pathname;
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
+
+    const bm = p.match(BUS_RE);
+    if (bm) {
+      const key = "bx:" + bm[1];
+      const load = async () => (await env.DEEL.get(key, "json")) || [];
+      if (request.method === "POST" && !bm[2]) {
+        const raw = new Uint8Array(await request.arrayBuffer());
+        if (!raw.length || raw.length > 4000000) return json({ error: "size" }, 413, origin);
+        let txt = null;
+        try { txt = new TextDecoder("utf-8", { fatal: true }).decode(raw).trim(); } catch {}
+        let item;
+        if (txt && B64_RE.test(txt) && txt.length > 40) item = { k: "b64", v: txt.replace(/\s+/g, "") };
+        else if (txt && /<gpx|<\?xml|<kml|TrainingCenterDatabase/i.test(txt.slice(0, 2000))) item = { k: "txt", v: txt };
+        else item = { k: "b64", v: b64(raw) };
+        const list = (await load()).filter(x => Date.now() - x.t < 3 * 86400000);
+        if (list.length >= 10) return json({ error: "full" }, 429, origin);
+        list.push({ id: Date.now().toString(36) + newId(), ...item, t: Date.now() });
+        await env.DEEL.put(key, JSON.stringify(list), { expirationTtl: 3 * 86400 });
+        return new Response("Ontvangen. Open nu de Routebak.", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", ...cors(origin) } });
+      }
+      if (request.method === "POST" && bm[2]) {
+        let b; try { b = await request.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
+        const ids = new Set(Array.isArray(b.ids) ? b.ids.filter(x => typeof x === "string") : []);
+        const list = (await load()).filter(x => !ids.has(x.id));
+        if (list.length) await env.DEEL.put(key, JSON.stringify(list), { expirationTtl: 3 * 86400 }); else await env.DEEL.delete(key);
+        return json({ ok: ids.size }, 200, origin);
+      }
+      if (request.method === "GET") return json({ items: await load() }, 200, origin);
+      return json({ error: "method" }, 405, origin);
+    }
 
     if (request.method === "POST" && p === "/s") {
       if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin" }, 403, origin);
