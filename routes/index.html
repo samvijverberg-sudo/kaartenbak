@@ -638,6 +638,17 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
   <div class="menu" id="ak-list"></div>
 </dialog>
 
+<dialog id="busdlg">
+  <h3>📬 Brievenbus</h3>
+  <p style="font-size:.92rem">Met de brievenbus komt een route uit WhatsApp vanzelf in je Routebak: <b>Deel → Naar Routebak</b>, open de Routebak, klaar. Geen plakken meer.</p>
+  <ol style="font-size:.92rem;padding-left:20px;margin:6px 0">
+    <li>Tik op <b>Kopieer mijn brievenbus-link</b>.</li>
+    <li id="bus-inst">Open de app <b>Opdrachten</b>, houd <b>Naar Routebak</b> ingedrukt → <b>Wijzig</b>. Zoek in de actie <b>Haal inhoud van</b> de lange link en vervang hem door jouw link (plakken).</li>
+  </ol>
+  <input id="bus-url" readonly style="font-size:.8rem;width:100%">
+  <div class="btns"><button class="btn" type="button" id="bus-copy">Kopieer mijn brievenbus-link</button></div>
+  <p class="note">Deze link is van jou alleen: deel hem niet. Een route blijft hooguit 3 dagen in de brievenbus en wordt gewist zodra de Routebak hem heeft opgehaald.</p>
+</dialog>
 <dialog id="kcheckdlg">
   <h3>🔍 Soorten nakijken</h3>
   <p id="kc-intro" style="font-size:.92rem">Deze racefietsritten gaan grotendeels over paden die je verder alleen met de MTB rijdt. Klopt de soort niet? Tik op <b>Maak MTB</b>. In Strava zelf blijft hij staan zoals hij stond; daar pas je hem aan via <b>Open in Strava</b> → bewerken.</p>
@@ -658,6 +669,7 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
     <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
+    <button type="button" id="m-bus"><b>📬 Brievenbus (iPhone)</b><span>Route uit WhatsApp komt vanzelf binnen als je de Routebak opent, zonder plakken</span></button>
     <button type="button" id="m-paden"><b>🗺️ Mijn padenkaart</b><span id="m-paden-sub">Haal al je ritten uit Strava als achtergrond voor vormroute, verrassing en tekenen</span></button>
     <button type="button" id="m-kcheck"><b>🔍 Soorten nakijken</b><span>Zoekt racefietsritten die vooral over je MTB-paden gaan (misschien verkeerd ingesteld in Strava)</span></button>
     <button type="button" id="m-places"><b>📍 Vaste plekken</b><span id="m-places-sub">Bijv. Het Hof, Werk, Thuis: hernoemen of wissen</span></button>
@@ -2472,6 +2484,20 @@ function scCheck(){const b=$("sc-banner");if(b)b.hidden=!(IOS&&routes.length>0&&
 function scDone(){lsSet("routebak-sc2","1");scCheck()}
 $("sc-go").addEventListener("click",scDone);$("sc-x").onclick=scDone;$("a-shortcut").addEventListener("click",()=>lsSet("routebak-sc2","1"));
 // Maandelijkse herinnering voor een back-up
+/* ---------- Brievenbus: routes die de iPhone-opdracht heeft afgegeven ophalen ---------- */
+function busCode(make){let c=lsGet("routebak-bus");if((!c||!/^[A-Za-z0-9]{24}$/.test(c))&&make){const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";c=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>a[x%a.length]).join("");lsSet("routebak-bus",c)}return c}
+let busBusy=false;
+async function busCheck(){const c=busCode();if(!c||busBusy||!navigator.onLine)return;busBusy=true;const u=DEEL+"/b/"+c;
+  try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)return;const seen=JSON.parse(lsGet("routebak-busseen")||"[]");const items=((await r.json()).items||[]).filter(it=>it&&it.id&&it.v&&!seen.includes(it.id));if(!items.length)return;
+    lsSet("routebak-busseen",JSON.stringify(seen.concat(items.map(it=>it.id)).slice(-50)));
+    const files=items.map((it,i)=>{const nm=items.length>1?"route "+(i+1):"route";if(it.k==="txt")return new File([it.v],nm+".gpx",{type:"text/xml"});
+      const bin=atob(it.v.replace(/-/g,"+").replace(/_/g,"/"));return new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],nm,{type:"application/octet-stream"})});
+    await fetch(u+"/ok",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:items.map(it=>it.id)})}).catch(()=>{});
+    toast(items.length>1?`📬 ${items.length} routes uit je brievenbus`:"📬 Route uit je brievenbus");
+    await importFiles(files,{quick:true})}catch(e){}finally{busBusy=false}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(busCheck,300)});
+$("m-bus").onclick=()=>{$("menu").close();$("bus-url").value=DEEL+"/b/"+busCode(true);$("busdlg").showModal()};
+$("bus-copy").onclick=async()=>{const v=$("bus-url").value;try{await navigator.clipboard.writeText(v);toast("Gekopieerd. Plak hem in de opdracht.")}catch{$("bus-url").select();toast("Houd je vinger op de link en kies Kopieer")}};
 function backupCheck(){
   scCheck();
   const b=$("bk-banner");if(!b)return;const now=Date.now(),last=+lsGet("routebak-lastbackup")||0,snooze=+lsGet("routebak-bksnooze")||0;
@@ -2686,7 +2712,7 @@ document.querySelectorAll("dialog").forEach(d=>{if(d.id==="confirm")return;const
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';b.onclick=()=>d.close();d.prepend(b)});
 (async()=>{
   try{routes=await dbAll()}catch{toast("Opslag werkt niet in deze browser (privémodus?)",5000)}
-  updateSapiLabels();router();await sReturn();await receiveShare();pdInit();
+  updateSapiLabels();router();await sReturn();await receiveShare();pdInit();setTimeout(busCheck,500);
   if("launchQueue"in window)launchQueue.setConsumer(async lp=>{if(!lp.files||!lp.files.length)return;try{const fs=await Promise.all(lp.files.map(h=>h.getFile()));importFiles(fs)}catch{toast("Dat bestand kon ik niet openen")}});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
