@@ -2000,10 +2000,14 @@ function routeTree(net,shape,T){
   for(let i=1;i<shape.length;i++){if(snaps[i].k===snaps[i-1].k)continue;
     const seg=corridor(net,snaps[i-1],snaps[i],shape[i-1],shape[i],T,used,150000);if(!seg)return null;
     for(let j=1;j<seg.length;j++){const a=seg[j-1],b=seg[j];used.add(a<b?a+"|"+b:b+"|"+a)}full=full.length?full.concat(seg.slice(1)):seg}
-  // korte doodlopende stukjes (heen en meteen terug, < 150 m) weghalen; de punten van de boom blijven staan
+  // doodlopende stukjes (heen en meteen weer terug) weghalen
   const out=[],cum=[];for(const k of full){if(out[out.length-1]===k)continue;
-    if(out.length>1&&out[out.length-2]===k){const e=net.adj.get(out[out.length-2]).get(out[out.length-1]);if(e&&e.d<150){out.pop();cum.pop();continue}}
+    if(out.length>1&&out[out.length-2]===k){out.pop();cum.pop();continue}
     const pv=out[out.length-1],e=pv?net.adj.get(pv).get(k):null;cum.push((cum.length?cum[cum.length-1]:0)+(e?e.d:0));out.push(k)}
+  // kleine lusjes (< 1,5 km terug bij hetzelfde punt) eruit knippen
+  {const seen=new Map();for(let i=0;i<out.length;i++){const k=out[i],j=seen.get(k);
+    if(j!=null&&i<out.length-1&&cum[i]-cum[j]<1500){const d=cum[i]-cum[j];out.splice(j+1,i-j);cum.splice(j+1,i-j);for(let m=j+1;m<cum.length;m++)cum[m]-=d;
+      for(const[kk,v]of seen)if(v>j)seen.delete(kk);i=j;continue}seen.set(k,i)}}
   let len=0,wsum=0,ownLen=0;for(let i=1;i<out.length;i++){const e=net.adj.get(out[i-1]).get(out[i]);if(e){len+=e.d;wsum+=e.d*e.w;if(e.own)ownLen+=e.d}}
   const xy=out.map(k=>{const n=net.nodes.get(k);return[n.x,n.y]});
   const samp=samplePoly(shape,60);
