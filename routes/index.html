@@ -389,17 +389,21 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
 <!-- ===== Dialogen ===== -->
 <dialog id="add">
   <h3>Route toevoegen</h3>
-  <p>Gekregen in WhatsApp? Tik daar op het bestand → Deel → <b>Naar Routebak</b>, en open daarna de Routebak: de route komt vanzelf binnen. Nog geen ‘Naar Routebak’? <a href="https://www.icloud.com/shortcuts/e78c97a85ce54491b0e98b895b77fef8" target="_blank" rel="noopener" style="color:var(--accent)">Installeer de opdracht</a> (iPhone, één tik).</p>
-  <div class="menu">
+  <p>Route in WhatsApp gekregen? Tik erop → <b>Deel</b> → <b>Naar Routebak</b>, en open de Routebak.</p>
+  <div class="menu" id="apg-main">
     <a class="menu-a" id="a-shortcut" href="https://www.icloud.com/shortcuts/e78c97a85ce54491b0e98b895b77fef8" target="_blank" rel="noopener"><b>📲 Opdracht ‘Naar Routebak’ installeren</b><span>iPhone, eenmalig: daarna deel je bestanden uit WhatsApp met één tik naar de Routebak</span></a>
     <button type="button" id="a-plan" class="primary"><b>🧭 Route plannen</b><span>Tik punten op de kaart of kies een rondje van zoveel km. Werkt overal, ook waar je nog nooit bent geweest</span></button>
     <button type="button" id="a-surprise"><b>🎲 Verrassings- of vormroute</b><span>Een rondje van je eigen paden, of in de vorm van een kerstboom of hart (Strava-art). Ook om hard te lopen</span></button>
     <button type="button" id="a-paste"><b>📋 Route plakken</b><span>Na ‘Naar Routebak’ in WhatsApp, of een gekopieerde link of GPX</span></button>
+    <button type="button" id="a-more"><b>Meer manieren…</b><span>Bestand kiezen, uit Strava, een link, of routes van iemand</span></button>
+    <button hidden type="button" id="a-close"><b>Sluiten</b></button>
+  </div>
+  <div class="menu" id="apg-more" hidden>
+    <button type="button" class="mpg-back" id="a-back"><b>‹ Terug</b></button>
     <button type="button" id="a-file"><b>Bestand kiezen</b><span>GPX, FIT (Wahoo, Garmin), TCX of KML</span></button>
-    <button type="button" id="a-backup"><b>Back-up of routes van iemand</b><span>Een back-up (.json) of gedeeld routebestand. Komt erbij, je eigen routes blijven staan</span></button>
     <button type="button" id="a-sapi"><b>Uit mijn Strava</b><span id="a-sapi-sub">Kies uit je Strava-routes en ritten</span></button>
     <button type="button" id="a-strava"><b>Link plakken (Strava of Garmin)</b><span>Van een rit, route of Garmin-koers</span></button>
-    <button hidden type="button" id="a-close"><b>Sluiten</b></button>
+    <button type="button" id="a-backup"><b>Back-up of routes van iemand</b><span>Een back-up (.json) of gedeeld routebestand. Komt erbij, je eigen routes blijven staan</span></button>
   </div>
 </dialog>
 <input type="file" id="file" multiple hidden>
@@ -663,21 +667,41 @@ body:not(:has(#v-list[hidden])) .toast{bottom:calc(84px + env(safe-area-inset-bo
 
 <dialog id="menu">
   <h3>Routebak</h3>
-  <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up. De Routebak is een hobbyproject en wordt nog regelmatig bijgewerkt.</p>
-  <div class="menu">
-    <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
+  <p>Je routes staan alleen op dit toestel. Maak af en toe een back-up.</p>
+  <div class="menu" id="mpg-main">
+    <button type="button" data-pg="help"><b>❓ Hulp</b><span id="mg-help-sub">Uitlegfilmpje, veelgestelde vragen, routes binnenhalen</span></button>
+    <button type="button" data-pg="strava"><b>🔗 Strava</b><span id="mg-strava-sub">Koppelen, routes ophalen en je padenkaart</span></button>
+    <button type="button" data-pg="share"><b>📤 Delen</b><span id="mg-share-sub">Vriend uitnodigen of routes sturen</span></button>
+    <button type="button" data-pg="backup"><b>💾 Back-up</b><span id="mg-backup-sub">Maken of terugzetten</span></button>
+    <button type="button" data-pg="set"><b>⚙️ Instellingen</b><span id="mg-set-sub">Brievenbus, vaste plekken, soorten nakijken</span></button>
+    <button hidden type="button" id="m-close"><b>Sluiten</b></button>
+  </div>
+  <div class="menu" id="mpg-help" hidden>
+    <button type="button" class="mpg-back"><b>‹ Terug</b></button>
     <button type="button" id="m-video"><b>Uitlegfilmpje</b><span>In 3 minuten zie je hoe alles werkt (met uitleg in gesproken Nederlands)</span></button>
-    <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-faq"><b>Veelgestelde vragen</b><span>Hoe werkt het, en wat als iets niet lukt</span></button>
     <button type="button" id="m-help"><b>Zo haal je routes binnen</b><span>Strava, Wahoo en Garmin</span></button>
-    <button type="button" id="m-bus"><b>📬 Brievenbus (iPhone)</b><span>Route uit WhatsApp komt vanzelf binnen als je de Routebak opent, zonder plakken</span></button>
+  </div>
+  <div class="menu" id="mpg-strava" hidden>
+    <button type="button" class="mpg-back"><b>‹ Terug</b></button>
+    <button type="button" id="m-sapi"><b>Strava koppelen</b><span id="m-sapi-sub">Haal je routes en ritten direct uit Strava</span></button>
     <button type="button" id="m-paden"><b>🗺️ Mijn padenkaart</b><span id="m-paden-sub">Haal al je ritten uit Strava als achtergrond voor vormroute, verrassing en tekenen</span></button>
-    <button type="button" id="m-kcheck"><b>🔍 Soorten nakijken</b><span>Zoekt racefietsritten die vooral over je MTB-paden gaan (misschien verkeerd ingesteld in Strava)</span></button>
-    <button type="button" id="m-places"><b>📍 Vaste plekken</b><span id="m-places-sub">Bijv. Het Hof, Werk, Thuis: hernoemen of wissen</span></button>
+  </div>
+  <div class="menu" id="mpg-share" hidden>
+    <button type="button" class="mpg-back"><b>‹ Terug</b></button>
+    <button type="button" id="m-invite"><b>👋 Nodig een vriend uit</b><span>Stuur de link met uitleg via WhatsApp. Let op: hobbyproject, wordt nog regelmatig bijgewerkt</span></button>
     <button type="button" id="m-sharesel"><b>📤 Routes delen</b><span>Kies welke routes je naar een vriend stuurt (één bestand)</span></button>
+  </div>
+  <div class="menu" id="mpg-backup" hidden>
+    <button type="button" class="mpg-back"><b>‹ Terug</b></button>
     <button type="button" id="m-export"><b>Back-up maken</b><span>Eén bestand met al je routes. iPhone: kies Bewaar in Bestanden → iCloud Drive</span></button>
     <button type="button" id="m-import"><b>Back-up terugzetten</b><span>Voeg routes toe uit een back-upbestand</span></button>
-    <button hidden type="button" id="m-close"><b>Sluiten</b></button>
+  </div>
+  <div class="menu" id="mpg-set" hidden>
+    <button type="button" class="mpg-back"><b>‹ Terug</b></button>
+    <button type="button" id="m-bus"><b>📬 Brievenbus (iPhone)</b><span>Route uit WhatsApp komt vanzelf binnen als je de Routebak opent, zonder plakken</span></button>
+    <button type="button" id="m-places"><b>📍 Vaste plekken</b><span id="m-places-sub">Bijv. Het Hof, Werk, Thuis: hernoemen of wissen</span></button>
+    <button type="button" id="m-kcheck"><b>🔍 Soorten nakijken</b><span>Zoekt racefietsritten die vooral over je MTB-paden gaan (misschien verkeerd ingesteld in Strava)</span></button>
   </div>
   <p style="margin:14px 0 0;font-size:.8rem;text-align:center">Gratis hobbyproject · gebruik op eigen risico · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
 </dialog>
@@ -1106,7 +1130,7 @@ function renderList(){
   const ul=$("list");ul.textContent="";
   if(!routes.length){const li=document.createElement("li");li.className="empty";
     li.innerHTML="<div>Nog geen routes. Voeg een GPX-, FIT- of TCX-bestand toe, of plak een Strava-link.</div>";
-    const b=document.createElement("button");b.className="btn";b.style.flex="0 0 auto";b.textContent="Route toevoegen";b.onclick=()=>$("add").showModal();
+    const b=document.createElement("button");b.className="btn";b.style.flex="0 0 auto";b.textContent="Route toevoegen";b.onclick=()=>addOpen();
     const v=document.createElement("button");v.className="btn ghost";v.style.flex="0 0 auto";v.textContent="▶ Bekijk eerst het uitlegfilmpje (3 min)";v.onclick=openVideo;li.append(b,v);ul.append(li);return}
   if(!list.length){const li=document.createElement("li");li.className="empty";li.textContent="Geen routes gevonden.";ul.append(li);return}
   if(filter==="all"&&groups.length>1){
@@ -2449,10 +2473,13 @@ $("gv-paste").onclick=async()=>{$("strava").close();if(await tryClipboard())retu
 $("sv-close").onclick=()=>$("strava").close();
 
 /* ---------- Menu, toevoegen, back-up ---------- */
-$("addbtn").onclick=()=>$("add").showModal();
+function addOpen(){$("apg-main").hidden=false;$("apg-more").hidden=true;$("a-shortcut").hidden=!IOS||!!lsGet("routebak-bus");$("add").showModal()}
+$("addbtn").onclick=addOpen;$("a-more").onclick=()=>{$("apg-main").hidden=true;$("apg-more").hidden=false};$("a-back").onclick=()=>{$("apg-main").hidden=false;$("apg-more").hidden=true};
 $("a-close").onclick=()=>$("add").close();
 $("a-file").onclick=()=>$("file").click();
-$("menubtn").onclick=()=>$("menu").showModal();
+function mPage(k){document.querySelectorAll('#menu [id^="mpg-"]').forEach(d=>d.hidden=d.id!=="mpg-"+k)}
+$("menubtn").onclick=()=>{mPage("main");$("mg-strava-sub").textContent=sLinked()?"Gekoppeld"+(paden.length?` · ${paden.length} ritten op je padenkaart`:""):"Koppelen, routes ophalen en je padenkaart";$("m-bus").hidden=!IOS;$("menu").showModal()};
+document.querySelectorAll("#menu [data-pg]").forEach(b=>b.onclick=()=>mPage(b.dataset.pg));document.querySelectorAll("#menu .mpg-back").forEach(b=>b.onclick=()=>mPage("main"));
 $("m-close").onclick=()=>$("menu").close();
 function openVideo(){$("menu").close();$("videodlg").showModal()}
 $("m-video").onclick=openVideo;
