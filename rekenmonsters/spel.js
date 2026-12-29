@@ -8,20 +8,21 @@ let db = { pin: "", kids: [], stil: false };
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (geldig(d)) db = d; } catch { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { toast("Opslaan lukt niet op dit toestel"); } };
 let kid = null, F = null, ouder = false, form = null;
-const kaart = k => k.maps[`${k.r}-${k.k}`] ||= {};
-const vandaag = k => k.days[dag()] ||= { n: 0, ok: 0, min: 0 };
+const zorg = (o, k, v) => o[k] || (o[k] = v);
+const kaart = k => zorg(k.maps, `${k.r}-${k.k}`, {});
+const vandaag = k => zorg(k.days, dag(), { n: 0, ok: 0, min: 0 });
 const show = h => { app.innerHTML = h; scrollTo(0, 0); };
-function toast(t) { document.querySelector(".toast")?.remove(); const e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2600); }
+function toast(t) { const oud = document.querySelector(".toast"); if (oud) oud.remove(); const e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2600); }
 
 /* geluid */
 let ac;
 function toon(ns, type = "triangle") {
   if (db.stil) return;
-  try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); ns.forEach(([f, t, d]) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.13, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); }); } catch { }
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); ns.forEach(([f, t, d]) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.13, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + d); }); } catch { }
 }
 const rustig = matchMedia("(prefers-reduced-motion:reduce)");
-const beweeg = (e, k, o) => rustig.matches || !e?.animate ? null : e.animate(k, o);
-function confetti() { if (rustig.matches) return; for (let i = 0; i < 36; i++) { const e = document.createElement("i"); e.className = "cf"; e.style.left = ri(0, 100) + "vw"; e.style.background = pick(["#ffc928", "#ef4d5a", "#3fb4ee", "#7ccb4a", "#9a6be0"]); document.body.append(e); e.animate([{ transform: "none" }, { transform: `translate(${ri(-90, 90)}px,110vh) rotate(${ri(300, 900)}deg)` }], { duration: ri(1500, 3000), delay: ri(0, 400), easing: "ease-in" }).onfinish = () => e.remove(); } }
+const beweeg = (e, k, o) => rustig.matches || !e || !e.animate ? null : e.animate(k, o);
+function confetti() { if (rustig.matches || !document.body.animate) return; for (let i = 0; i < 36; i++) { const e = document.createElement("i"); e.className = "cf"; e.style.left = ri(0, 100) + "vw"; e.style.background = pick(["#ffc928", "#ef4d5a", "#3fb4ee", "#7ccb4a", "#9a6be0"]); document.body.append(e); e.animate([{ transform: "none" }, { transform: `translate(${ri(-90, 90)}px,110vh) rotate(${ri(300, 900)}deg)` }], { duration: ri(1500, 3000), delay: ri(0, 400), easing: "ease-in" }).onfinish = () => e.remove(); } }
 
 /* ---------- start en pincode ---------- */
 function start() {
@@ -57,7 +58,7 @@ function begin(i) {
     const caught = Object.keys(kid.caught).map(Number), nogNiet = caught.filter(c => kid.caught[c] < 2);
     F = { i, src: klaar, n: 10, foe: pick(nogNiet.length ? nogNiet : caught) };
     // zwakste onderdelen eerst
-    const zwak = klaar.map(s => { const q = s.g(), c = kid.cats?.[q.cat]; return { s, w: (c && c[0] > 4 ? c[1] / c[0] : .6) + Math.random() * .3 }; }).sort((a, b) => a.w - b.w).slice(0, 5).map(x => x.s);
+    const zwak = klaar.map(s => { const q = s.g(), c = (kid.cats || {})[q.cat]; return { s, w: (c && c[0] > 4 ? c[1] / c[0] : .6) + Math.random() * .3 }; }).sort((a, b) => a.w - b.w).slice(0, 5).map(x => x.s);
     F.src = zwak;
   } else { const l = lv[i]; F = { i, src: l.src, n: l.n, foe: LV(i), boss: l.boss }; }
   F.rij = kies(F.src, F.n, kid.stats); F.hp = F.n; F.goed = 0; F.reeks = 0;
@@ -86,21 +87,31 @@ function sleep(svg, step) {
   const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 200 - 100, (e.clientY - r.top) / r.height * 200 - 100]; };
   const hoek = ([x, y]) => (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
   const lijn = (p, a, len) => { const ux = Math.sin(a * Math.PI / 180), uy = -Math.cos(a * Math.PI / 180), d = Math.max(0, Math.min(len, p[0] * ux + p[1] * uy)); return Math.hypot(p[0] - d * ux, p[1] - d * uy); };
-  svg.addEventListener("pointerdown", e => { if (F.wacht) return; const p = pos(e); hand = lijn(p, F.t % 60 * 6, 55) <= lijn(p, F.t / 2, 34) ? "m" : "u"; acc = F.t; vorig = hoek(p); svg.setPointerCapture(e.pointerId); e.preventDefault(); });
-  svg.addEventListener("pointermove", e => {
+  const pak = e => { if (F.wacht) return; const p = pos(e); const dm = lijn(p, F.t % 60 * 6, 55), du = lijn(p, F.t / 2, 34);
+    hand = Math.abs(dm - du) < 6 ? (Math.hypot(p[0], p[1]) < 38 ? "u" : "m") : dm < du ? "m" : "u"; // over elkaar: binnenin de korte, buiten de lange
+    acc = F.t; vorig = hoek(p); };
+  const trek = e => {
     if (!hand || F.wacht) return; const a = hoek(pos(e)); let d = a - vorig; if (d > 180) d -= 360; if (d < -180) d += 360; vorig = a;
     if (hand === "m") { acc = (acc + d / 6 + 1440) % 720; F.t = Math.round(acc / step) * step % 720; }
     else { const m = F.t % 60; F.t = ((Math.round((a * 2 - m) / 60) * 60 + m) % 720 + 720) % 720; }
     wijzers(svg, F.t);
-  });
-  svg.addEventListener("pointerup", () => hand = null); svg.addEventListener("pointercancel", () => hand = null);
+  };
+  const los = () => { hand = null; };
+  if (window.PointerEvent) {
+    svg.addEventListener("pointerdown", e => { pak(e); svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+    svg.addEventListener("pointermove", trek); svg.addEventListener("pointerup", los); svg.addEventListener("pointercancel", los);
+  } else { // iOS 12 kent alleen aanraak-events
+    svg.addEventListener("touchstart", e => { e.preventDefault(); pak(e.changedTouches[0]); }, { passive: false });
+    svg.addEventListener("touchmove", e => { e.preventDefault(); trek(e.changedTouches[0]); }, { passive: false });
+    svg.addEventListener("touchend", los); svg.addEventListener("touchcancel", los);
+  }
 }
 function antwoord(a, knop) {
   if (F.wacht) return; F.wacht = true;
   const q = F.q, goed = q.type === "num" ? Math.abs(a - q.ans) < 1e-6 : a === q.ans;
   if (!q.weer) { // alleen de eerste poging telt
-    const s = kid.stats[q.key] ||= [0, 0, 0]; s[0]++; if (goed) s[1]++; s[2] = goed ? Math.min(5, Math.max(0, s[2]) + 1) : -1;
-    const c = (kid.cats ||= {})[q.cat] ||= [0, 0]; c[0]++; if (goed) c[1]++;
+    const s = zorg(kid.stats, q.key, [0, 0, 0]); s[0]++; if (goed) s[1]++; s[2] = goed ? Math.min(5, Math.max(0, s[2]) + 1) : -1;
+    const c = zorg(zorg(kid, "cats", {}), q.cat, [0, 0]); c[0]++; if (goed) c[1]++;
     const d = vandaag(kid); d.n++; if (goed) { d.ok++; F.goed++; }
     save();
   }
@@ -120,7 +131,7 @@ function antwoord(a, knop) {
   } else {
     F.reeks = 0; q.weer = true; F.rij.push(q); toon([[260, 0, .18], [210, .15, .25]], "sine");
     const ant = document.getElementById("ant"), el = document.getElementById("q");
-    if (knop) { knop.classList.add("bad"); [...ant.children].find(b => b.dataset.v === q.ans)?.classList.add("good"); }
+    if (knop) { knop.classList.add("bad"); const g = [...ant.children].find(b => b.dataset.v === q.ans); if (g) g.classList.add("good"); }
     if (q.type === "set") wijzers(el.querySelector(".clk"), q.ans);
     if (q.type !== "pick") ant.remove();
     if (q.type === "num") document.getElementById("inp").textContent = nl(q.ans);
@@ -161,7 +172,7 @@ const optie = (van, v, f) => van.map(x => `<option value="${x}" ${x === v ? "sel
 const velden = k => `<div class="flds"><label class="fld">Naam<input id="f-name" maxlength="20" autocomplete="off" value="${esc(k.name)}"></label><label class="fld">Rekenen<select id="f-r">${optie([3, 4, 5, 6, 7, 8], k.r, x => "Groep " + x)}</select></label><label class="fld">Klokkijken<select id="f-k">${optie([3, 4, 5, 6, 7, 8], k.k, x => "Groep " + x)}</select></label><label class="fld">Minuten per level<select id="f-per">${optie([3, 5, 10, 15], k.per, x => x + " minuten")}</select></label><label class="fld">Maximaal per dag<select id="f-max">${optie([15, 30, 45, 60, 90, 120], k.max, x => x + " minuten")}</select></label></div>`;
 function ouders() {
   ouder = true; kid = null; form = null;
-  const bonnen = db.kids.flatMap((k, i) => k.bon.filter(b => !b.op).map(b => ({ b, k, i })));
+  const bonnen = [].concat(...db.kids.map((k, i) => k.bon.filter(b => !b.op).map(b => ({ b, k, i }))));
   show(`${kop("start", "Voor ouders")}<div class="pg"><h1>Spelers</h1>${bonnen.map(({ b, k, i }) => `<div class="tick"><div><b>${esc(k.name)}: ${b.min} minuten</b><small>${wanneer(b.t)}</small></div><button class="b w s" data-a="af" data-v="${i}:${b.t}">Aftekenen</button></div>`).join("")}${db.kids.map((k, i) => { const w = week(k); return `<div class="box"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(k.name)}</h2><span class="txtp">Rekenen groep ${k.r}, klok groep ${k.k}. ${w.n ? `Afgelopen 7 dagen: ${w.n} opgaven, ${Math.round(w.ok / w.n * 100)}% meteen goed, ${w.min} minuten verdiend.` : "Nog niets geoefend deze week."}</span></div><button class="b s" data-a="kind" data-v="${i}">Bekijken en instellen</button></div></div>`; }).join("")}<button class="b" data-a="kind" data-v="-1">Kind toevoegen</button>
 <h2>Zo koppel je het aan de iPad</h2><div class="box"><p class="txtp">Deze app kan andere apps niet zelf blokkeren; dat doet Schermtijd van Apple.</p><ol class="txtp"><li>Open op de iPad Instellingen, Schermtijd en stel daar een eigen toegangscode in die je kind niet kent.</li><li>Zet bij Applimieten een lage limiet op Games, Entertainment en video-apps, en zorg dat ze na de limiet geblokkeerd worden.</li><li>Gebruik hiervoor geen Apparaatvrije tijd: volgens gebruikers blokkeert die ook apps op het beginscherm zoals deze. Controleer zelf of Rekenmonsters open blijft als de limiet op is.</li><li>Heeft je kind een bon? Teken hem hier af en geef de extra tijd via Schermtijd.</li></ol></div>
 <h2>Overig</h2><div class="row" style="justify-content:flex-start"><button class="b w s" data-a="geluid">Geluid: ${db.stil ? "uit" : "aan"}</button><button class="b w s" data-a="pinwissel">Pincode wijzigen</button><button class="b w s" data-a="kopie">Back-up kopiëren</button><button class="b w s" data-a="terug">Back-up terugzetten</button></div><div id="bk"></div></div>`);
@@ -182,7 +193,7 @@ const doe = {
   starter: i => { kid.mon = +i; kid.caught[i] = 1; save(); confetti(); toon([[523, 0, .15], [784, .15, .3]]); kaartScherm(); },
   level: (i, b) => b.getAttribute("aria-disabled") ? toast("Vang eerst het vorige monster") : begin(i === "arena" ? i : +i),
   oefen: () => begin("arena"),
-  stop: () => { const b = app.querySelector(".x"); if (b.dataset.z) return F = null, kaartScherm(); b.dataset.z = 1; b.textContent = "Echt stoppen?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.z; b.textContent = "Stop"; } }, 2500); },
+  stop: () => { const b = app.querySelector(".x"); if (b.dataset.z) return F = null, kaartScherm(); b.dataset.z = 1; b.textContent = "Echt stoppen?"; setTimeout(() => { if (document.contains(b)) { delete b.dataset.z; b.textContent = "Stop"; } }, 2500); },
   cijfer: v => { if (F.wacht) return; if (v === "w") F.inp = F.inp.slice(0, -1); else if (F.inp.length < 7 && !(v === "," && (!F.q.dec || F.inp.includes(",") || !F.inp))) F.inp += v; document.getElementById("inp").textContent = F.inp || "\u00a0"; },
   ok: () => { if (F.wacht) return; if (F.q.type === "set") return antwoord(F.t); if (F.inp) antwoord(parseFloat(F.inp.replace(",", "."))); },
   kies: (v, b) => antwoord(v, b), verder: () => vraag(),
@@ -194,7 +205,7 @@ const doe = {
   ouder: () => ouder ? ouders() : db.pin ? metPin("Pincode van een ouder", ouders) : nieuwePin(() => { ouder = true; db.kids.length ? ouders() : kindScherm(-1); }),
   af: v => { const [i, t] = v.split(":"); db.kids[i].bon.find(b => b.t == t).op = Date.now(); save(); ouders(); },
   kind: i => kindScherm(+i),
-  bewaar: () => { const g = id => document.getElementById("f-" + id).value, name = g("name").trim(); if (!name) return toast("Vul een naam in"); const v = { name, r: +g("r"), k: +g("k"), per: +g("per"), max: +g("max") }; if (form.i < 0) db.kids.push({ id: Date.now().toString(36), mon: null, caught: {}, maps: {}, stats: {}, cats: {}, days: {}, bon: [], min: 0, ...v }); else Object.assign(db.kids[form.i], v); save(); navigator.storage?.persist?.().catch(() => { }); ouders(); toast("Opgeslagen"); },
+  bewaar: () => { const g = id => document.getElementById("f-" + id).value, name = g("name").trim(); if (!name) return toast("Vul een naam in"); const v = { name, r: +g("r"), k: +g("k"), per: +g("per"), max: +g("max") }; if (form.i < 0) db.kids.push({ id: Date.now().toString(36), mon: null, caught: {}, maps: {}, stats: {}, cats: {}, days: {}, bon: [], min: 0, ...v }); else Object.assign(db.kids[form.i], v); save(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); ouders(); toast("Opgeslagen"); },
   corr: v => { const k = db.kids[form.i]; k.min = Math.max(0, k.min + +v); save(); kindScherm(form.i); },
   wis: (_, b) => { if (!form.weg++) { b.textContent = "Alles van deze speler wissen?"; return; } db.kids.splice(form.i, 1); save(); ouders(); },
   geluid: () => { db.stil = !db.stil; save(); ouders(); },
@@ -210,6 +221,11 @@ document.addEventListener("keydown", e => {
   if (!F || F.wacht || F.q.type !== "num") return;
   if (/^[\dw,.]$/.test(v)) doe.cijfer(v === "." ? "," : v); else if (e.key === "Enter") { e.preventDefault(); doe.ok(); }
 });
+{ // oude Safari kent geen "gap" in flexbox: dan vaste marges (klasse oud)
+  const t = document.createElement("div"); t.style.cssText = "display:flex;flex-direction:column;gap:1px;position:absolute"; t.innerHTML = "<i></i><i></i>";
+  document.body.append(t); if (t.scrollHeight !== 1) document.documentElement.classList.add("oud"); t.remove();
+}
+window.gestart = 1;
 start();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http") && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => { });
 }
